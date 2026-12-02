@@ -11,8 +11,8 @@
        ================================================================= -->
   <script>
     window.APP_CONFIG = {
-      SUPABASE_URL: "https://iecfgpqnnsxmnmbxnfcp.supabase.co",   // solo la URL del proyecto, sin /rest/v1/
-      SUPABASE_ANON_KEY: "sb_publishable_Mt2sdPIzEcfbKv15x4-JTQ_Tf6csjiH",   // clave "publishable" (NUNCA la secret / service_role)
+      SUPABASE_URL: "https://iecfgpqnnsxmnmbxnfcp.supabase.co",        // ej. "https://abcdefghijk.supabase.co" (solo la URL del proyecto)
+      SUPABASE_ANON_KEY: "sb_publishable_Mt2sdPIzEcfbKv15x4-JTQ_Tf6csjiH",   // clave "publishable" o "anon" (NUNCA la secret / service_role)
       APP_NAME: "Ruta Comercial",
       CURRENCY_SYMBOL: "$",
     };
@@ -524,6 +524,68 @@ a { color: var(--green); }
 .net-strip.sync .icon { animation: spin 1.2s linear infinite; }
 .net-strip.bad { background: var(--brick-50); color: var(--brick); cursor: pointer; }
 
+.nav .nav-more { display: none; }
+@media (max-width: 899px) { .nav a.nav-extra { display: none; } .nav .nav-more { display: flex; } }
+
+/* ---------- v3: Cuentas ---------- */
+.quad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; position: relative; }
+.quad { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-height: 86px; transition: border-color .15s, background .15s; }
+.quad .q-n { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.quad .q-l { font-weight: 700; font-size: 14px; }
+.quad .q-d { font-size: 11.5px; color: var(--ink-3); }
+.quad.estrategica .q-n { color: var(--green); } .quad.estrella .q-n { color: var(--olive); } .quad.cash .q-n { color: var(--slate); } .quad.operativa .q-n { color: var(--ink-3); }
+.quad.on.estrategica { border-color: var(--green); background: var(--green-50); }
+.quad.on.estrella { border-color: var(--olive); background: var(--olive-50); }
+.quad.on.cash { border-color: var(--slate); background: var(--slate-50); }
+.quad.on.operativa { border-color: var(--ink-3); background: var(--surface-2); }
+.acc-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); cursor: pointer; min-width: 0; transition: border-color .15s, transform .1s; }
+.acc-card:hover { border-color: var(--green-100); }
+.acc-card:active { transform: scale(.99); }
+.acc-card:focus-visible, .person:focus-visible, .quad:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.mandate { border-radius: 20px; padding: 18px; color: #fff; background: #14564A; box-shadow: var(--shadow); }
+.mandate.q-estrella { background: #5E5414; } .mandate.q-cash { background: #2F4650; } .mandate.q-operativa { background: #3B4543; }
+.mandate .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.mandate .m-quad { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin-top: 2px; }
+.mandate .m-sub { font-size: 13px; opacity: .85; }
+.mandate .m-text { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.18); font-size: 14px; line-height: 1.5; }
+.mandate .m-foot { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 12.5px; font-weight: 600; background: rgba(255,255,255,.12); padding: 8px 10px; border-radius: 10px; }
+.cat-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; min-width: 0; }
+.cat-card .cat-ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--green-50); color: var(--green); flex: none; }
+.cat-card.empty-cat .cat-ico { background: var(--surface-2); color: var(--ink-3); }
+.card.focus { padding: 14px 16px; }
+.focus-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.focus-item:first-child { margin-top: 10px; }
+.f-ico { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--green-50); color: var(--green); }
+.f-ico.sales { background: var(--brick-50); color: var(--brick); }
+.f-ico.pending { background: var(--olive-50); color: var(--olive); }
+
+/* ---------- v3: Cargas ---------- */
+.step-n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: var(--green); color: #fff; font-size: 12px; font-weight: 800; margin-right: 8px; vertical-align: -1px; }
+.drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 26px 16px; border: 2px dashed var(--line); border-radius: 16px; background: var(--surface-2); cursor: pointer; color: var(--ink-2); transition: border-color .15s, background .15s; }
+.drop:hover, .drop.over { border-color: var(--green); background: var(--green-50); color: var(--green); }
+.tbl-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; max-height: 420px; overflow-y: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th { position: sticky; top: 0; background: var(--surface-2); text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); padding: 8px 10px; white-space: nowrap; }
+.tbl td { padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+.tbl tr.bad td { background: var(--brick-50); }
+.tbl td:first-child { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ---------- v3: Registro ---------- */
+.login-card.wide { max-width: 560px; }
+.auth-switch { text-align: center; margin-top: 16px; font-size: 14px; color: var(--ink-2); }
+.auth-switch a { font-weight: 700; }
+.input.pin { letter-spacing: .4em; font-variant-numeric: tabular-nums; font-weight: 700; }
+.boss-list { display: grid; gap: 6px; margin-top: 8px; max-height: 260px; overflow-y: auto; }
+.boss-opt { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); width: 100%; }
+.boss-opt:hover { border-color: var(--green); background: var(--green-50); }
+.boss-opt .avatar, .boss-picked .avatar { width: 34px; height: 34px; border-radius: 10px; font-size: 12px; }
+.boss-picked { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1.5px solid var(--green); background: var(--green-50); border-radius: 12px; }
+.toast { pointer-events: none; }
+@media (min-width: 900px) { .grid.g2m.g4 { grid-template-columns: repeat(4, 1fr); } }
+#reg-form > * + *, .sheet-body > .grid, .sheet-body > .field + .grid, .sheet-body > .grid + .field { margin-top: 14px; }
+.grid > .field { margin-top: 0 !important; }
+.input.pin-login { letter-spacing: .4em; font-weight: 700; }
+
   </style>
 </head>
 <body>
@@ -602,6 +664,23 @@ a { color: var(--green); }
 (function () {
   const CFG = window.APP_CONFIG || {};
   const RANK = { director_general: 4, director: 3, gerente: 2, vendedor: 1 };
+  const SESSION_DAYS = 90;   // cada 3 meses se vuelve a pedir el PIN
+  const normQuadrant = (q) => {
+    const t = String(q ?? "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (!t) return null;
+    if (t.startsWith("estrat")) return "estrategica";
+    if (t.startsWith("estrell")) return "estrella";
+    if (t.startsWith("cash")) return "cash";
+    if (t.startsWith("operat")) return "operativa";
+    return "invalido";
+  };
+  const toNum = (v) => {
+    if (v === null || v === undefined || String(v).trim() === "") return null;
+    if (typeof v === "number") return v;
+    const n = Number(String(v).replace(/[^0-9.\-]/g, ""));
+    if (Number.isNaN(n)) throw new Error(`Número inválido: ${v}`);
+    return n;
+  };
 
   // -------------------------------------------------------------------
   //  SUPABASE
@@ -614,35 +693,45 @@ a { color: var(--green); }
       if (opts.signal) opts.signal.addEventListener("abort", () => ctl.abort());
       return fetch(url, { ...opts, signal: ctl.signal }).finally(() => clearTimeout(t));
     };
+    // La app usa sus propios usuarios (tabla rc_usuarios) y su propia sesión con token:
+    // no toca el inicio de sesión de Supabase que usan otras apps del mismo proyecto.
     const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true },
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "ruta-comercial-noauth" },
       global: { fetch: fetchT },
     });
-    let uid = null;
+    let uid = null, token = null;
+    const signedOutCbs = new Set();
 
     function traducir(m) {
-      if (/Invalid login credentials/i.test(m)) return "Correo o contraseña incorrectos";
-      if (/row-level security/i.test(m)) return "No tienes permiso para esta acción o el mes ya está cerrado";
-      if (/banned/i.test(m)) return "Tu usuario está desactivado. Contacta al administrador.";
-      if (/should be different/i.test(m)) return "La nueva contraseña debe ser diferente a la anterior";
+      m = String(m || "").replace(/^SESION_VENCIDA:\s*/, "");
+      if (/permission denied|row-level security/i.test(m)) return "No tienes permiso para esta acción";
+      if (/Could not find the function|schema cache/i.test(m)) return "La base de datos no tiene instaladas las funciones de Ruta Comercial. Ejecuta el archivo SQL de instalación.";
       return m;
     }
+    const isAuthMsg = (m) => /SESION_VENCIDA/.test(String(m || ""));
     const ok = ({ data, error }) => {
-      if (error) { const e = new Error(traducir(error.message || String(error))); e.code = error.code; e.raw = error.message; throw e; }
+      if (error) {
+        const e = new Error(traducir(error.message || String(error))); e.code = error.code; e.raw = error.message;
+        if (isAuthMsg(error.message)) e.auth = true;
+        throw e;
+      }
       return data;
     };
-    const isNet = (e) => !navigator.onLine || /failed to fetch|networkerror|network request|load failed|fetch|aborted|abort|timeout|ERR_/i.test(String(e?.raw || e?.message || e));
-    const isAuth = (e) => /jwt|token|not authenticated|unauthorized|401|refresh/i.test(String(e?.raw || e?.message || ""));
+    const isNet = (e) => !e?.code && !e?.auth && (!navigator.onLine || /failed to fetch|networkerror|network request|load failed|fetch|aborted|abort|timeout|ERR_/i.test(String(e?.raw || e?.message || e)));
+    const isAuth = (e) => !!e?.auth;
     const needOnline = (what) => { if (!navigator.onLine) throw new Error(`Necesitas conexión a internet para ${what}.`); };
     const newId = () => (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === "x" ? r : (r & 3) | 8).toString(16); }));
     const clone = (o) => JSON.parse(JSON.stringify(o));
 
     // ---------------- Almacenamiento local (caché de lecturas + cola de cambios) ----------------
+    // Prefijo ruta_ para no chocar con otras apps publicadas en el mismo dominio de GitHub Pages
     const ls = {
       get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } },
       set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* lleno o bloqueado */ } },
+      del(k) { try { localStorage.removeItem(k); } catch (_) { /* noop */ } },
     };
-    const cKey = () => "rc_cache_" + uid, qKey = () => "rc_outbox_" + uid, fKey = () => "rc_failed_" + uid;
+    const K_TOKEN = "ruta_token", K_UID = "ruta_uid", K_AT = "ruta_login_at";
+    const cKey = () => "ruta_cache_" + uid, qKey = () => "ruta_outbox_" + uid, fKey = () => "ruta_failed_" + uid;
     let cache = { months: {}, years: {} }, outbox = [], failed = [];
     function loadLocal() {
       cache = ls.get(cKey()) || { months: {}, years: {} };
@@ -651,6 +740,33 @@ a { color: var(--green); }
     }
     const saveCache = () => ls.set(cKey(), cache);
     const saveQueue = () => { ls.set(qKey(), outbox); ls.set(fKey(), failed); };
+
+    // Llamada a una función rc_ con el token de la sesión
+    async function call(fn, args = {}) {
+      try { return ok(await sb.rpc(fn, { p_token: token, ...args })); }
+      catch (e) {
+        if (e.auth) { authNeeded = true; emit(); }
+        throw e;
+      }
+    }
+    function startSession(res) {
+      token = res.token; uid = res.usuario.id;
+      ls.set(K_TOKEN, token); ls.set(K_UID, uid); ls.set(K_AT, Date.now());
+      authNeeded = false; loadLocal();
+      cache.me = res.usuario; saveCache(); emit();
+      setTimeout(sync, 500);
+      return uid;
+    }
+    function endSession() {
+      ls.del(K_TOKEN); ls.del(K_UID); ls.del(K_AT);
+      token = null; uid = null; outbox = []; failed = []; emit();
+    }
+    // Sesión vencida o usuario desactivado mientras se usaba: volver a pedir el PIN (los cambios pendientes quedan guardados)
+    function sessionLost() {
+      const had = !!uid;
+      ls.del(K_TOKEN); token = null;
+      if (had) { api.sessionExpired = true; uid = null; signedOutCbs.forEach((cb) => { try { cb(); } catch (_) { /* noop */ } }); }
+    }
 
     // ---------------- Estado de conexión para la interfaz ----------------
     const listeners = new Set(), syncedCbs = new Set();
@@ -662,7 +778,11 @@ a { color: var(--green); }
     async function cachedRead(get, put, fetcher, label) {
       if (navigator.onLine) {
         try { const d = await fetcher(); put(d); saveCache(); offlineMode = false; emit(); return clone(d); }
-        catch (e) { if (!isNet(e)) throw e; offlineMode = true; emit(); }
+        catch (e) {
+          if (isAuth(e)) { sessionLost(); throw e; }
+          if (!isNet(e)) throw e;
+          offlineMode = true; emit();
+        }
       }
       const c = get();
       if (c === undefined || c === null) throw new Error(`Sin conexión y sin datos guardados ${label} en este dispositivo.`);
@@ -675,38 +795,19 @@ a { color: var(--green); }
 
     async function exec(op) {
       switch (op.type) {
-        case "task_insert": {
-          try { return ok(await sb.from("tasks").insert(op.row).select().single()); }
-          catch (e) { if (e.code === "23505") return ok(await sb.from("tasks").select("*").eq("id", op.row.id).single()); throw e; }
-        }
-        case "task_update": {
-          const d = ok(await sb.from("tasks").update(op.patch).eq("id", op.id).select());
-          if (!d.length) throw new Error("No tienes permiso para esta acción o el mes ya está cerrado");
-          return d[0];
-        }
-        case "task_delete": {
-          const d = ok(await sb.from("tasks").delete().eq("id", op.id).select());
-          if (!d.length && op.strict) throw new Error("No tienes permiso para eliminar esta tarea");
-          return null;
-        }
+        case "task_insert": return call("rc_tarea_guardar", { p_t: op.row });
+        case "task_update": return call("rc_tarea_guardar", { p_t: { ...op.patch, id: op.id } });
+        case "task_delete": await call("rc_tarea_eliminar", { p_id: op.id }); return null;
         case "plan_insert": {
-          ok(await sb.from("monthly_plans").upsert(op.row, { onConflict: "owner_id,month", ignoreDuplicates: true }));
-          const p = ok(await sb.from("monthly_plans").select("*, plan_weeks(*), plan_risks(*)").eq("owner_id", op.row.owner_id).eq("month", op.row.month).single());
+          const p = await call("rc_plan_asegurar", { p_id: op.row.id, p_owner: op.row.owner_id, p_mes: op.row.month });
           if (p.id !== op.row.id) remapPlan(op.row.id, p.id);
           return p;
         }
-        case "plan_update":
-          return ok(await sb.from("monthly_plans").update(op.patch).eq("id", op.id).select().single());
-        case "week_upsert":
-          return ok(await sb.from("plan_weeks").upsert({ plan_id: op.plan_id, week_no: op.week_no, ...op.patch }, { onConflict: "plan_id,week_no" }).select().single());
-        case "risk_insert": {
-          try { return ok(await sb.from("plan_risks").insert(op.row).select().single()); }
-          catch (e) { if (e.code === "23505") return op.row; throw e; }
-        }
-        case "risk_update":
-          return ok(await sb.from("plan_risks").update(op.patch).eq("id", op.id).select().single());
-        case "risk_delete":
-          ok(await sb.from("plan_risks").delete().eq("id", op.id)); return null;
+        case "plan_update": return call("rc_plan_actualizar", { p_id: op.id, p_cambios: op.patch });
+        case "week_upsert": return call("rc_semana_guardar", { p_plan: op.plan_id, p_semana: op.week_no, p_cambios: op.patch });
+        case "risk_insert": return call("rc_riesgo_guardar", { p_r: op.row });
+        case "risk_update": return call("rc_riesgo_guardar", { p_r: { ...op.patch, id: op.id } });
+        case "risk_delete": await call("rc_riesgo_eliminar", { p_id: op.id }); return null;
       }
       throw new Error("Operación desconocida");
     }
@@ -749,7 +850,11 @@ a { color: var(--green); }
     async function mutate(op, optimistic) {
       if (!outbox.length && navigator.onLine) {
         try { const r = await exec(op); applyToCache(op, r); offlineMode = false; emit(); return r; }
-        catch (e) { if (!isNet(e)) throw e; offlineMode = true; }
+        catch (e) {
+          if (isAuth(e)) authNeeded = true;          // sesión vencida: el cambio se guarda y se envía al volver a ingresar
+          else if (!isNet(e)) throw e;
+          else offlineMode = true;
+        }
       }
       op.qid = newId(); op.at = new Date().toISOString();
       outbox.push(op); saveQueue(); emit();
@@ -762,7 +867,6 @@ a { color: var(--green); }
       syncing = true; emit();
       let done = 0;
       try {
-        await sb.auth.getSession();
         while (outbox.length) {
           const op = outbox[0];
           try {
@@ -838,74 +942,84 @@ a { color: var(--green); }
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); });
     setInterval(sync, 30000);
 
-    // Usuario de la última sesión guardada (para abrir la app sin señal)
-    function storedUserId() {
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (/^sb-.+-auth-token$/.test(k)) { const v = JSON.parse(localStorage.getItem(k)); return v?.user?.id || v?.currentSession?.user?.id || null; }
-        }
-      } catch (_) { /* noop */ }
-      return null;
-    }
-
-    return {
+    const api = {
       mode: "supabase",
+      sessionExpired: false,
       onStatus(cb) { listeners.add(cb); cb(status()); },
       onSynced(cb) { syncedCbs.add(cb); },
       status,
       syncNow: () => sync(),
       clearFailed() { failed = []; saveQueue(); emit(); },
       async init() {
-        let s = null;
-        try { const { data } = await sb.auth.getSession(); s = data.session; } catch (_) { /* sin red */ }
-        uid = s?.user?.id || null;
-        if (!uid) { const stored = storedUserId(); if (stored) { uid = stored; offlineMode = !navigator.onLine; } }
-        if (uid) { loadLocal(); emit(); setTimeout(sync, 1000); }
+        token = ls.get(K_TOKEN); uid = token ? ls.get(K_UID) : null;
+        if (!uid) { token = null; return null; }
+        // La sesión dura 3 meses; después se pide el PIN de nuevo (el servidor también la vence)
+        const at = Number(ls.get(K_AT)) || 0;
+        if (!at || Date.now() - at > SESSION_DAYS * 86400000) {
+          this.sessionExpired = true;
+          if (navigator.onLine) { try { await sb.rpc("rc_logout", { p_token: token }); } catch (_) { /* noop */ } }
+          ls.del(K_TOKEN); token = null; uid = null; return null;
+        }
+        offlineMode = !navigator.onLine;
+        loadLocal(); emit(); setTimeout(sync, 1000);
         return uid;
       },
-      onSignedOut(cb) {
-        sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") cb(); });
+      async registrationInfo() {
+        try { return ok(await sb.rpc("rc_info_registro")); } catch (_) { return { allowed_domains: [] }; }
       },
-      async signIn(email, password) {
+      async searchManagers(q) {
+        needOnline("buscar a tu jefe");
+        return ok(await sb.rpc("rc_buscar_jefes", { q }));
+      },
+      async signUp(f) {
+        needOnline("registrarte");
+        const res = ok(await sb.rpc("rc_registro", {
+          p_email: f.email.trim().toLowerCase(), p_pin: f.pin,
+          p_datos: { full_name: f.full_name, job_title: f.job_title, role: f.role, manager_id: f.manager_id, phone: f.phone, country: f.country, territory: f.territory },
+        }));
+        this.sessionExpired = false;
+        return startSession(res);
+      },
+      onSignedOut(cb) { signedOutCbs.add(cb); },
+      async signIn(email, pin) {
         needOnline("iniciar sesión");
-        const d = ok(await sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password }));
-        uid = d.user.id; authNeeded = false; loadLocal(); emit(); setTimeout(sync, 500); return uid;
+        const res = ok(await sb.rpc("rc_login", { p_email: email.trim().toLowerCase(), p_pin: String(pin || "") }));
+        // si cambió de usuario en este teléfono, los pendientes del anterior quedan guardados con su id
+        this.sessionExpired = false;
+        return startSession(res);
       },
       async signOut() {
-        try { await sb.auth.signOut({ scope: navigator.onLine ? "global" : "local" }); } catch (_) { try { await sb.auth.signOut({ scope: "local" }); } catch (__) { /* noop */ } }
-        uid = null; outbox = []; failed = []; emit();
+        if (token && navigator.onLine) { try { await sb.rpc("rc_logout", { p_token: token }); } catch (_) { /* noop */ } }
+        endSession();
       },
-      async changePassword(password) {
-        needOnline("cambiar la contraseña");
-        ok(await sb.auth.updateUser({ password }));
-        ok(await sb.rpc("clear_must_change_password"));
+      async changePassword(pin) {
+        needOnline("cambiar el PIN");
+        await call("rc_cambiar_pin", { p_nuevo: pin });
         if (cache.me) { cache.me.must_change_password = false; saveCache(); }
       },
       async getMe() {
-        return cachedRead(() => cache.me, (d) => (cache.me = d), async () => ok(await sb.from("profiles").select("*").eq("id", uid).single()), "de tu usuario");
+        return cachedRead(() => cache.me, (d) => (cache.me = d), () => call("rc_yo"), "de tu usuario");
       },
       async listProfiles() {
-        return cachedRead(() => cache.profiles, (d) => (cache.profiles = d), async () => ok(await sb.from("profiles").select("*").order("full_name")), "del equipo");
+        return cachedRead(() => cache.profiles, (d) => (cache.profiles = d), () => call("rc_perfiles"), "del equipo");
       },
       async listTasks(month) {
         const m = (cache.months[month] = cache.months[month] || {});
-        const list = await cachedRead(() => m.tasks, (d) => (m.tasks = d), async () => ok(await sb.from("tasks").select("*").eq("month", month).order("created_at")), "de este mes");
+        const list = await cachedRead(() => m.tasks, (d) => (m.tasks = d), () => call("rc_tareas", { p_mes: month }), "de este mes");
         return overlayTasks(list, month);
       },
       async listPlans(month) {
         const m = (cache.months[month] = cache.months[month] || {});
-        const list = await cachedRead(() => m.plans, (d) => (m.plans = d), async () => ok(await sb.from("monthly_plans").select("*, plan_weeks(*), plan_risks(*)").eq("month", month)), "de este mes");
+        const list = await cachedRead(() => m.plans, (d) => (m.plans = d), () => call("rc_planes", { p_mes: month }), "de este mes");
         return overlayPlans(list, month);
       },
       async listYearWeeks(year) {
         try {
-          return await cachedRead(() => cache.years[year], (d) => (cache.years[year] = d), async () => ok(await sb.from("monthly_plans").select("owner_id, month, plan_weeks(week_no, closed_amount)")
-            .gte("month", `${year}-01-01`).lte("month", `${year}-12-01`)), "del año");
+          return await cachedRead(() => cache.years[year], (d) => (cache.years[year] = d), () => call("rc_planes_anio", { p_anio: year }), "del año");
         } catch (e) { if (/Sin conexión/.test(e.message)) return []; throw e; }
       },
       async saveTask(t) {
-        const cols = ["owner_id", "period", "month", "week_no", "task_type", "client", "title", "objective", "due_date", "status", "checklist"];
+        const cols = ["owner_id", "account_id", "period", "month", "week_no", "task_type", "client", "title", "objective", "due_date", "status", "checklist"];
         const row = {}; cols.forEach((c) => { if (c in t) row[c] = t[c] === "" ? null : t[c]; });
         if (row.period === "mensual") row.week_no = null;
         const now = new Date().toISOString();
@@ -949,22 +1063,40 @@ a { color: var(--green); }
         return mutate({ type: "risk_insert", row }, { ...row, created_by: uid, created_at: new Date().toISOString() });
       },
       async deleteRisk(id) { await mutate({ type: "risk_delete", id }, null); },
-      async updateProfile(id, patch) {
-        needOnline("administrar usuarios");
-        return ok(await sb.from("profiles").update(patch).eq("id", id).select().single());
+      async listAccounts(year) {
+        return cachedRead(() => cache.accounts?.[year], (d) => { cache.accounts = cache.accounts || {}; cache.accounts[year] = d; },
+          () => call("rc_cuentas", { p_anio: year }), "de las cuentas");
       },
-      async admin(action, payload) {
+      async uploadGoals(year, rows) {
+        needOnline("cargar metas");
+        return call("rc_cargar_metas", { p_anio: year, p_filas: rows });
+      },
+      async uploadSales(rows) {
+        needOnline("cargar ventas");
+        return call("rc_cargar_ventas", { p_filas: rows });
+      },
+      async deleteAccount(id) {
+        needOnline("eliminar la cuenta");
+        await call("rc_cuenta_eliminar", { p_id: id });
+      },
+      async updateProfile(id, patch) {
+        needOnline("guardar los datos del usuario");
+        const r = await call("rc_perfil_actualizar", { p_id: id, p_cambios: patch });
+        if (id === uid) { cache.me = r; saveCache(); }
+        return r;
+      },
+      async admin(action, p) {
         needOnline("administrar usuarios");
-        const { data, error } = await sb.functions.invoke("admin-users", { body: { action, ...payload } });
-        if (error) {
-          let msg = error.message;
-          try { const j = await error.context.json(); if (j?.error) msg = j.error; } catch (_) { /* noop */ }
-          throw new Error(msg);
+        switch (action) {
+          case "create": return call("rc_admin_crear", { p_datos: p });
+          case "reset_password": return call("rc_admin_pin", { p_id: p.user_id, p_pin: p.password });
+          case "set_active": return call("rc_admin_activo", { p_id: p.user_id, p_activo: !!p.active });
+          case "delete": return call("rc_admin_eliminar", { p_id: p.user_id });
         }
-        if (data?.error) throw new Error(data.error);
-        return data;
+        throw new Error("Acción desconocida");
       },
     };
+    return api;
   }
 
   // -------------------------------------------------------------------
@@ -1001,8 +1133,11 @@ a { color: var(--green); }
 
     function load() {
       const raw = store.get(KEY);
-      db = raw ? JSON.parse(raw) : seed();
-      if (!raw) save();
+      const thisMonth = window.RC_DATES.monthKey(new Date());
+      let saved = null; try { saved = raw ? JSON.parse(raw) : null; } catch (_) { saved = null; }
+      // Los datos de ejemplo se regeneran cada mes para que siempre haya datos del mes actual
+      if (saved && saved.seedMonth === thisMonth && saved.accounts) db = saved;
+      else { db = seed(); db.seedMonth = thisMonth; save(); }
       uid = store.get(KEY + "_uid");
       if (uid && !P(uid)) uid = null;
     }
@@ -1018,6 +1153,78 @@ a { color: var(--green); }
       onSignedOut() {},
       demoUsers() { return clone(db.profiles.filter((p) => p.active)); },
       resetDemo() { store.del(KEY); store.del(KEY + "_uid"); load(); },
+      async registrationInfo() { return { allowed_domains: ["legrand.com", "legrand-ext.com", "demo.com"] }; },
+      async searchManagers(q) {
+        q = String(q || "").trim().toLowerCase(); if (q.length < 2) return [];
+        return clone(db.profiles.filter((p) => p.active && p.role !== "vendedor" && ((p.full_name || "").toLowerCase().includes(q) || (p.job_title || "").toLowerCase().includes(q)))
+          .slice(0, 10).map((p) => ({ id: p.id, full_name: p.full_name, job_title: p.job_title, role: p.role, country: p.country })));
+      },
+      async signUp(f) {
+        const email = f.email.trim().toLowerCase(), dom = email.split("@")[1] || "";
+        if (!(await this.registrationInfo()).allowed_domains.includes(dom)) throw new Error("Solo se pueden registrar correos de la empresa");
+        if (db.profiles.some((p) => p.email === email)) throw new Error("Ese correo ya está registrado. Ingresa con tu PIN.");
+        const role = ["vendedor", "gerente", "director"].includes(f.role) ? f.role : "vendedor";
+        const mgr = P(f.manager_id);
+        if (!mgr || !mgr.active) throw new Error("Debes seleccionar a tu jefe directo");
+        if (RANK[mgr.role] <= RANK[role]) throw new Error("Tu jefe directo debe tener un rol superior al tuyo");
+        const p = { id: id(), email, full_name: f.full_name, role, manager_id: mgr.id, territory: f.territory || null, job_title: f.job_title || null,
+          phone: f.phone || null, country: f.country || null, is_admin: false, active: true, must_change_password: false, created_at: new Date().toISOString() };
+        db.profiles.push(p); save(); uid = p.id; store.set(KEY + "_uid", uid); return uid;
+      },
+      async listAccounts(year) {
+        return clone((db.accounts || []).filter((a) => a.year === Number(year) && canSee(a.owner_id))
+          .map((a) => ({ ...a, account_sales: (db.sales || []).filter((x) => x.account_id === a.id).map((x) => ({ month: x.month, amount: x.amount })) }))
+          .sort((a, b) => a.name.localeCompare(b.name)));
+      },
+      async uploadGoals(year, rows) {
+        const canUp = (t) => { const m = me(); return m.is_admin || m.role === "director_general" || isUnder(t, m.id); };
+        db.accounts = db.accounts || [];
+        return rows.map((r, i) => {
+          try {
+            const code = String(r.client_code ?? "").trim();
+            if (!code) throw new Error("Falta el código de cliente");
+            if (!String(r.name ?? "").trim()) throw new Error("Falta el nombre de la cuenta");
+            const owner = db.profiles.find((p) => p.email === String(r.email || "").trim().toLowerCase() && p.active);
+            if (!owner) throw new Error(`No existe un usuario activo con el correo ${r.email}`);
+            if (!canUp(owner.id)) throw new Error(`El vendedor ${r.email} no está en tu equipo`);
+            const q = normQuadrant(r.quadrant);
+            if (q === "invalido") throw new Error(`Cuadrante inválido: ${r.quadrant} (usa Estratégica, Estrella, Cash u Operativa)`);
+            const ex = db.accounts.find((a) => a.year === Number(year) && a.client_code === code);
+            if (ex && ex.owner_id !== owner.id && !canUp(ex.owner_id)) throw new Error("La cuenta ya está asignada a un vendedor fuera de tu equipo");
+            const row = { year: Number(year), client_code: code, name: String(r.name).trim(), owner_id: owner.id, country: r.country || null, business_unit: r.business_unit || null,
+              quadrant: q, base_sales: toNum(r.base_sales), goal_sales: toNum(r.goal_sales), floor_sales: toNum(r.floor_sales), visits_per_month: toNum(r.visits_per_month),
+              attention: r.attention || null, mandate: r.mandate || null, goal_product: r.goal_product || null, goal_segment: r.goal_segment || null,
+              goal_geo: r.goal_geo || null, goal_service: r.goal_service || null, notes: r.notes || null, uploaded_by: uid };
+            if (ex) Object.assign(ex, row); else db.accounts.push({ id: id(), ...row });
+            return { row: i + 1, ok: true, action: ex ? "actualizada" : "nueva" };
+          } catch (e) { return { row: i + 1, ok: false, error: e.message }; }
+        }).map((x) => (save(), x));
+      },
+      async uploadSales(rows) {
+        const canUp = (t) => { const m = me(); return m.is_admin || m.role === "director_general" || isUnder(t, m.id); };
+        db.sales = db.sales || [];
+        const out = rows.map((r, i) => {
+          try {
+            const y = Number(r.year), mo = Number(r.month);
+            if (!(mo >= 1 && mo <= 12)) throw new Error(`Mes inválido: ${r.month}`);
+            const amount = toNum(r.amount); if (amount == null) throw new Error("Falta la venta");
+            const acc = (db.accounts || []).find((a) => a.year === y && a.client_code === String(r.client_code ?? "").trim());
+            if (!acc) throw new Error(`La cuenta ${r.client_code} no tiene metas cargadas para ${y}`);
+            if (!canUp(acc.owner_id)) throw new Error(`La cuenta ${r.client_code} no es de tu equipo`);
+            const month = `${y}-${String(mo).padStart(2, "0")}-01`;
+            const ex = db.sales.find((x) => x.account_id === acc.id && x.month === month);
+            if (ex) ex.amount = amount; else db.sales.push({ id: id(), account_id: acc.id, month, amount });
+            return { row: i + 1, ok: true };
+          } catch (e) { return { row: i + 1, ok: false, error: e.message }; }
+        });
+        save(); return out;
+      },
+      async deleteAccount(aid) {
+        const a = (db.accounts || []).find((x) => x.id === aid); const m = me();
+        if (!a || !(m.is_admin || m.role === "director_general" || isUnder(a.owner_id, m.id))) throw new Error("No tienes permiso para eliminar esta cuenta");
+        db.accounts = db.accounts.filter((x) => x.id !== aid); db.sales = (db.sales || []).filter((x) => x.account_id !== aid);
+        db.tasks.forEach((t) => { if (t.account_id === aid) t.account_id = null; }); save();
+      },
       async signIn(email) {
         const p = db.profiles.find((x) => x.email === email.trim().toLowerCase());
         if (!p) throw new Error("Usuario no encontrado (modo demo)");
@@ -1092,7 +1299,7 @@ a { color: var(--green); }
       },
       async updateProfile(pid, patch) {
         const m = me(); const p = P(pid);
-        if (!m.is_admin && (pid !== uid || Object.keys(patch).some((k) => k !== "full_name"))) deny();
+        if (!m.is_admin && (pid !== uid || Object.keys(patch).some((k) => !["full_name", "job_title", "phone", "country"].includes(k)))) deny();
         const next = { ...p, ...patch };
         if (next.manager_id) {
           const mg = P(next.manager_id);
@@ -1111,8 +1318,9 @@ a { color: var(--green); }
           const email = String(b.email || "").trim().toLowerCase();
           if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Correo inválido");
           if (db.profiles.some((p) => p.email === email)) throw new Error("Ya existe un usuario con ese correo");
-          if ((b.password || "").length < 8) throw new Error("La contraseña debe tener al menos 8 caracteres");
-          const p = { id: id(), email, full_name: b.full_name || email.split("@")[0], role: b.role, manager_id: b.manager_id || null, territory: b.territory || null, is_admin: false, active: true, must_change_password: true, created_at: new Date().toISOString() };
+          if (!/^\d{6}$/.test(b.password || "")) throw new Error("El PIN debe tener 6 dígitos");
+          const p = { id: id(), email, full_name: b.full_name || email.split("@")[0], role: b.role, manager_id: b.manager_id || null, territory: b.territory || null,
+            job_title: b.job_title || null, country: b.country || null, phone: b.phone || null, is_admin: false, active: true, must_change_password: true, created_at: new Date().toISOString() };
           db.profiles.push(p); save(); return { ok: true, id: p.id };
         }
         if (action === "reset_password") { P(b.user_id).must_change_password = true; save(); return { ok: true }; }
@@ -1160,6 +1368,54 @@ a { color: var(--green); }
       U("natalia.mendez@demo.com", "Natalia Méndez", "vendedor", g3.id, "Tamarindo · Flamingo"),
     ];
     const profiles = [k, d1, d2, g1, g2, g3, ...vend];
+    k.job_title = "Gerente de TI"; [d1, d2].forEach((p) => (p.job_title = "Director Comercial"));
+    [g1, g2, g3].forEach((p) => (p.job_title = "Gerente de Ventas")); vend.forEach((p) => (p.job_title = "Ejecutivo de Cuentas"));
+    profiles.forEach((p) => { p.country = "Costa Rica"; p.created_at = "2026-01-05T12:00:00Z"; });
+
+    // ---- Cuentas con metas (año actual y siguiente) y ventas mensuales del año actual ----
+    const accNames = ["Centro de Distribución El Lagar", "Constructora Montecristo", "Hotel Playa Azul", "Ferretería El Roble", "Inmobiliaria Arenal",
+      "Clínica San Rafael", "Data Center Coyol", "Plaza Comercial Tempo", "Condominio Vista Volcán", "Distribuidora del Norte", "Colegio Monteverde",
+      "Oficentro La Sabana", "Parque Industrial Zeta", "Hospital Metropolitano", "Torre Médica Escazú", "Eléctrica Pacífico", "Materiales La Uruca",
+      "Grupo Constructor Atenas", "Desarrollos Belén", "Ferretería Central Heredia", "Almacén Eléctrico Liberia", "Resort Bahía Flamingo",
+      "Hotel Tamarindo Diria", "Electro Industrial Coyol", "Construcciones Pavas", "Tecno Hogar Santa Ana", "Distribuidora Eléctrica Alajuela",
+      "Ingeniería Térmica CR", "Proyectos Verticales GAM", "Iluminación y Diseño", "Corporación Hospitalaria", "Mall Paseo del Sol",
+      "Bodegas Logísticas Guácima", "Universidad del Valle", "Instalaciones Pro Guanacaste"];
+    const QD = {
+      estrategica: { g: [1.15, 1.25], f: 1.10, v: 2, att: "Presencial", m: "Proteger y crecer: blindar a quienes deciden, defender el volumen y capturar el espacio de crecimiento con la relación que ya existe." },
+      estrella: { g: [1.3, 1.6], f: 1.20, v: 2, att: "Presencial", m: "Conquistar: ganar cuota de compra, mapear a los decisores y convertir la oportunidad en volumen." },
+      cash: { g: [1.03, 1.08], f: 1.0, v: 1, att: "Mixta", m: "Retener con eficiencia: mantener el volumen con el menor costo de atención y trasladar el aumento de precios." },
+      operativa: { g: [1.0, 1.05], f: 1.0, v: 0.5, att: "Remota", m: "Atender al mínimo costo: pedidos y seguimiento a distancia, sin descuentos adicionales." },
+    };
+    const GP = ["P&S, Matix-Go y Living Now On-Q (+$10,000 por trimestre en sell in)", "Introducir UPS Keor en proyectos de data center", "Crecer 20% en canalización Cablofil", "Recuperar la línea de mecanismos Arteor"];
+    const GS = ["Pasar de 20 PDV con baja ejecución a 100% de PDV con planimetría ejecutada en 9 meses", "Entrar al segmento hotelero con 2 proyectos piloto", "Cubrir los proyectos verticales de la GAM", "Desarrollar el canal de instaladores certificados"];
+    const GG = ["Cubrir los PDV sin visita o con visitas esporádicas", "Abrir cobertura en Occidente", "Visitar las 4 sucursales de Guanacaste cada mes", "Atender la zona de Coyol y El Coyol Free Zone"];
+    const GV = ["Capacitar a 52 personas de las sucursales de la GAM y Occidente", "2 capacitaciones técnicas por trimestre", "Programa de certificación para instaladores", "Visita técnica a obra cada mes"];
+    const Y = today0().getFullYear();
+    function today0() { return new Date(); }
+    const accounts = [], sales = [];
+    let ai = 0;
+    vend.forEach((v, vi) => {
+      const n = 4 + (vi % 2);
+      for (let j = 0; j < n; j++) {
+        const name = accNames[ai % accNames.length], code = String(100300 + ai * 7); ai++;
+        const q = j === 0 ? "estrategica" : pick(["estrategica", "estrella", "estrella", "cash", "cash", "operativa"]);
+        const base = Math.round((60 + rnd() * 840)) * 1000;
+        const cfg = QD[q];
+        const gf = cfg.g[0] + rnd() * (cfg.g[1] - cfg.g[0]);
+        const common = { client_code: code, name, owner_id: v.id, country: "Costa Rica", business_unit: pick(["Distribución", "Proyectos", "Retail"]), quadrant: q,
+          visits_per_month: cfg.v, attention: cfg.att, mandate: cfg.m, goal_product: pick(GP), goal_segment: pick(GS), goal_geo: pick(GG), goal_service: pick(GV), notes: "", uploaded_by: v.manager_id };
+        const cur = { id: uuid(), year: Y, ...common, base_sales: base, goal_sales: Math.round(base * gf / 1000) * 1000, floor_sales: Math.round(base * cfg.f / 1000) * 1000 };
+        const nxtBase = cur.goal_sales;
+        const nxt = { id: uuid(), year: Y + 1, ...common, base_sales: nxtBase, goal_sales: Math.round(nxtBase * gf / 1000) * 1000, floor_sales: Math.round(nxtBase * cfg.f / 1000) * 1000 };
+        accounts.push(cur, nxt);
+        const perf = 0.75 + rnd() * 0.45;
+        for (let mo = 1; mo < today0().getMonth() + 1; mo++) {
+          const season = 0.85 + rnd() * 0.3;
+          sales.push({ id: uuid(), account_id: cur.id, month: `${Y}-${String(mo).padStart(2, "0")}-01`, amount: Math.round(cur.goal_sales / 12 * perf * season / 100) * 100 });
+        }
+      }
+    });
+    const accOf = (vid) => accounts.filter((a) => a.owner_id === vid && a.year === Y);
 
     const clients = ["Constructora Montecristo", "Hotel Playa Azul", "Ferretería El Roble", "Inmobiliaria Arenal", "Clínica San Rafael",
       "Data Center Coyol", "Plaza Comercial Tempo", "Condominio Vista Volcán", "Distribuidora del Norte", "Colegio Monteverde",
@@ -1213,10 +1469,12 @@ a { color: var(--green); }
               if (f > .4) { ck.smart_objective = "Obtener orden de compra de la fase 1 antes del cierre de mes"; ck.smart = { specific: "si", measurable: "si", realistic: f === 1 ? "si" : "parcial", timely: "si" }; }
               if (done) { ck.signals = pick(["altas", "medias"]); ck.attendees = "Gerente de proyecto, ingeniero eléctrico"; ck.post = { email: true, crm: true, next_steps: rnd() < .8, schedule: rnd() < .6 }; }
             }
-            const client = pick(clients);
+            const myAcc = accOf(v.id);
+            const acc = (type === "visita" || type === "capacitacion") && myAcc.length && rnd() < 0.8 ? pick(myAcc) : null;
+            const client = acc ? acc.name : pick(clients);
             tasks.push({
               id: uuid(), owner_id: v.id, created_by: rnd() < 0.3 ? v.manager_id : v.id, period: "semanal", month: key, week_no: w.no,
-              task_type: type, client, title: pick(objs), objective: "", due_date: null,
+              task_type: type, client, account_id: acc ? acc.id : null, title: pick(objs), objective: "", due_date: null,
               status: done ? "completada" : prog ? "en_progreso" : "pendiente", completed_at: done ? new Date().toISOString() : null, checklist: ck,
               created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
             });
@@ -1229,7 +1487,7 @@ a { color: var(--green); }
         if (rnd() < 0.7) risks.push({ id: uuid(), plan_id: plan.id, description: pick(["Competencia agresiva en precio", "Riesgo logístico: atraso de importación", "Proyecto en pausa por permisos", "Cambio de encargado de compras"]), impact: pick(["alto", "medio", "bajo"]), mitigation: pick(["Presentar TCO y casos de éxito", "Coordinar stock con bodega regional", "Mantener contacto quincenal con el desarrollador"]), due_date: null, resolved: !isCur, created_by: v.id, created_at: "" });
       }
     }
-    return { profiles, tasks, plans, weeks, risks };
+    return { profiles, tasks, plans, weeks, risks, accounts, sales };
   }
 
   // Si falta la librería de Supabase (sin internet o red que bloquea cdn.jsdelivr.net) no se inicia la conexión
@@ -1305,6 +1563,13 @@ a { color: var(--green); }
     edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/>', route: '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>',
     cap: '<path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9.5V15"/>',
     lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+    download: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+    box: '<path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
     smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
   };
   const icon = (n, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ""}</svg>`;
@@ -1318,6 +1583,9 @@ a { color: var(--green); }
     month: D.monthKey(today), week: D.weekNoOf(today),
     route: "home", param: null, teamMode: "org", adminTab: "users", adminFilter: "all", adminQ: "",
     openWeeks: {},
+    accounts: {}, accYear: today.getFullYear(), accFilter: "all", accOwner: "all", accQ: "",
+    upTab: "goals", upYear: today.getFullYear(), upMonth: today.getMonth() === 0 ? 12 : today.getMonth(), upSalesYear: today.getMonth() === 0 ? today.getFullYear() - 1 : today.getFullYear(), upParsed: null, upResult: null,
+    authTab: "login", reg: null,
   };
 
   // ---------------------------------------------------------------
@@ -1351,6 +1619,52 @@ a { color: var(--green); }
   const canEdit = (ownerId, month = S.month) => canManage(ownerId) && (!isLocked(ownerId, month) || canOverrideLock());
   const subordinates = () => S.profiles.filter((p) => p.id !== S.me.id && p.active && canSee(p.id) && (S.me.role === "director_general" || S.me.is_admin || isUnder(p.id, S.me.id)));
   const hasTeam = () => subordinates().length > 0;
+  // Cargas de metas y ventas: jefes sobre su equipo, director general y admin sobre todos
+  const canUploadFor = (id) => !!S.me && (S.me.is_admin || S.me.role === "director_general" || isUnder(id, S.me.id));
+  const canUpload = () => !!S.me && (S.me.is_admin || S.me.role === "director_general" || hasTeam());
+
+  // ---------------------------------------------------------------
+  //  Cuentas (metas por cuenta)
+  // ---------------------------------------------------------------
+  const QUAD = {
+    estrategica: { l: "Estratégica", c: "green", d: "Proteger y crecer" },
+    estrella: { l: "Estrella", c: "olive", d: "Conquistar" },
+    cash: { l: "Cash", c: "slate", d: "Retener con eficiencia" },
+    operativa: { l: "Operativa", c: "", d: "Atender al mínimo costo" },
+  };
+  const QORDER = ["estrategica", "estrella", "cash", "operativa"];
+  const quadChip = (q) => (q && QUAD[q] ? `<span class="chip ${QUAD[q].c}">${QUAD[q].l}</span>` : `<span class="chip">Sin cuadrante</span>`);
+  const accList = (year) => S.accounts[year] || [];
+  const accountsOf = (ownerIds, year) => { const set = new Set([].concat(ownerIds)); return accList(year).filter((a) => set.has(a.owner_id)); };
+  // Último mes con ventas cargadas en el año (para saber "a qué fecha" está el avance)
+  function salesCutoff(year) {
+    let m = 0;
+    accList(year).forEach((a) => (a.account_sales || []).forEach((x) => { const mm = Number(x.month.slice(5, 7)); if (mm > m) m = mm; }));
+    return m;
+  }
+  function monthlySales(a) {
+    const arr = new Array(12).fill(0);
+    (a.account_sales || []).forEach((x) => { arr[Number(x.month.slice(5, 7)) - 1] += Number(x.amount) || 0; });
+    return arr;
+  }
+  function accStats(a) {
+    const ytd = (a.account_sales || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    const goal = Number(a.goal_sales) || 0;
+    const cutoff = salesCutoff(a.year);
+    const expected = cutoff / 12;
+    const pct = goal ? ytd / goal : null;
+    // visitas del mes visible ligadas a la cuenta
+    const vt = S.tasks.filter((t) => t.account_id === a.id && t.task_type === "visita");
+    const target = Number(a.visits_per_month) || 0;
+    return { ytd, goal, pct, expected, cutoff, pace: goal && cutoff ? pace(pct, expected) : null,
+      visitsDone: vt.filter((t) => t.status === "completada").length, visitsPlanned: vt.length, visitsTarget: target };
+  }
+  function accTotals(list) {
+    const goal = list.reduce((s, a) => s + (Number(a.goal_sales) || 0), 0);
+    const ytd = list.reduce((s, a) => s + accStats(a).ytd, 0);
+    return { goal, ytd, pct: goal ? ytd / goal : null };
+  }
+  const cadenceTxt = (v) => { v = Number(v) || 0; if (!v) return "sin cadencia definida"; if (v < 1) return `1 visita cada ${Math.round(1 / v)} meses`; return `${v % 1 ? v.toFixed(1) : v} visita${v > 1 ? "s" : ""} al mes`; };
   const children = (id, pool) => pool.filter((p) => p.manager_id === id);
   const descendants = (id) => S.profiles.filter((p) => p.active && isUnder(p.id, id));
 
@@ -1460,7 +1774,7 @@ a { color: var(--green); }
   const bar = (pct, cls = "") => `<div class="bar ${cls}"><i style="width:${Math.round(clamp01(pct) * 100)}%"></i></div>`;
   const avatar = (p, cls = "") => `<div class="avatar r-${p?.role} ${cls}">${esc(initials(p?.full_name))}</div>`;
 
-  function barChart(vals, labels, ref, tips) {
+  function barChart(vals, labels, ref, tips, opts = {}) {
     const W = 340, H = 160, pl = 6, pr = 6, pt = 22, pb = 24;
     const max = Math.max(ref || 0, ...vals.map((v) => v || 0)) * 1.12 || 1;
     const n = vals.length, bw = (W - pl - pr) / n, bwid = Math.min(30, bw * 0.46);
@@ -1471,7 +1785,7 @@ a { color: var(--green); }
       if (v > 0) {
         const top = y(v), h = H - pb - top, r = Math.min(4, h);
         out += `<path d="M${x},${H - pb} V${top + r} Q${x},${top} ${x + r},${top} H${x + bwid - r} Q${x + bwid},${top} ${x + bwid},${top + r} V${H - pb} Z" fill="var(--green)"/>`;
-        out += `<text x="${cx}" y="${top - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink-2)">${moneyK(v)}</text>`;
+        if (!opts.noValues || i === opts.highlight) out += `<text x="${cx}" y="${top - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink-2)">${moneyK(v)}</text>`;
       }
       out += `<text x="${cx}" y="${H - 7}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink-3)">${labels[i]}</text>`;
       out += `<rect x="${pl + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent" data-tip="${esc(tips[i])}"/>`;
@@ -1555,10 +1869,17 @@ a { color: var(--green); }
     if (S.by[S.me.id]) S.me = S.by[S.me.id];
   }
   async function loadMonth() {
-    const [tasks, plans, yearWeeks] = await Promise.all([API.listTasks(S.month), API.listPlans(S.month), API.listYearWeeks(S.month.slice(0, 4))]);
+    const y = Number(S.month.slice(0, 4));
+    const [tasks, plans, yearWeeks] = await Promise.all([API.listTasks(S.month), API.listPlans(S.month), API.listYearWeeks(S.month.slice(0, 4)), loadAccounts(y)]);
     S.tasks = tasks; S.plans = plans; S.yearWeeks = yearWeeks;
   }
-  async function reloadAll() { await loadProfiles(); await loadMonth(); }
+  async function loadAccounts(year, force) {
+    if (S.accounts[year] && !force) return S.accounts[year];
+    try { S.accounts[year] = await API.listAccounts(year); }
+    catch (e) { S.accounts[year] = S.accounts[year] || []; }
+    return S.accounts[year];
+  }
+  async function reloadAll() { S.accounts = {}; await loadProfiles(); await loadMonth(); }
 
   async function setMonth(delta) {
     S.month = D.addMonths(S.month, delta);
@@ -1591,18 +1912,25 @@ a { color: var(--green); }
     if (S.me.must_change_password) return renderForcePassword();
     if (S.route === "team" && !hasTeam()) S.route = "home";
     if (S.route === "admin" && !S.me.is_admin) S.route = "home";
-    const views = { home: viewHome, plan: viewPlan, team: viewTeam, admin: viewAdmin, profile: viewProfile };
+    if (S.route === "uploads" && !canUpload()) S.route = "home";
+    const views = { home: viewHome, accounts: viewAccounts, account: viewAccount, plan: viewPlan, team: viewTeam, uploads: viewUploads, admin: viewAdmin, profile: viewProfile };
     const view = (views[S.route] || viewHome)();
     const nav = [
-      ["home", "home", "Inicio"], ["plan", "map", "Hoja de ruta"],
+      ["home", "home", "Inicio"], ["accounts", "briefcase", "Cuentas"], ["plan", "map", "Hoja de ruta"],
       ...(hasTeam() ? [["team", "users", "Equipo"]] : []),
+      ...(canUpload() ? [["uploads", "upload", "Cargas"]] : []),
       ...(S.me.is_admin ? [["admin", "shield", "Admin"]] : []),
       ["profile", "user", "Perfil"],
     ];
+    const activeR = S.route === "account" ? "accounts" : S.route;
+    // En el celular caben 5 botones: si hay más, los últimos van a "Más"
+    const extra = nav.length > 5 ? nav.slice(4) : [];
+    S.navExtra = extra;
     app().innerHTML = `<div class="shell">
       <nav class="nav" aria-label="Principal">
         <div class="brand"><div class="brand-mark">${icon("route")}</div><div>${esc(CFG.APP_NAME || "Ruta Comercial")}<div class="xs muted" style="font-weight:600">Método Legrand</div></div></div>
-        ${nav.map(([r, i, l]) => `<a href="#/${r}" class="${S.route === r ? "active" : ""}"><span class="pill">${icon(i)}<span class="lbl-inline">${l}</span></span><span class="lbl-stack">${l.split(" ")[0] === "Hoja" ? "Plan" : l}</span></a>`).join("")}
+        ${nav.map(([r, i, l], idx) => `<a href="#/${r}" class="${activeR === r ? "active" : ""} ${extra.length && idx >= 4 ? "nav-extra" : ""}"><span class="pill">${icon(i)}<span class="lbl-inline">${l}</span></span><span class="lbl-stack">${l.split(" ")[0] === "Hoja" ? "Plan" : l}</span></a>`).join("")}
+        ${extra.length ? `<a href="#" class="nav-more ${extra.some(([r]) => r === activeR) ? "active" : ""}" data-act="nav-more"><span class="pill">${icon("more")}</span><span class="lbl-stack">Más</span></a>` : ""}
         <div class="nav-foot"><div class="row">${avatar(S.me)}<div class="grow"><div class="bold small ellipsis">${esc(S.me.full_name)}</div><div class="xs muted">${ROLE[S.me.role]}${S.me.is_admin ? " · Admin" : ""}</div></div></div>
         ${API.mode === "demo" ? `<div class="chip olive" style="margin-top:10px">Modo demo</div>` : ""}</div>
       </nav>
@@ -1739,6 +2067,7 @@ a { color: var(--green); }
         <div>
           ${hero}
           ${strip}
+          ${focusCard(subj)}
           <div class="section-title"><span>Tareas · Semana ${cw.w.no}</span><span class="count">${cw.done}/${cw.total}</span></div>
           ${list(wTasks, "No hay tareas para esta semana", "semanal")}
           <div class="section-title"><span>Tareas del mes</span><span class="count">${mTasks.filter(isDone).length}/${mTasks.length}</span></div>
@@ -1783,6 +2112,422 @@ a { color: var(--green); }
   }
 
   // ---------------------------------------------------------------
+  //  VISTA: Cuentas (metas por cuenta)
+  // ---------------------------------------------------------------
+  function accountsScope() {
+    const subj = subject(), mine = subj.id === S.me.id;
+    if (!mine) return { subj, ids: [subj.id], team: false };
+    const team = hasTeam();
+    return { subj, ids: team ? [S.me.id, ...subordinates().map((p) => p.id)] : [S.me.id], team };
+  }
+  const isCurMonthOf = (y) => S.month.slice(0, 4) === String(y);
+
+  function viewAccounts() {
+    const { subj, ids, team } = accountsScope();
+    const y = S.accYear;
+    if (!S.accounts[y]) { loadAccounts(y).then(() => { if (S.route === "accounts") render(); }); return `<div class="spinner"></div>`; }
+    let list = accountsOf(ids, y);
+    const ownerIds = [...new Set(list.map((a) => a.owner_id))];
+    if (team && S.accOwner !== "all") list = list.filter((a) => a.owner_id === S.accOwner);
+    const counts = {}; QORDER.forEach((q) => (counts[q] = list.filter((a) => a.quadrant === q).length));
+    const tot = accTotals(list), cutoff = salesCutoff(y);
+    const showVisits = isCurMonthOf(y);
+    const vis = list.reduce((acc, a) => { const st = accStats(a); acc.d += st.visitsDone; acc.t += Math.ceil(st.visitsTarget); return acc; }, { d: 0, t: 0 });
+    let shown = S.accFilter === "all" ? list : list.filter((a) => a.quadrant === S.accFilter);
+    const q = S.accQ.trim().toLowerCase();
+    if (q) shown = shown.filter((a) => a.name.toLowerCase().includes(q) || String(a.client_code).toLowerCase().includes(q));
+    shown = shown.slice().sort((a, b) => QORDER.indexOf(a.quadrant) - QORDER.indexOf(b.quadrant) || (Number(b.goal_sales) || 0) - (Number(a.goal_sales) || 0));
+    const totPace = tot.goal && cutoff ? pace(tot.pct, cutoff / 12) : null;
+
+    const yearSw = `<div class="month-sw"><button data-act="acc-year" data-d="-1" aria-label="Año anterior">${icon("chevL", "sm")}</button>
+      <span style="min-width:64px">Metas ${y}</span><button data-act="acc-year" data-d="1" aria-label="Año siguiente">${icon("chevR", "sm")}</button></div>`;
+
+    if (!accountsOf(ids, y).length) {
+      return `<header class="topbar"><div class="grow"><h1>Cuentas</h1><div class="sub">${subj.id === S.me.id ? "Tus cuentas y lo que hay que lograr en cada una" : esc(subj.full_name)}</div></div>${yearSw}</header>
+        ${viewingBanner(subj, "accounts")}
+        <div class="empty" style="margin-top:12px"><div class="e-ico">${icon("briefcase")}</div><div class="bold" style="color:var(--ink-2)">Aún no hay metas cargadas para ${y}</div>
+        <div class="small" style="margin-top:4px">${canUpload() ? "Carga el Excel de metas de tu equipo para que cada vendedor vea sus cuentas." : "Tu jefe cargará las metas de tus cuentas; aparecerán aquí."}</div>
+        ${canUpload() ? `<a class="btn soft sm" style="margin-top:12px" href="#/uploads">${icon("upload", "sm")}Cargar metas</a>` : ""}</div>`;
+    }
+
+    return `<header class="topbar"><div class="grow"><h1>Cuentas</h1><div class="sub">${subj.id === S.me.id ? (team ? "Tus cuentas y las de tu equipo" : "Tus cuentas y lo que hay que lograr en cada una") : esc(subj.full_name)}</div></div>${yearSw}</header>
+      ${viewingBanner(subj, "accounts")}
+      <div class="grid g2m g4">
+        <div class="kpi"><div class="k-l">${icon("target", "sm")}Meta ${y}</div><div class="k-v num">${moneyK(tot.goal)}</div><div class="k-s">${list.length} cuenta${list.length !== 1 ? "s" : ""}</div></div>
+        <div class="kpi"><div class="k-l">${icon("trend", "sm")}Venta ${cutoff ? "a " + D.MES[cutoff - 1] : ""}</div><div class="k-v num">${pctTxt(tot.pct)}</div><div class="k-s num">${moneyK(tot.ytd)} de ${moneyK(tot.goal)}</div>${bar(tot.pct, totPace === "bad" ? "brick" : totPace === "warn" ? "olive" : "")}</div>
+        <div class="kpi"><div class="k-l">${icon("calendar", "sm")}Esperado a la fecha</div><div class="k-v num">${cutoff ? pctTxt(cutoff / 12) : "—"}</div><div class="k-s">${cutoff ? `ventas cargadas hasta ${D.MES[cutoff - 1]}` : "sin ventas cargadas"}</div>${totPace ? statusPill(totPace) : ""}</div>
+        <div class="kpi"><div class="k-l">${icon("pin", "sm")}Visitas ${showVisits ? D.MES[D.parse(S.month).getMonth()] : ""}</div><div class="k-v num">${showVisits ? `${vis.d}<span class="muted" style="font-size:15px">/${vis.t}</span>` : "—"}</div><div class="k-s">completadas / según cadencia</div>${showVisits ? bar(vis.t ? vis.d / vis.t : 0) : ""}</div>
+      </div>
+      <div class="quad-grid" role="group" aria-label="Filtrar por cuadrante">
+        ${["estrella", "estrategica", "operativa", "cash"].map((k) => `<button class="quad ${k} ${S.accFilter === k ? "on" : ""}" data-act="acc-filter" data-f="${k}">
+          <span class="q-n num">${counts[k]}</span><span class="q-l">${QUAD[k].l}</span><span class="q-d">${QUAD[k].d}</span></button>`).join("")}
+      </div>
+      <div class="row wrap" style="margin:14px 0 4px;gap:10px">
+        <div class="search grow" style="min-width:200px">${icon("search")}<input class="input" id="acc-q" placeholder="Buscar cuenta o código" value="${esc(S.accQ)}"></div>
+        ${team && ownerIds.length > 1 ? `<select class="select" id="acc-owner" style="width:auto;min-width:180px"><option value="all">Todo el equipo</option>${ownerIds.map((id) => S.by[id]).filter(Boolean).sort((a, b) => a.full_name.localeCompare(b.full_name)).map((p) => `<option value="${p.id}" ${S.accOwner === p.id ? "selected" : ""}>${esc(p.full_name)}</option>`).join("")}</select>` : ""}
+        ${S.accFilter !== "all" ? `<button class="chip-btn on" data-act="acc-filter" data-f="all">${QUAD[S.accFilter].l} ${icon("x", "sm")}</button>` : ""}
+      </div>
+      <div class="section-title"><span>${shown.length} cuenta${shown.length !== 1 ? "s" : ""}</span>${canUpload() ? `<a class="btn sm soft" href="#/uploads">${icon("upload", "sm")}Cargar</a>` : ""}</div>
+      <div class="grid g2">${shown.map((a) => accCard(a, team && a.owner_id !== S.me.id, showVisits)).join("") || `<div class="empty">Sin cuentas con ese filtro</div>`}</div>`;
+  }
+
+  function accCard(a, showOwner, showVisits) {
+    const st = accStats(a);
+    return `<div class="acc-card" data-act="open-account" data-id="${a.id}" tabindex="0" role="link">
+      <div class="row between" style="align-items:flex-start"><div class="grow" style="min-width:0"><div class="bold ellipsis">${esc(a.name)}</div>
+        <div class="xs muted ellipsis">Cliente ${esc(a.client_code)}${showOwner ? " · " + esc(S.by[a.owner_id]?.full_name || "") : ""}</div></div>${quadChip(a.quadrant)}</div>
+      <div class="row between xs" style="margin-top:12px"><span class="muted">Venta vs meta</span><span class="num"><b>${moneyK(st.ytd)}</b> <span class="muted">/ ${moneyK(st.goal)}</span> · <b>${pctTxt(st.pct)}</b></span></div>
+      ${bar(st.pct, st.pace === "bad" ? "brick" : st.pace === "warn" ? "olive" : "")}
+      <div class="row wrap xs muted" style="margin-top:10px;gap:8px">
+        ${showVisits && st.visitsTarget ? `<span class="chip ${st.visitsDone >= Math.ceil(st.visitsTarget) ? "green" : ""}">${icon("pin", "sm")}${st.visitsDone}/${Math.ceil(st.visitsTarget)} visitas</span>` : ""}
+        ${st.pace ? statusPill(st.pace) : ""}
+      </div></div>`;
+  }
+
+  function findAccount(id) {
+    for (const y of Object.keys(S.accounts)) { const a = S.accounts[y].find((x) => x.id === id); if (a) return a; }
+    return null;
+  }
+
+  function viewAccount() {
+    const a = findAccount(S.param);
+    if (!a) {
+      if (!S._accSearched) { S._accSearched = true; Promise.all([loadAccounts(S.accYear), loadAccounts(S.accYear + 1), loadAccounts(S.accYear - 1)]).then(() => render()); return `<div class="spinner"></div>`; }
+      return `<header class="topbar"><div class="grow"><h1>Cuenta</h1></div></header><div class="empty">No se encontró la cuenta o no tienes acceso.</div>`;
+    }
+    S._accSearched = false;
+    const st = accStats(a), owner = S.by[a.owner_id];
+    const ms = monthlySales(a), ref = st.goal ? st.goal / 12 : 0;
+    const mes = D.MES[D.parse(S.month).getMonth()];
+    const sameYear = isCurMonthOf(a.year);
+    const tasks = sameYear ? S.tasks.filter((t) => t.account_id === a.id) : [];
+    const editable = canEdit(a.owner_id);
+    const mult = (v) => (a.base_sales && v ? ` · ${(v / a.base_sales).toFixed(2)}×` : "");
+    const cats = [["box", "Producto", a.goal_product], ["grid", "Segmento", a.goal_segment], ["globe", "Geográfico", a.goal_geo], ["cap", "Servicio", a.goal_service]];
+    const need = Math.max(0, Math.ceil(st.visitsTarget) - st.visitsPlanned);
+    return `<header class="topbar"><a class="icon-btn" href="#/accounts${a.owner_id !== S.me.id && !hasTeam() ? "" : ""}" aria-label="Volver">${icon("chevL")}</a>
+        <div class="grow" style="min-width:0"><h1>${esc(a.name)}</h1><div class="sub">Cliente ${esc(a.client_code)}${a.country ? " · " + esc(a.country) : ""}${a.business_unit ? " · " + esc(a.business_unit) : ""} · Metas ${a.year}</div></div></header>
+      ${a.owner_id !== S.me.id ? `<div class="viewing">${avatar(owner)}<div class="grow"><div class="xs">Cuenta de</div><div class="bold ellipsis">${esc(owner?.full_name || "—")}${owner?.job_title ? " · " + esc(owner.job_title) : ""}</div></div><a class="btn sm ghost" href="#/home/${a.owner_id}">Ver su plan</a></div>` : ""}
+      <div class="cols">
+        <div>
+          <div class="mandate q-${a.quadrant || "none"}">
+            <div class="eyebrow">Cuadrante</div>
+            <div class="m-quad">${QUAD[a.quadrant]?.l || "Sin cuadrante"}</div>
+            <div class="m-sub">${QUAD[a.quadrant]?.d || ""}</div>
+            ${a.mandate ? `<div class="m-text">${esc(a.mandate)}</div>` : ""}
+            <div class="m-foot">${icon("pin", "sm")}<span>Atención ${esc((a.attention || "—").toLowerCase())} · ${cadenceTxt(a.visits_per_month)}</span></div>
+          </div>
+          <div class="grid g2m" style="margin-top:12px">
+            <div class="kpi"><div class="k-l">Venta base</div><div class="k-v num">${moneyK(a.base_sales)}</div><div class="k-s">año anterior</div></div>
+            <div class="kpi"><div class="k-l">${icon("target", "sm")}Meta ${a.year}</div><div class="k-v num">${moneyK(a.goal_sales)}</div><div class="k-s num">${a.base_sales ? "sobre la base" + mult(a.goal_sales) : "&nbsp;"}</div></div>
+            <div class="kpi"><div class="k-l">Piso mínimo</div><div class="k-v num">${a.floor_sales ? moneyK(a.floor_sales) : "—"}</div><div class="k-s num">${a.floor_sales ? "crecimiento mínimo" + mult(a.floor_sales) : "no definido"}</div></div>
+            <div class="kpi"><div class="k-l">${icon("trend", "sm")}Venta ${st.cutoff ? "a " + D.MES[st.cutoff - 1] : ""}</div><div class="k-v num">${pctTxt(st.pct)}</div><div class="k-s num">${moneyK(st.ytd)} · esperado ${st.cutoff ? pctTxt(st.expected) : "—"}</div>${bar(st.pct, st.pace === "bad" ? "brick" : st.pace === "warn" ? "olive" : "")}</div>
+          </div>
+          <div class="section-title"><span>Metas por categoría</span></div>
+          <div class="grid g2">${cats.map(([i, l, v]) => `<div class="cat-card ${v ? "" : "empty-cat"}"><div class="row" style="gap:8px"><span class="cat-ico">${icon(i, "sm")}</span><span class="bold small">${l}</span></div>
+            <div class="small" style="margin-top:8px;color:${v ? "var(--ink)" : "var(--ink-3)"}">${v ? esc(v) : "Sin meta definida"}</div></div>`).join("")}</div>
+          ${a.notes ? `<div class="section-title"><span>Notas</span></div><div class="card small">${esc(a.notes)}</div>` : ""}
+        </div>
+        <div>
+          <div class="section-title" style="margin-top:0"><span>Venta mensual ${a.year}</span></div>
+          <div class="card chart-card">${barChart(ms, D.MES.map((m) => m.slice(0, 1).toUpperCase()), ref, ms.map((v, i) => `${D.MES[i]}: ${money(v)}`), { noValues: true, highlight: st.cutoff - 1 }).replace("Meta semanal", "Meta mensual").replace("Cierres por semana", "Venta mensual").replace("Cierres</span>", "Venta</span>")}
+            <div class="row between xs muted" style="margin-top:6px"><span>Acumulado: <b class="num" style="color:var(--ink)">${money(st.ytd)}</b></span><span>Falta: <b class="num" style="color:var(--ink)">${money(Math.max(0, st.goal - st.ytd))}</b></span></div></div>
+          ${sameYear ? `<div class="section-title"><span>Visitas y tareas · ${mes}</span><span class="count">${st.visitsDone}/${Math.ceil(st.visitsTarget) || 0} visitas</span></div>
+            ${need && editable && S.month === D.monthKey(today) ? `<div class="lock-note info">${icon("pin", "sm")}<span>Según la cadencia faltan <b>${need} visita${need > 1 ? "s" : ""}</b> por programar este mes.</span></div>` : ""}
+            ${tasks.length ? tasks.map(taskItem).join("") : `<div class="empty" style="padding:18px">Sin tareas para esta cuenta en ${mes}</div>`}
+            ${editable ? `<div class="grid g2m" style="margin-top:10px"><button class="btn soft" data-act="plan-visit" data-acc="${a.id}">${icon("pin", "sm")}Programar visita</button><button class="btn ghost" data-act="new-task-acc" data-acc="${a.id}">${icon("plus", "sm")}Otra tarea</button></div>` : ""}` : ""}
+          ${canUploadFor(a.owner_id) ? `<button class="btn ghost block" style="margin-top:18px;color:var(--brick)" data-act="delete-account" data-id="${a.id}">${icon("trash", "sm")}Eliminar esta cuenta</button>` : ""}
+        </div>
+      </div>`;
+  }
+
+  // Qué hacer este mes: visitas por programar según la cadencia y cuentas con venta rezagada
+  function focusCard(subj) {
+    if (S.month !== D.monthKey(today)) return "";
+    const y = today.getFullYear();
+    const list = accountsOf(subj.id, y).slice().sort((a, b) => QORDER.indexOf(a.quadrant) - QORDER.indexOf(b.quadrant));
+    if (!list.length) return subj.role === "vendedor" && subj.id === S.me.id
+      ? `<div class="lock-note" style="margin-top:14px">${icon("briefcase", "sm")}<span>Aún no tienes cuentas con metas para ${y}. Cuando tu jefe las cargue, aquí verás qué hacer en cada una.</span></div>` : "";
+    const editable = canEdit(subj.id);
+    const items = [];
+    list.forEach((a) => {
+      const st = accStats(a);
+      const need = st.visitsTarget >= 1 ? Math.ceil(st.visitsTarget) - st.visitsPlanned : 0;
+      if (need > 0) items.push({ a, kind: "visit", html: `Programa <b>${need} visita${need > 1 ? "s" : ""}</b> a ${esc(a.name)}`, sub: `${QUAD[a.quadrant]?.l || ""} · ${cadenceTxt(a.visits_per_month)}` });
+      else if (st.visitsPlanned > st.visitsDone && st.visitsTarget >= 1) items.push({ a, kind: "pending", html: `Completa las visitas programadas a ${esc(a.name)}`, sub: `${st.visitsDone} de ${st.visitsPlanned} hechas` });
+      if (st.pace === "bad") items.push({ a, kind: "sales", html: `${esc(a.name)}: venta al <b>${pctTxt(st.pct)}</b> de la meta`, sub: `Lo esperado a ${D.MES[st.cutoff - 1]} es ${pctTxt(st.expected)}` });
+    });
+    const totalTarget = list.reduce((s, a) => s + (Number(a.visits_per_month) >= 1 ? Math.ceil(a.visits_per_month) : 0), 0);
+    const done = list.reduce((s, a) => s + accStats(a).visitsDone, 0);
+    const top = items.slice(0, 5);
+    return `<div class="section-title"><span>Qué hacer este mes</span><a class="count" href="#/accounts" style="text-decoration:none">${list.length} cuenta${list.length !== 1 ? "s" : ""} ›</a></div>
+      <div class="card focus">
+        <div class="row between small"><span class="muted">Visitas según cadencia</span><b class="num">${done}/${totalTarget}</b></div>${bar(totalTarget ? done / totalTarget : 0)}
+        ${top.length ? `<div style="margin-top:6px">${top.map((it) => `<div class="focus-item">
+            <span class="f-ico ${it.kind}">${icon(it.kind === "sales" ? "trend" : "pin", "sm")}</span>
+            <div class="grow" style="min-width:0;cursor:pointer" data-act="open-account" data-id="${it.a.id}"><div class="small">${it.html}</div><div class="xs muted">${esc(it.sub)}</div></div>
+            ${it.kind === "visit" && editable ? `<button class="btn sm soft" data-act="plan-visit" data-acc="${it.a.id}">Programar</button>` : ""}</div>`).join("")}
+          ${items.length > 5 ? `<a class="xs bold" href="#/accounts" style="display:block;margin-top:8px">Ver ${items.length - 5} pendiente${items.length - 5 > 1 ? "s" : ""} más</a>` : ""}</div>`
+        : `<div class="small" style="margin-top:10px;color:var(--green)">${icon("check", "sm")} Todo en orden: tus visitas del mes están programadas.</div>`}
+      </div>`;
+  }
+
+  // ---------------------------------------------------------------
+  //  VISTA: Cargas por Excel (metas por cuenta y ventas mensuales)
+  // ---------------------------------------------------------------
+  let xlsxPromise = null;
+  function loadXLSX() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (!xlsxPromise) xlsxPromise = new Promise((res, rej) => {
+      const sc = document.createElement("script");
+      sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+      sc.onload = () => res(window.XLSX);
+      sc.onerror = () => { xlsxPromise = null; sc.remove(); rej(new Error("No se pudo cargar el lector de Excel. Revisa tu conexión a internet.")); };
+      document.head.appendChild(sc);
+    });
+    return xlsxPromise;
+  }
+  const normH = (h) => String(h ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+
+  // Columnas de la plantilla de metas (encabezado, campo, obligatorio, descripción, ejemplo, alias aceptados)
+  const GOAL_COLS = [
+    ["Correo vendedor", "email", true, "Correo con el que el vendedor se registró. Es la llave para asignar la cuenta.", "ana.perez@legrand.com", ["correo", "email", "correo del vendedor", "vendedor"]],
+    ["Código cliente", "client_code", true, "Código del cliente en SAP. Si ya existe para ese año, la fila actualiza la cuenta.", "100335", ["codigo", "cliente id", "id cliente", "codigo de cliente"]],
+    ["Nombre cuenta", "name", true, "Nombre comercial del cliente.", "Centro de Distribución Grupo El Lagar", ["cuenta", "cliente", "nombre", "nombre del cliente"]],
+    ["País", "country", false, "País de la cuenta.", "Costa Rica", []],
+    ["Unidad de negocio", "business_unit", false, "Unidad o canal (Distribución, Proyectos, Retail…).", "Distribución", ["unidad", "canal"]],
+    ["Cuadrante", "quadrant", false, "Estratégica, Estrella, Cash u Operativa.", "Estratégica", []],
+    ["Venta base (USD)", "base_sales", false, "Venta del año anterior o de los últimos 12 meses.", 798329, ["venta base", "venta anterior", "venta ano anterior"]],
+    ["Meta venta (USD)", "goal_sales", false, "Meta de venta del año para la cuenta.", 1000000, ["meta venta", "meta", "meta anual", "meta de venta"]],
+    ["Piso mínimo (USD)", "floor_sales", false, "Crecimiento mínimo exigido por el cuadrante.", 878000, ["piso", "piso minimo"]],
+    ["Visitas por mes", "visits_per_month", false, "Cadencia de visitas (2 = cada 15 días; 0.5 = una cada dos meses).", 2, ["visitas", "cadencia", "visitas mes"]],
+    ["Atención", "attention", false, "Presencial, Remota o Mixta.", "Presencial", []],
+    ["Mandato", "mandate", false, "Qué debe lograr el vendedor con esta cuenta.", "Proteger y crecer: blindar la DMU, defender el volumen y capturar el whitespace.", []],
+    ["Meta producto", "goal_product", false, "Meta de la categoría Producto.", "P&S, Matix-Go, Living Now On-Q, Plexo (+$10,000 por trimestre en sell in)", ["producto"]],
+    ["Meta segmento", "goal_segment", false, "Meta de la categoría Segmento.", "Pasar de 20 PDV con baja ejecución a 100% de PDV con planimetría en 9 meses", ["segmento"]],
+    ["Meta geográfica", "goal_geo", false, "Meta de la categoría Geográfico.", "Cubrir los PDV sin visita o con visitas esporádicas", ["geografico", "meta geografico", "geografica"]],
+    ["Meta servicio", "goal_service", false, "Meta de la categoría Servicio.", "Capacitar a 52 personas de las sucursales de la GAM y Occidente", ["servicio"]],
+    ["Notas", "notes", false, "Comentarios para el vendedor.", "", ["observaciones", "comentarios"]],
+  ];
+  const SALES_COLS = [
+    ["Código cliente", "client_code", true, "Código del cliente (el mismo de la carga de metas).", "100335", ["codigo", "cliente id", "id cliente", "codigo de cliente"]],
+    ["Nombre cuenta", "name", false, "Solo de referencia; no se carga.", "Centro de Distribución Grupo El Lagar", ["cuenta", "cliente", "nombre"]],
+    ["Vendedor", "seller", false, "Solo de referencia; no se carga.", "ana.perez@legrand.com", ["correo vendedor", "correo"]],
+    ["Año", "year", true, "Año de la venta.", 2027, ["ano", "anio"]],
+    ["Mes", "month", true, "Número de mes (1 a 12) o su nombre.", 1, []],
+    ["Venta (USD)", "amount", true, "Venta neta del mes. Si la celda queda vacía, la fila se ignora.", 85000, ["venta", "venta usd", "monto", "venta neta"]],
+  ];
+
+  const uploadScope = () => S.profiles.filter((p) => p.active && canUploadFor(p.id) && (p.id !== S.me.id || p.role === "vendedor"));
+
+  function viewUploads() {
+    const scope = uploadScope();
+    const isGoals = S.upTab === "goals";
+    const parsed = S.upParsed && S.upParsed.kind === S.upTab ? S.upParsed : null;
+    const result = S.upResult && S.upResult.kind === S.upTab ? S.upResult : null;
+    const Y = today.getFullYear();
+    const all = S.me.is_admin || S.me.role === "director_general";
+    const step1 = isGoals
+      ? `<div class="field"><span>Año de las metas</span><div class="chips">${[Y - 1, Y, Y + 1].map((y) => `<button class="chip-btn ${S.upYear === y ? "on" : ""}" data-act="up-year" data-y="${y}">${y}</button>`).join("")}</div></div>
+         <div class="small muted" style="margin-top:10px">La plantilla trae las cuentas que ya tiene tu equipo para ${S.upYear} (si hay) para que solo las ajustes, una hoja con los correos de tu equipo y otra con instrucciones.</div>`
+      : `<div class="grid g2m"><label class="field"><span>Año</span><select class="select" id="up-sales-year">${[Y - 1, Y, Y + 1].map((y) => `<option ${S.upSalesYear === y ? "selected" : ""}>${y}</option>`).join("")}</select></label>
+         <label class="field" style="margin-top:0"><span>Mes</span><select class="select" id="up-sales-month">${D.MES.map((m, i) => `<option value="${i + 1}" ${S.upMonth === i + 1 ? "selected" : ""}>${m[0].toUpperCase() + m.slice(1)}</option>`).join("")}</select></label></div>
+         <div class="small muted" style="margin-top:10px">La plantilla trae una fila por cada cuenta de tu equipo con metas en ${S.upSalesYear}. Llena la columna <b>Venta (USD)</b> con la venta neta de ${D.MES[S.upMonth - 1]}.</div>`;
+    return `<header class="topbar"><div class="grow"><h1>Cargas</h1><div class="sub">Metas por cuenta y ventas mensuales de tu equipo</div></div></header>
+      <div class="lock-note info">${icon("users", "sm")}<span>${all ? "Como " + (S.me.is_admin ? "administrador" : "director general") + " puedes cargar datos de <b>todos los vendedores</b>." : `Puedes cargar datos de <b>${scope.length} persona${scope.length !== 1 ? "s" : ""}</b> de tu equipo. La llave de cada fila es el correo del vendedor.`}</span></div>
+      <div class="seg" style="max-width:420px;margin-bottom:14px">
+        <button class="${isGoals ? "on" : ""}" data-act="up-tab" data-t="goals">${icon("target", "sm")} Metas por cuenta</button>
+        <button class="${!isGoals ? "on" : ""}" data-act="up-tab" data-t="sales">${icon("trend", "sm")} Ventas mensuales</button></div>
+      <div class="cols">
+        <div>
+          <div class="card"><h3><span class="step-n">1</span>Descarga la plantilla</h3>${step1}
+            <button class="btn block" style="margin-top:14px" data-act="up-template">${icon("download", "sm")}Descargar plantilla Excel</button></div>
+          <div class="card"><h3><span class="step-n">2</span>Sube el archivo lleno</h3>
+            <label class="drop" id="up-drop" for="up-file">${icon("upload", "lg")}<span class="bold">Toca para elegir el Excel</span><span class="xs muted">o arrástralo aquí · .xlsx, .xls o .csv</span></label>
+            <input type="file" id="up-file" accept=".xlsx,.xls,.csv" class="hidden">
+            ${parsed ? `<div class="row small" style="margin-top:10px;gap:8px">${icon("clip", "sm")}<span class="ellipsis">${esc(parsed.fileName)}</span></div>` : ""}</div>
+        </div>
+        <div>${result ? uploadResultHtml(result) : parsed ? uploadPreviewHtml(parsed) : `<div class="empty"><div class="e-ico">${icon("grid")}</div><div class="bold" style="color:var(--ink-2)">Aquí verás la revisión del archivo</div><div class="small">Antes de cargar, la app revisa cada fila y te dice cuáles tienen errores.</div></div>`}</div>
+      </div>`;
+  }
+
+  function uploadPreviewHtml(p) {
+    const ok = p.rows.filter((r) => !r.errors.length), bad = p.rows.filter((r) => r.errors.length);
+    const head = p.kind === "goals" ? ["Fila", "Vendedor", "Cuenta", "Cuadrante", "Meta"] : ["Fila", "Cuenta", "Mes", "Venta"];
+    const errLine = (r) => (r.errors.length ? `<div class="xs" style="color:var(--brick);margin-top:4px;font-weight:600">${icon("alert", "sm")} ${esc(r.errors.join(" · "))}</div>` : "");
+    const cells = (r) => p.kind === "goals"
+      ? [r.excelRow, esc(S.by[r.ownerId]?.full_name || r.data.email || "—"), `${esc(r.data.name || "—")}<div class="xs muted">${esc(r.data.client_code || "")}</div>${errLine(r)}`, r.quad ? QUAD[r.quad]?.l || "—" : "—", r.data.goal_sales !== "" && r.data.goal_sales != null && r.num.goal_sales != null ? moneyK(r.num.goal_sales) : "—"]
+      : [r.excelRow, `${esc(r.accName || r.data.name || "—")}<div class="xs muted">${esc(r.data.client_code || "")}</div>${errLine(r)}`, r.monthTxt || "—", r.amountNum != null ? money(r.amountNum) : "—"];
+    return `<div class="card"><h3><span class="step-n">3</span>Revisa y carga</h3>
+      <div class="row wrap" style="gap:8px"><span class="status ok">${icon("check")}${ok.length} fila${ok.length !== 1 ? "s" : ""} lista${ok.length !== 1 ? "s" : ""}</span>
+        ${bad.length ? `<span class="status bad">${icon("alert")}${bad.length} con error</span>` : ""}${p.skipped ? `<span class="status" style="background:var(--surface-2);color:var(--ink-3)">${p.skipped} sin venta (se ignoran)</span>` : ""}</div>
+      ${p.kind === "goals" ? `<div class="xs muted" style="margin-top:8px">Metas para el año <b>${p.year}</b>. ${p.updates ? `${p.updates} cuenta${p.updates > 1 ? "s" : ""} ya existe${p.updates > 1 ? "n" : ""} y se actualizará${p.updates > 1 ? "n" : ""}.` : ""}</div>` : ""}
+      <div class="tbl-wrap"><table class="tbl"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>
+        ${[...bad, ...ok].slice(0, 200).map((r) => `<tr class="${r.errors.length ? "bad" : ""}">${cells(r).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}
+      </tbody></table></div>
+      ${p.rows.length > 200 ? `<div class="xs muted" style="margin-top:6px">Se muestran 200 de ${p.rows.length} filas.</div>` : ""}
+      <div class="form-actions"><button class="btn ghost" data-act="up-clear">Cancelar</button><button class="btn" data-act="up-commit" ${ok.length ? "" : "disabled"}>${icon("upload", "sm")}Cargar ${ok.length} fila${ok.length !== 1 ? "s" : ""}</button></div>
+      ${bad.length ? `<div class="xs muted" style="margin-top:8px">Las filas con error no se cargan. Corrígelas en el Excel y vuelve a subirlo cuando quieras.</div>` : ""}</div>`;
+  }
+
+  function uploadResultHtml(r) {
+    return `<div class="card"><h3>${icon(r.failed.length ? "alert" : "check", "sm")} Carga terminada</h3>
+      <div class="row wrap" style="gap:8px">
+        ${r.kind === "goals" ? `<span class="status ok">${icon("plus")}${r.created} nueva${r.created !== 1 ? "s" : ""}</span><span class="status ok">${icon("refresh")}${r.updated} actualizada${r.updated !== 1 ? "s" : ""}</span>`
+          : `<span class="status ok">${icon("check")}${r.saved} venta${r.saved !== 1 ? "s" : ""} guardada${r.saved !== 1 ? "s" : ""}</span>`}
+        ${r.failed.length ? `<span class="status bad">${icon("alert")}${r.failed.length} rechazada${r.failed.length !== 1 ? "s" : ""}</span>` : ""}</div>
+      ${r.failed.length ? `<div class="list-card" style="margin-top:12px">${r.failed.map((f) => `<div class="user-row" style="cursor:default"><span class="bold xs" style="width:52px">Fila ${f.excelRow}</span><span class="grow xs" style="color:var(--brick)">${esc(f.error)}</span></div>`).join("")}</div>` : ""}
+      <div class="form-actions"><button class="btn ghost" data-act="up-clear">Cargar otro archivo</button><a class="btn" href="#/accounts">${icon("briefcase", "sm")}Ver cuentas</a></div></div>`;
+  }
+
+  async function downloadTemplate() {
+    let XLSX;
+    try { XLSX = await loadXLSX(); } catch (e) { return toast(e.message, true); }
+    const scope = uploadScope();
+    const wb = XLSX.utils.book_new();
+    const instr = (cols) => XLSX.utils.aoa_to_sheet([["Columna", "¿Obligatoria?", "Qué poner", "Ejemplo"], ...cols.map((c) => [c[0], c[2] ? "Sí" : "No", c[3], c[4]])]);
+    const team = XLSX.utils.aoa_to_sheet([["Correo", "Nombre", "Puesto", "Rol", "Jefe directo"],
+      ...scope.sort((a, b) => a.full_name.localeCompare(b.full_name)).map((p) => [p.email, p.full_name, p.job_title || "", ROLE[p.role], S.by[p.manager_id]?.full_name || ""])]);
+    team["!cols"] = [{ wch: 32 }, { wch: 28 }, { wch: 26 }, { wch: 16 }, { wch: 26 }];
+    if (S.upTab === "goals") {
+      const y = S.upYear;
+      await loadAccounts(y);
+      const existing = accList(y).filter((a) => canUploadFor(a.owner_id) || a.owner_id === S.me.id && (S.me.is_admin || S.me.role === "director_general"));
+      const rows = existing.length
+        ? existing.map((a) => [S.by[a.owner_id]?.email || "", a.client_code, a.name, a.country || "", a.business_unit || "", QUAD[a.quadrant]?.l || "", a.base_sales ?? "", a.goal_sales ?? "", a.floor_sales ?? "", a.visits_per_month ?? "", a.attention || "", a.mandate || "", a.goal_product || "", a.goal_segment || "", a.goal_geo || "", a.goal_service || "", a.notes || ""])
+        : [GOAL_COLS.map((c) => (c[1] === "email" ? (scope.find((p) => p.role === "vendedor")?.email || c[4]) : c[4]))];
+      const ws = XLSX.utils.aoa_to_sheet([GOAL_COLS.map((c) => c[0]), ...rows]);
+      ws["!cols"] = GOAL_COLS.map((c) => ({ wch: ["mandate", "goal_product", "goal_segment", "goal_geo", "goal_service", "notes"].includes(c[1]) ? 46 : c[1] === "name" ? 34 : c[1] === "email" ? 30 : 16 }));
+      XLSX.utils.book_append_sheet(wb, ws, "Metas");
+      XLSX.utils.book_append_sheet(wb, team, "Mi equipo");
+      const ins = instr(GOAL_COLS); ins["!cols"] = [{ wch: 20 }, { wch: 13 }, { wch: 70 }, { wch: 40 }];
+      XLSX.utils.aoa_to_sheet && XLSX.utils.sheet_add_aoa(ins, [[], ["Cuadrantes válidos: Estratégica, Estrella, Cash, Operativa."], ["Cada fila es una cuenta de un vendedor para el año " + y + ". Si el código de cliente ya existe en " + y + ", la fila actualiza esa cuenta."], [existing.length ? "La hoja Metas ya trae las cuentas actuales de tu equipo: ajústalas, agrega filas o borra las de ejemplo." : "La fila de la hoja Metas es un ejemplo: reemplázala por las cuentas reales."]], { origin: -1 });
+      XLSX.utils.book_append_sheet(wb, ins, "Instrucciones");
+      XLSX.writeFile(wb, `Plantilla_metas_${y}.xlsx`);
+    } else {
+      const y = S.upSalesYear, mo = S.upMonth;
+      await loadAccounts(y);
+      const mk = `${y}-${String(mo).padStart(2, "0")}-01`;
+      const accs = accList(y).filter((a) => canUploadFor(a.owner_id) || (S.me.is_admin || S.me.role === "director_general")).sort((a, b) => a.name.localeCompare(b.name));
+      const rows = accs.map((a) => { const ex = (a.account_sales || []).find((x) => x.month === mk); return [a.client_code, a.name, S.by[a.owner_id]?.email || "", y, mo, ex ? Number(ex.amount) : ""]; });
+      const ws = XLSX.utils.aoa_to_sheet([SALES_COLS.map((c) => c[0]), ...rows]);
+      ws["!cols"] = [{ wch: 16 }, { wch: 36 }, { wch: 30 }, { wch: 8 }, { wch: 6 }, { wch: 16 }];
+      XLSX.utils.book_append_sheet(wb, ws, "Ventas");
+      const ins = instr(SALES_COLS); ins["!cols"] = [{ wch: 18 }, { wch: 13 }, { wch: 62 }, { wch: 36 }];
+      XLSX.utils.sheet_add_aoa(ins, [[], ["Puedes cargar varios meses en el mismo archivo: agrega filas con otro mes."], ["Si la venta de un mes ya estaba cargada, se reemplaza por la nueva."]], { origin: -1 });
+      XLSX.utils.book_append_sheet(wb, ins, "Instrucciones");
+      if (!accs.length) toast(`No hay cuentas con metas en ${y}; primero carga las metas`, true);
+      XLSX.writeFile(wb, `Ventas_${y}_${String(mo).padStart(2, "0")}.xlsx`);
+    }
+  }
+
+  // Lee el Excel, encuentra los encabezados y revisa cada fila antes de cargar
+  async function parseUpload(file) {
+    let XLSX;
+    try { XLSX = await loadXLSX(); } catch (e) { return toast(e.message, true); }
+    const kind = S.upTab, cols = kind === "goals" ? GOAL_COLS : SALES_COLS;
+    let wb;
+    try { wb = XLSX.read(await file.arrayBuffer(), { type: "array" }); } catch (_) { return toast("No se pudo leer el archivo. ¿Es un Excel válido?", true); }
+    const sheetName = wb.SheetNames.find((n) => normH(n) === (kind === "goals" ? "metas" : "ventas")) || wb.SheetNames[0];
+    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: true, defval: "" });
+    const findField = (h) => { const n = normH(h); const c = cols.find((c) => normH(c[0]) === n || c[5].some((al) => normH(al) === n)); return c ? c[1] : null; };
+    let hi = aoa.findIndex((row) => row.filter((h) => findField(h)).length >= 2);
+    if (hi < 0) return toast("No encontré los encabezados de la plantilla en el archivo", true);
+    const map = aoa[hi].map(findField);
+    const missing = cols.filter((c) => c[2] && !map.includes(c[1])).map((c) => c[0]);
+    if (missing.length) return toast(`Faltan columnas obligatorias: ${missing.join(", ")}`, true);
+    const rows = [];
+    let skipped = 0;
+    if (kind === "sales") await loadAccounts(S.upSalesYear);
+    const seen = {};
+    for (let i = hi + 1; i < aoa.length; i++) {
+      const raw = aoa[i];
+      if (!raw.some((v) => String(v).trim() !== "")) continue;
+      const data = {};
+      map.forEach((f, j) => { if (f) data[f] = typeof raw[j] === "string" ? raw[j].trim() : raw[j]; });
+      const r = { excelRow: i + 1, data, errors: [], num: {} };
+      if (kind === "goals") {
+        ["email", "client_code", "name"].forEach((k) => { if (!String(data[k] ?? "").trim()) r.errors.push(`Falta ${GOAL_COLS.find((c) => c[1] === k)[0].toLowerCase()}`); });
+        data.client_code = String(data.client_code ?? "").trim();
+        const owner = S.profiles.find((p) => p.email === String(data.email || "").trim().toLowerCase());
+        if (data.email && !owner) r.errors.push("El correo no es de tu equipo o no está registrado");
+        else if (owner && !owner.active) r.errors.push("El vendedor está inactivo");
+        else if (owner && !canUploadFor(owner.id)) r.errors.push("El vendedor no está en tu equipo");
+        r.ownerId = owner?.id;
+        r.quad = normQuadrantUI(data.quadrant);
+        if (r.quad === "invalido") { r.errors.push("Cuadrante inválido"); r.quad = null; }
+        ["base_sales", "goal_sales", "floor_sales", "visits_per_month"].forEach((k) => {
+          const v = data[k]; if (v === "" || v == null) { r.num[k] = null; return; }
+          const n = typeof v === "number" ? v : Number(String(v).replace(/[^0-9.\-]/g, ""));
+          if (Number.isNaN(n)) r.errors.push(`${GOAL_COLS.find((c) => c[1] === k)[0]} no es un número`); else r.num[k] = n;
+        });
+        if (data.client_code) { if (seen[data.client_code]) r.errors.push(`Código repetido (también en la fila ${seen[data.client_code]})`); else seen[data.client_code] = r.excelRow; }
+      } else {
+        data.client_code = String(data.client_code ?? "").trim();
+        const y = Number(data.year) || S.upSalesYear;
+        let mo = Number(data.month);
+        if (!mo && data.month) { const idx = D.MES.findIndex((m) => normH(m) === normH(data.month) || normH(m).slice(0, 3) === normH(data.month).slice(0, 3)); mo = idx + 1; }
+        r.year = y; r.month = mo; r.monthTxt = mo >= 1 && mo <= 12 ? `${D.MES[mo - 1]} ${y}` : "";
+        if (data.amount === "" || data.amount == null) { skipped++; continue; }
+        const n = typeof data.amount === "number" ? data.amount : Number(String(data.amount).replace(/[^0-9.\-]/g, ""));
+        if (Number.isNaN(n)) r.errors.push("La venta no es un número"); else r.amountNum = n;
+        if (!data.client_code) r.errors.push("Falta código de cliente");
+        if (!(mo >= 1 && mo <= 12)) r.errors.push("Mes inválido");
+        if (y !== S.upSalesYear) await loadAccounts(y);
+        const acc = accList(y).find((a) => String(a.client_code) === data.client_code);
+        if (data.client_code && !acc) r.errors.push(`Sin metas cargadas para ${y}`);
+        else if (acc && !canUploadFor(acc.owner_id) && !(S.me.is_admin || S.me.role === "director_general")) r.errors.push("La cuenta no es de tu equipo");
+        r.accName = acc?.name;
+        const key = `${data.client_code}|${y}|${mo}`;
+        if (seen[key]) r.errors.push(`Repetida (también en la fila ${seen[key]})`); else seen[key] = r.excelRow;
+      }
+      rows.push(r);
+    }
+    if (!rows.length && !skipped) return toast("El archivo no tiene filas con datos", true);
+    let updates = 0;
+    if (kind === "goals") { await loadAccounts(S.upYear); updates = rows.filter((r) => !r.errors.length && accList(S.upYear).some((a) => a.client_code === r.data.client_code)).length; }
+    S.upParsed = { kind, fileName: file.name, rows, skipped, year: S.upYear, updates };
+    S.upResult = null;
+    render();
+  }
+  const normQuadrantUI = (q) => {
+    const t = normH(q); if (!t) return null;
+    if (t.startsWith("estrat")) return "estrategica"; if (t.startsWith("estrell")) return "estrella";
+    if (t.startsWith("cash")) return "cash"; if (t.startsWith("operat")) return "operativa"; return "invalido";
+  };
+
+  async function commitUpload(btn) {
+    const p = S.upParsed; if (!p) return;
+    const ok = p.rows.filter((r) => !r.errors.length);
+    btn.disabled = true; btn.innerHTML = `${icon("refresh", "sm")}Cargando…`;
+    const failed = []; let created = 0, updated = 0, saved = 0;
+    try {
+      for (let i = 0; i < ok.length; i += 400) {
+        const chunk = ok.slice(i, i + 400);
+        const payload = p.kind === "goals"
+          ? chunk.map((r) => { const d = r.data; return { email: String(d.email).trim().toLowerCase(), client_code: d.client_code, name: d.name, country: d.country ?? "", business_unit: d.business_unit ?? "", quadrant: d.quadrant ?? "",
+              base_sales: r.num.base_sales ?? "", goal_sales: r.num.goal_sales ?? "", floor_sales: r.num.floor_sales ?? "", visits_per_month: r.num.visits_per_month ?? "",
+              attention: d.attention ?? "", mandate: d.mandate ?? "", goal_product: d.goal_product ?? "", goal_segment: d.goal_segment ?? "", goal_geo: d.goal_geo ?? "", goal_service: d.goal_service ?? "", notes: d.notes ?? "" }; })
+          : chunk.map((r) => ({ client_code: r.data.client_code, year: r.year, month: r.month, amount: r.amountNum }));
+        // los textos se envían como texto (la base de datos convierte los números)
+        const res = p.kind === "goals" ? await API.uploadGoals(p.year, payload.map((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v === null || v === undefined ? "" : String(v)])))) : await API.uploadSales(payload);
+        res.forEach((x, j) => {
+          const src = chunk[j];
+          if (!x.ok) failed.push({ excelRow: src.excelRow, error: x.error });
+          else if (p.kind === "goals") (x.action === "nueva" ? created++ : updated++);
+          else saved++;
+        });
+      }
+    } catch (e) { btn.disabled = false; btn.innerHTML = "Reintentar"; return toast(e.message, true); }
+    S.upResult = { kind: p.kind, failed, created, updated, saved };
+    S.upParsed = null;
+    S.accounts = {};
+    await loadAccounts(Number(S.month.slice(0, 4)));
+    render();
+    toast(failed.length ? `Carga terminada con ${failed.length} fila${failed.length > 1 ? "s" : ""} rechazada${failed.length > 1 ? "s" : ""}` : "Carga terminada");
+  }
+
+  // ---------------------------------------------------------------
   //  VISTA: Hoja de ruta mensual (Plantilla 2)
   // ---------------------------------------------------------------
   function viewPlan() {
@@ -1796,7 +2541,10 @@ a { color: var(--green); }
     const info = `<div class="card">
       <h3>${icon("target", "sm")} Información del mes</h3>
       <div class="grid g2">
-        <label class="field"><span>Meta de cierres del mes</span><div class="money"><input class="input num" inputmode="decimal" data-plan-field="goal_amount" value="${plan?.goal_amount ? Number(plan.goal_amount) : ""}" placeholder="0" ${dis}></div></label>
+        <label class="field"><span>Meta de cierres del mes</span><div class="money"><input class="input num" inputmode="decimal" data-plan-field="goal_amount" value="${plan?.goal_amount ? Number(plan.goal_amount) : ""}" placeholder="0" ${dis}></div>
+          ${(() => { const accs = accountsOf(subj.id, Number(S.month.slice(0, 4))); const g = accs.reduce((t, a) => t + (Number(a.goal_sales) || 0), 0); if (!g) return "";
+            const sug = Math.round(g / 12 / 100) * 100;
+            return `<span class="xs muted" style="display:block;margin-top:6px;font-weight:500">Según las metas de tus cuentas: ${money(sug)} al mes${editable && Number(plan?.goal_amount) !== sug ? ` · <a href="#" data-act="use-goal" data-v="${sug}">Usar</a>` : ""}</span>`; })()}</label>
         <label class="field" style="margin-top:0"><span>Territorio</span><input class="input" data-plan-field="territory" value="${esc(plan?.territory ?? subj.territory ?? "")}" placeholder="Ej. GAM Oeste" ${dis}></label>
       </div>
       <div class="xs muted" style="margin-top:8px">${mine ? "Gerente" : "Responsable"}: <b>${esc(mine ? (S.by[subj.manager_id]?.full_name || "—") : subj.full_name)}</b></div>
@@ -1930,7 +2678,9 @@ a { color: var(--green); }
     const kpis = `<div class="grid g2m g4">
       <div class="kpi"><div class="k-l">${icon("calendar", "sm")}Semana ${S.week}</div><div class="k-v num">${pctTxt(st.cur?.pct)}</div><div class="k-s">${st.cur?.done || 0}/${st.cur?.total || 0} tareas</div>${bar(st.cur?.pct)}</div>
       <div class="kpi"><div class="k-l">${icon("map", "sm")}Mes</div><div class="k-v num">${pctTxt(st.monthPct)}</div><div class="k-s">${st.done}/${st.total} tareas</div>${bar(st.monthPct)}</div>
-      <div class="kpi"><div class="k-l">${icon("target", "sm")}Meta del equipo</div><div class="k-v num">${pctTxt(st.goalPct)}</div><div class="k-s num">${moneyK(st.closed)} de ${moneyK(st.goal)}</div>${bar(st.goalPct)}</div>
+      ${(() => { const y = Number(S.month.slice(0, 4)); const accs = accountsOf(ids, y); if (!accs.length) return `<div class="kpi"><div class="k-l">${icon("target", "sm")}Meta del equipo</div><div class="k-v num">${pctTxt(st.goalPct)}</div><div class="k-s num">${moneyK(st.closed)} de ${moneyK(st.goal)}</div>${bar(st.goalPct)}</div>`;
+        const t = accTotals(accs), cut = salesCutoff(y), pc = cut ? pace(t.pct, cut / 12) : null;
+        return `<div class="kpi" style="cursor:pointer" data-act="goto" data-to="#/accounts"><div class="k-l">${icon("briefcase", "sm")}Venta vs meta ${y}</div><div class="k-v num">${pctTxt(t.pct)}</div><div class="k-s num">${moneyK(t.ytd)} de ${moneyK(t.goal)}${cut ? " · a " + D.MES[cut - 1] : ""}</div>${bar(t.pct, pc === "bad" ? "brick" : pc === "warn" ? "olive" : "")}</div>`; })()}
       <div class="kpi"><div class="k-l">${icon("users", "sm")}Vendedores</div><div class="k-v num">${sellers.length}</div>
         <div class="row wrap" style="gap:4px;margin-top:4px"><span class="status ok">${icon("check")}${byPace.ok} al día</span><span class="status warn">${icon("minus")}${byPace.warn} atención</span><span class="status bad">${icon("alert")}${byPace.bad} rezagado${byPace.bad === 1 ? "" : "s"}</span></div></div>
     </div>`;
@@ -1971,8 +2721,8 @@ a { color: var(--green); }
       ${avatar(p)}
       <div class="grow" style="min-width:0">
         <div class="p-name ellipsis">${esc(p.full_name)}</div>
-        <div class="p-role ellipsis">${ROLE[p.role]}${p.territory ? " · " + esc(p.territory) : ""}${isLead ? ` · equipo de ${n}` : ""}</div>
-        <div class="p-stats">${statusPill(s.weekPace)}${!isLead && p.role === "vendedor" && missingData(p).count ? `<span class="status bad">${icon("alert")}Datos pendientes</span>` : ""}<span class="xs muted num">Mes ${pctTxt(s.monthPct)} · Meta ${pctTxt(s.goalPct)}</span></div>
+        <div class="p-role ellipsis">${esc(p.job_title || ROLE[p.role])}${p.territory ? " · " + esc(p.territory) : ""}${isLead ? ` · equipo de ${n}` : ""}</div>
+        <div class="p-stats">${statusPill(s.weekPace)}${!isLead && p.role === "vendedor" && missingData(p).count ? `<span class="status bad">${icon("alert")}Datos pendientes</span>` : ""}<span class="xs muted num">Mes ${pctTxt(s.monthPct)} · ${(() => { const accs = accountsOf(team, Number(S.month.slice(0, 4))); return accs.length ? "Venta " + pctTxt(accTotals(accs).pct) : "Meta " + pctTxt(s.goalPct); })()}</span></div>
       </div>
       ${ring(s.cur?.pct, 50, 6, s.weekPace ? PACE_COLOR[s.weekPace] : "var(--green)")}
     </div>`;
@@ -1996,7 +2746,7 @@ a { color: var(--green); }
       <div class="list-card">${list.map((p) => `<div class="user-row" data-act="edit-user" data-id="${p.id}">
         ${avatar(p)}<div class="grow" style="min-width:0"><div class="row" style="gap:6px"><span class="bold ellipsis">${esc(p.full_name)}</span>${p.is_admin ? `<span class="chip green">${icon("shield", "sm")}Admin</span>` : ""}${!p.active ? `<span class="chip brick">Inactivo</span>` : ""}</div>
         <div class="xs muted ellipsis">${esc(p.email)}</div>
-        <div class="xs muted ellipsis">${ROLE[p.role]}${p.manager_id ? " · reporta a " + esc(S.by[p.manager_id]?.full_name || "—") : ""}</div></div>${icon("chevR", "sm")}</div>`).join("") || `<div class="empty" style="border:0">Sin resultados</div>`}</div>`;
+        <div class="xs muted ellipsis">${ROLE[p.role]}${p.job_title ? " · " + esc(p.job_title) : ""}${p.manager_id ? " · reporta a " + esc(S.by[p.manager_id]?.full_name || "—") : ""}</div></div>${icon("chevR", "sm")}</div>`).join("") || `<div class="empty" style="border:0">Sin resultados</div>`}</div>`;
 
     const roots = all.filter((p) => !p.manager_id || !S.by[p.manager_id]);
     const tree = (p) => {
@@ -2006,19 +2756,18 @@ a { color: var(--green); }
     };
     const org = `<div class="card tree" style="margin-top:14px;overflow-x:auto"><ul>${roots.map(tree).join("")}</ul></div>`;
 
-    return `<header class="topbar"><div class="grow"><h1>Administración</h1><div class="sub">Usuarios, roles y contraseñas</div></div>
+    return `<header class="topbar"><div class="grow"><h1>Administración</h1><div class="sub">Usuarios, roles y PIN</div></div>
       <button class="btn" data-act="new-user">${icon("plus", "sm")}<span>Usuario</span></button></header>
       <div class="seg" style="max-width:360px"><button class="${S.adminTab === "users" ? "on" : ""}" data-act="admin-tab" data-t="users">${icon("users", "sm")} Usuarios</button>
         <button class="${S.adminTab === "org" ? "on" : ""}" data-act="admin-tab" data-t="org">${icon("tree", "sm")} Organigrama</button></div>
       ${S.adminTab === "users" ? users : org}`;
   }
 
+  // PIN temporal de 6 dígitos (sin números repetidos ni secuencias obvias)
   const tempPassword = () => {
-    const words = ["Ruta", "Meta", "Visita", "Cliente", "Plan", "Norte", "Pacifico", "Volcan"];
-    const w = words[Math.floor(Math.random() * words.length)];
-    const n = Math.floor(1000 + Math.random() * 9000);
-    const a = "abcdefghjkmnpqrstuvwxyz"; const s = a[Math.floor(Math.random() * a.length)] + a[Math.floor(Math.random() * a.length)];
-    return `${w}-${n}-${s}`;
+    let p;
+    do { p = String(Math.floor(Math.random() * 1e6)).padStart(6, "0"); } while (/^(\d)\1{5}$/.test(p) || "0123456789".includes(p) || "9876543210".includes(p));
+    return p;
   };
 
   function managerOptions(role, selfId) {
@@ -2028,7 +2777,7 @@ a { color: var(--green); }
 
   function openUserSheet(p) {
     const isNew = !p;
-    const m = isNew ? { full_name: "", email: "", role: "vendedor", manager_id: "", territory: "", password: tempPassword(), is_admin: false, active: true }
+    const m = isNew ? { full_name: "", email: "", role: "vendedor", manager_id: "", territory: "", job_title: "", country: "Costa Rica", phone: "", password: tempPassword(), is_admin: false, active: true }
       : { ...p, manager_id: p.manager_id || "" };
     let err = "";
     const activeCard = () => {
@@ -2047,21 +2796,23 @@ a { color: var(--green); }
         const mgrs = managerOptions(m.role, p?.id);
         if (m.manager_id && !mgrs.some((x) => x.id === m.manager_id)) m.manager_id = "";
         return `
-        ${!isNew ? `<div class="row" style="margin-bottom:16px">${avatar(m, "lg")}<div><div class="bold">${esc(p.full_name)}</div><div class="small muted">${esc(p.email)}</div></div></div>` : ""}
+        ${!isNew ? `<div class="row" style="margin-bottom:16px">${avatar(m, "lg")}<div><div class="bold">${esc(p.full_name)}</div><div class="small muted">${esc(p.email)}</div>${p.phone ? `<div class="xs muted">${icon("phone", "sm")} ${esc(p.phone)}</div>` : ""}</div></div>` : ""}
         <label class="field"><span>Nombre completo</span><input class="input" data-bind="full_name" value="${esc(m.full_name)}" placeholder="Nombre y apellido"></label>
+        <div class="grid g2"><label class="field"><span>Puesto</span><input class="input" data-bind="job_title" value="${esc(m.job_title || "")}" placeholder="Ej. Ejecutivo de cuentas"></label>
+          <label class="field"><span>País</span><select class="select" data-bind="country">${COUNTRIES.map((c) => `<option ${(m.country || "") === c ? "selected" : ""}>${c}</option>`).join("")}${m.country && !COUNTRIES.includes(m.country) ? `<option selected>${esc(m.country)}</option>` : ""}</select></label></div>
         ${isNew ? `<label class="field"><span>Correo</span><input class="input" type="email" data-bind="email" value="${esc(m.email)}" placeholder="nombre@legrand.com" autocomplete="off"></label>` : ""}
         <div class="field"><span>Rol</span><div class="chips">${Object.keys(ROLE).map((r) => `<button class="chip-btn ${m.role === r ? "on" : ""}" data-act="set" data-k="role" data-v="${r}">${ROLE[r]}</button>`).join("")}</div></div>
         <label class="field"><span>Reporta a</span><select class="select" data-bind="manager_id">
           <option value="">— Sin jefe asignado —</option>
           ${mgrs.map((x) => `<option value="${x.id}" ${m.manager_id === x.id ? "selected" : ""}>${esc(x.full_name)} · ${ROLE[x.role]}</option>`).join("")}</select></label>
         <label class="field"><span>Territorio</span><input class="input" data-bind="territory" value="${esc(m.territory || "")}" placeholder="Ej. Guanacaste"></label>
-        ${isNew ? `<label class="field"><span>Contraseña temporal</span><div class="row"><input class="input num" data-bind="password" value="${esc(m.password)}"><button class="icon-btn" data-act="regen" aria-label="Generar otra">${icon("refresh")}</button></div>
-          <div class="xs muted" style="margin-top:6px">Se le pedirá cambiarla en su primer ingreso.</div></label>`
+        ${isNew ? `<label class="field"><span>PIN temporal</span><div class="row"><input class="input num" data-bind="password" value="${esc(m.password)}" inputmode="numeric" maxlength="6"><button class="icon-btn" data-act="regen" aria-label="Generar otro">${icon("refresh")}</button></div>
+          <div class="xs muted" style="margin-top:6px">Se le pedirá crear su propio PIN en el primer ingreso. Lo normal es que cada persona se registre sola desde la pantalla de ingreso.</div></label>`
         : `<div class="card" style="margin-top:16px;padding:6px 14px;box-shadow:none">
           <label class="switch"><span><span class="bold small">Administrador</span><br><span class="xs muted">Acceso a este centro de administración</span></span><input type="checkbox" data-bind="is_admin" ${m.is_admin ? "checked" : ""}></label>
           </div>
           ${activeCard()}
-          <div class="grid g2m" style="margin-top:12px"><button class="btn ghost" data-act="reset-pass">${icon("key", "sm")}Restablecer contraseña</button>
+          <div class="grid g2m" style="margin-top:12px"><button class="btn ghost" data-act="reset-pass">${icon("key", "sm")}Restablecer PIN</button>
           <button class="btn ghost" data-act="view-history">${icon("map", "sm")}Ver historial</button></div>
           <button class="btn danger block" style="margin-top:10px" data-act="delete-user">${icon("trash", "sm")}Eliminar definitivamente</button>`}
         ${err ? `<div class="error-msg">${esc(err)}</div>` : ""}`;
@@ -2093,11 +2844,12 @@ a { color: var(--green); }
           el.disabled = true;
           try {
             if (isNew) {
-              const r = await API.admin("create", { email: m.email, password: m.password, full_name: m.full_name.trim(), role: m.role, manager_id: m.manager_id || null, territory: m.territory || null });
+              if (!/^\d{6}$/.test(m.password)) { err = "El PIN debe tener 6 dígitos"; el.disabled = false; return SHEET.refresh(); }
+              const r = await API.admin("create", { email: m.email, password: m.password, full_name: m.full_name.trim(), role: m.role, manager_id: m.manager_id || null, territory: m.territory || null, job_title: m.job_title || null, country: m.country || null });
               await reloadAll(); closeSheet(); render();
               openCredentialsSheet(m.full_name, m.email, m.password, r);
             } else {
-              await API.updateProfile(p.id, { full_name: m.full_name.trim(), role: m.role, manager_id: m.manager_id || null, territory: m.territory || null, is_admin: !!m.is_admin });
+              await API.updateProfile(p.id, { full_name: m.full_name.trim(), role: m.role, manager_id: m.manager_id || null, territory: m.territory || null, job_title: m.job_title || null, country: m.country || null, is_admin: !!m.is_admin });
               await reloadAll(); closeSheet(); render(); toast("Usuario actualizado");
             }
           } catch (e) { err = e.message; el.disabled = false; SHEET.refresh(); }
@@ -2109,26 +2861,26 @@ a { color: var(--green); }
   function openCredentialsSheet(name, email, pass) {
     openSheet({
       title: () => "Usuario creado",
-      body: () => `<div class="stack"><div class="small">Comparte estos datos con <b>${esc(name)}</b>. Deberá cambiar la contraseña al ingresar.</div>
+      body: () => `<div class="stack"><div class="small">Comparte estos datos con <b>${esc(name)}</b>. Deberá crear su propio PIN al ingresar.</div>
         <div class="field"><span>Correo</span><div class="input" style="display:flex;align-items:center">${esc(email)}</div></div>
-        <div class="field"><span>Contraseña temporal</span><div class="temp-pass">${esc(pass)}</div></div></div>`,
+        <div class="field"><span>PIN temporal</span><div class="temp-pass">${esc(pass)}</div></div></div>`,
       foot: () => `<button class="btn ghost" data-act="copy">${icon("copy", "sm")}Copiar</button><button class="btn" data-act="close-sheet">Listo</button>`,
-      actions: { copy: () => copyText(`Usuario: ${email}\nContraseña temporal: ${pass}\nIngreso: ${location.origin + location.pathname}`) },
+      actions: { copy: () => copyText(`Usuario: ${email}\nPIN temporal: ${pass}\nIngreso: ${location.origin + location.pathname}`) },
     });
   }
 
   function openResetSheet(p) {
     let pass = tempPassword(), done = false, err = "";
     openSheet({
-      title: () => "Restablecer contraseña",
+      title: () => "Restablecer PIN",
       body: () => `<div class="stack"><div class="row">${avatar(p)}<div><div class="bold">${esc(p.full_name)}</div><div class="small muted">${esc(p.email)}</div></div></div>
-        ${done ? `<div class="small">Listo. Comparte la nueva contraseña temporal; se le pedirá cambiarla al ingresar.</div>` : `<div class="small muted">Se asignará esta contraseña temporal:</div>`}
+        ${done ? `<div class="small">Listo. Comparte el PIN temporal; se le pedirá crear uno nuevo al ingresar.</div>` : `<div class="small muted">Se asignará este PIN temporal:</div>`}
         <div class="temp-pass">${esc(pass)}</div>${err ? `<div class="error-msg">${esc(err)}</div>` : ""}</div>`,
       foot: () => done ? `<button class="btn ghost" data-act="copy">${icon("copy", "sm")}Copiar</button><button class="btn" data-act="close-sheet">Listo</button>`
         : `<button class="btn ghost" data-act="regen">${icon("refresh", "sm")}Otra</button><button class="btn" data-act="confirm">Restablecer</button>`,
       actions: {
         regen: () => { pass = tempPassword(); SHEET.refresh(); },
-        copy: () => copyText(`Usuario: ${p.email}\nContraseña temporal: ${pass}`),
+        copy: () => copyText(`Usuario: ${p.email}\nPIN temporal: ${pass}`),
         confirm: async (el) => {
           el.disabled = true;
           try { await API.admin("reset_password", { user_id: p.id, password: pass }); done = true; await loadProfiles(); } catch (e) { err = e.message; }
@@ -2147,26 +2899,56 @@ a { color: var(--green); }
   // ---------------------------------------------------------------
   function viewProfile() {
     const p = S.me, boss = S.by[p.manager_id];
+    const row = (l, v) => `<div class="row between" style="padding:8px 0;border-top:1px solid var(--line);gap:12px"><span class="muted">${l}</span><b style="text-align:right">${v}</b></div>`;
     return `<header class="topbar"><div class="grow"><h1>Perfil</h1></div></header>
       <div class="grid g2" style="align-items:start">
-      <div class="card"><div class="row">${avatar(p, "lg")}<div class="grow"><div class="bold" style="font-size:18px">${esc(p.full_name)}</div><div class="small muted">${esc(p.email)}</div>
+      <div class="card"><div class="row">${avatar(p, "lg")}<div class="grow" style="min-width:0"><div class="bold" style="font-size:18px">${esc(p.full_name)}</div><div class="small muted ellipsis">${esc(p.email)}</div>
         <div class="row wrap" style="gap:6px;margin-top:8px"><span class="chip green">${ROLE[p.role]}</span>${p.is_admin ? `<span class="chip slate">${icon("shield", "sm")}Admin</span>` : ""}</div></div></div>
         <div style="margin-top:16px" class="small">
-          <div class="row between" style="padding:8px 0;border-top:1px solid var(--line)"><span class="muted">Reporta a</span><b>${esc(boss?.full_name || "—")}</b></div>
-          <div class="row between" style="padding:8px 0;border-top:1px solid var(--line)"><span class="muted">Territorio</span><b>${esc(p.territory || "—")}</b></div>
-          ${hasTeam() ? `<div class="row between" style="padding:8px 0;border-top:1px solid var(--line)"><span class="muted">Personas a cargo</span><b>${subordinates().length}</b></div>` : ""}
-        </div></div>
-      <div class="card"><h3>${icon("key", "sm")} Cambiar contraseña</h3>
+          ${row("Puesto", esc(p.job_title || "—"))}
+          ${row("Reporta a", esc(boss ? boss.full_name + (boss.job_title ? " · " + boss.job_title : "") : "—"))}
+          ${row("País", esc(p.country || "—"))}
+          ${row("Territorio", esc(p.territory || "—"))}
+          ${row("Teléfono", esc(p.phone || "—"))}
+          ${hasTeam() ? row("Personas a cargo", subordinates().length) : ""}
+        </div>
+        <button class="btn ghost block" style="margin-top:12px" data-act="edit-me">${icon("edit", "sm")}Editar mis datos</button>
+        <div class="xs muted" style="margin-top:8px">Para cambiar tu jefe o tu rol, pide ayuda al administrador.</div></div>
+      <div class="card"><h3>${icon("key", "sm")} Cambiar PIN</h3>
         <form id="pwd-form">
-          <label class="field"><span>Nueva contraseña</span><input class="input" type="password" name="p1" minlength="8" autocomplete="new-password" required></label>
-          <label class="field"><span>Confirmar contraseña</span><input class="input" type="password" name="p2" minlength="8" autocomplete="new-password" required></label>
+          ${pinInput("p1", "Nuevo PIN (6 dígitos)", "new-password")}${pinInput("p2", "Repite el PIN", "new-password")}
           <div class="error-msg hidden" id="pwd-err"></div>
-          <button class="btn block" style="margin-top:14px">Actualizar contraseña</button>
-        </form></div>
+          <button class="btn block" style="margin-top:14px">Actualizar PIN</button>
+        </form>
+        <div class="xs muted" style="margin-top:10px">Por seguridad, cada 3 meses la app te pide ingresar tu PIN de nuevo.</div></div>
       </div>
       <button class="btn ghost block" style="margin-top:16px" data-act="logout">${icon("logout", "sm")}Cerrar sesión</button>
       ${API.mode === "demo" ? `<button class="btn danger block" style="margin-top:10px" data-act="reset-demo">${icon("refresh", "sm")}Reiniciar datos de demostración</button>` : ""}`;
   }
+
+  function openEditMe() {
+    const m = { full_name: S.me.full_name || "", job_title: S.me.job_title || "", country: S.me.country || "Costa Rica", phone: S.me.phone || "" };
+    let err = "";
+    openSheet({
+      title: () => "Mis datos",
+      body: () => `<label class="field"><span>Nombre completo</span><input class="input" data-bind="full_name" value="${esc(m.full_name)}"></label>
+        <label class="field"><span>Puesto</span><input class="input" data-bind="job_title" value="${esc(m.job_title)}"></label>
+        <label class="field"><span>País</span><select class="select" data-bind="country">${COUNTRIES.map((c) => `<option ${m.country === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+        <label class="field"><span>Teléfono o extensión</span><input class="input" data-bind="phone" inputmode="tel" value="${esc(m.phone)}"></label>
+        ${err ? `<div class="error-msg">${esc(err)}</div>` : ""}`,
+      foot: () => `<button class="btn ghost" data-act="close-sheet">Cancelar</button><button class="btn" data-act="save">Guardar</button>`,
+      model: m,
+      actions: {
+        save: async (el) => {
+          if (!m.full_name.trim()) { err = "Escribe tu nombre"; return SHEET.refresh(); }
+          el.disabled = true;
+          try { await API.updateProfile(S.me.id, { full_name: m.full_name.trim(), job_title: m.job_title.trim() || null, country: m.country, phone: m.phone.trim() || null }); await loadProfiles(); closeSheet(); render(); toast("Datos guardados"); }
+          catch (e) { err = e.message; el.disabled = false; SHEET.refresh(); }
+        },
+      },
+    });
+  }
+
 
   // ---------------------------------------------------------------
   //  Hoja de tarea
@@ -2184,6 +2966,18 @@ a { color: var(--green); }
     const by = !isNew && task.created_by && task.created_by !== task.owner_id ? S.by[task.created_by] : null;
     let err = "";
     const ro = editable ? "" : "disabled";
+    // Cuenta ligada: solo cuentas del responsable para el año de la tarea
+    const accSelect = () => {
+      const list = accountsOf(m.owner_id, Number(String(m.month).slice(0, 4))).slice().sort((a, b) => QORDER.indexOf(a.quadrant) - QORDER.indexOf(b.quadrant) || a.name.localeCompare(b.name));
+      if (m.account_id && !list.some((a) => a.id === m.account_id)) m.account_id = null;
+      const acc = list.find((a) => a.id === m.account_id);
+      if (acc && (!m.client || m.client === m._accName)) m.client = acc.name;
+      m._accName = acc ? acc.name : null;
+      if (!list.length) return "";
+      return `<label class="field"><span>Cuenta</span><select class="select" data-bind="account_id" ${ro}>
+        <option value="">— Sin cuenta asignada —</option>
+        ${list.map((a) => `<option value="${a.id}" ${m.account_id === a.id ? "selected" : ""}>${esc(a.name)} · ${QUAD[a.quadrant]?.l || "—"}</option>`).join("")}</select></label>`;
+    };
 
     openSheet({
       title: () => (isNew ? "Nueva tarea" : editable ? "Editar tarea" : "Detalle de tarea"),
@@ -2198,6 +2992,7 @@ a { color: var(--green); }
           <button class="${m.period === "mensual" ? "on" : ""}" data-act="set" data-k="period" data-v="mensual" ${ro}>Mensual</button></div></div>
         ${m.period === "semanal" ? `<div class="field"><span>Semana de ${D.MES[D.parse(m.month).getMonth()]}</span><div class="chips">${weeks.map((w) => `<button class="chip-btn ${m.week_no === w.no ? "on" : ""}" data-act="set" data-k="week_no" data-v="${w.no}" data-num="1" ${ro}>S${w.no} <span class="muted xs">${D.rangeLabel(w)}</span></button>`).join("")}</div></div>` : ""}
         <div class="field"><span>Tipo</span><div class="chips">${Object.entries(TYPES).map(([k, v]) => `<button class="chip-btn ${m.task_type === k ? "on" : ""}" data-act="set" data-k="task_type" data-v="${k}" ${ro}>${icon(v.i, "sm")}${v.l}</button>`).join("")}</div></div>
+        ${accSelect()}
         <label class="field"><span>Cliente</span><input class="input" data-bind="client" value="${esc(m.client || "")}" placeholder="Nombre del cliente o cuenta" ${ro}></label>
         <label class="field"><span>Objetivo específico</span><textarea class="textarea" data-bind="title" placeholder="Ej. Obtener orden de compra de la fase 1 antes del 30/09" ${ro}>${esc(m.title || "")}</textarea></label>
         <label class="field"><span>Notas</span><textarea class="textarea" style="min-height:60px" data-bind="objective" placeholder="Detalle opcional" ${ro}>${esc(m.objective || "")}</textarea></label>
@@ -2224,7 +3019,8 @@ a { color: var(--green); }
           if (m.period === "semanal" && !m.week_no) m.week_no = S.week;
           el.disabled = true;
           try {
-            const row = await API.saveTask({ ...m, due_date: m.due_date || null });
+            const { _accName, ...payload } = m;
+            const row = await API.saveTask({ ...payload, account_id: m.account_id || null, due_date: m.due_date || null });
             const i = S.tasks.findIndex((t) => t.id === row.id);
             if (i >= 0) S.tasks[i] = row; else S.tasks.push(row);
             if (row.month === S.month && row.period === "semanal" && isNew) S.week = row.week_no;
@@ -2351,38 +3147,109 @@ a { color: var(--green); }
   // ---------------------------------------------------------------
   //  Login / cambio obligatorio de contraseña
   // ---------------------------------------------------------------
+  // ---------------------------------------------------------------
+  //  Ingreso con PIN / registro
+  // ---------------------------------------------------------------
+  const COUNTRIES = ["Costa Rica", "Panamá", "Guatemala", "El Salvador", "Honduras", "Nicaragua", "República Dominicana", "Otro"];
+  const pinInput = (name, label, auto = "current-password") => `<label class="field"><span>${label}</span>
+    <input class="input pin" type="password" name="${name}" id="${name}" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="${auto}" required placeholder="••••••"></label>`;
+  const brandBlock = () => `<div class="brand"><div class="brand-mark">${icon("route")}</div><div>${esc(CFG.APP_NAME || "Ruta Comercial")}<div class="xs muted" style="font-weight:600">Método Legrand</div></div></div>`;
+
   function renderLogin(msg = "") {
     const demo = API.mode === "demo";
+    if (S.authTab === "register") return renderRegister(msg);
     const users = demo ? API.demoUsers().sort((a, b) => RANK[b.role] - RANK[a.role]) : [];
+    const expired = API.sessionExpired;
     app().innerHTML = `<div class="login-wrap"><div class="login-card">
-      <div class="brand"><div class="brand-mark">${icon("route")}</div><div>${esc(CFG.APP_NAME || "Ruta Comercial")}<div class="xs muted" style="font-weight:600">Método Legrand</div></div></div>
-      <h1>Bienvenido 👋</h1><div class="muted small">Planifica tus visitas y sigue tu avance.</div>
-      <form id="login-form" style="margin-top:20px">
-        <label class="field"><span>Correo</span><input class="input" type="email" name="email" autocomplete="username" required placeholder="nombre@legrand.com"></label>
-        <label class="field"><span>Contraseña</span><input class="input" type="password" name="password" autocomplete="current-password" ${demo ? "" : "required"} placeholder="${demo ? "(no se requiere en demo)" : "••••••••"}"></label>
-        ${!demo && !navigator.onLine ? `<div class="net-strip off" style="margin:12px 0 0">${icon("alert", "sm")}<span>Sin conexión. Para iniciar sesión necesitas internet; después la app funciona aunque se caiga la señal.</span></div>` : ""}
+      ${brandBlock()}
+      <h1>Bienvenido 👋</h1><div class="muted small">Ingresa con tu correo y tu PIN.</div>
+      ${expired ? `<div class="lock-note info" style="margin-top:14px">${icon("lock", "sm")}<span>Por seguridad, cada 3 meses te pedimos tu PIN de nuevo.</span></div>` : ""}
+      <form id="login-form" style="margin-top:20px" autocomplete="on">
+        <label class="field"><span>Correo</span><input class="input" type="email" name="email" id="login-email" autocomplete="username" required placeholder="nombre@legrand.com"></label>
+        ${demo ? `<label class="field"><span>PIN</span><input class="input pin" type="password" name="pin" inputmode="numeric" maxlength="6" placeholder="(no se pide en la demo)"></label>`
+          : `<label class="field"><span>PIN de 6 dígitos</span><input class="input pin-login" type="password" name="pin" id="pin" inputmode="numeric" autocomplete="current-password" required placeholder="••••••"></label>`}
+        ${!demo && !navigator.onLine ? `<div class="net-strip off" style="margin:12px 0 0">${icon("alert", "sm")}<span>Sin conexión. Para ingresar necesitas internet; después la app funciona aunque se caiga la señal.</span></div>` : ""}
         <div class="error-msg ${msg ? "" : "hidden"}" id="login-err">${esc(msg)}</div>
         <button class="btn block" style="margin-top:18px">Ingresar</button>
       </form>
-      <div class="xs muted" style="margin-top:14px;text-align:center">¿Olvidaste tu contraseña? Pide al administrador que la restablezca.</div>
+      <div class="auth-switch">¿Primera vez? <a href="#" data-act="auth-tab" data-t="register">Regístrate</a></div>
+      <div class="xs muted" style="margin-top:8px;text-align:center">¿Olvidaste tu PIN? Pide al administrador que lo restablezca.</div>
       ${demo ? `<div class="demo-note">Modo demo: datos de ejemplo guardados solo en este navegador. Elige un usuario para probar cada rol.</div>
-        <div class="demo-users">${users.map((u) => `<button class="demo-user" data-act="demo-login" data-email="${esc(u.email)}">${avatar(u)}<div class="grow"><div class="bold small">${esc(u.full_name)}</div><div class="xs muted">${ROLE[u.role]}${u.is_admin ? " · Admin" : ""}${u.territory ? " · " + esc(u.territory) : ""}</div></div>${icon("chevR", "sm")}</button>`).join("")}</div>` : ""}
+        <div class="demo-users">${users.map((u) => `<button class="demo-user" data-act="demo-login" data-email="${esc(u.email)}">${avatar(u)}<div class="grow"><div class="bold small">${esc(u.full_name)}</div><div class="xs muted">${esc(u.job_title || ROLE[u.role])}${u.is_admin ? " · Admin" : ""}${u.territory ? " · " + esc(u.territory) : ""}</div></div>${icon("chevR", "sm")}</button>`).join("")}</div>` : ""}
     </div></div>`;
   }
 
+  function renderRegister(msg = "") {
+    const r = S.reg = S.reg || { role: "vendedor", manager: null, q: "", results: [], domains: null };
+    const firstTxt = () => (r.first ? `<div class="lock-note info" style="margin-top:14px">${icon("key", "sm")}<span>Todavía no hay nadie registrado. La primera cuenta debe ser la del administrador (<b>${esc(r.first)}</b>), que no necesita jefe.</span></div>` : "");
+    if (!r.domains) API.registrationInfo().then((i) => { r.domains = i.allowed_domains || []; r.first = i.primer_admin || null; const d = $("#reg-domains"); if (d) d.textContent = domainsTxt(); const fs = $("#reg-first"); if (fs) fs.innerHTML = firstTxt(); });
+    const domainsTxt = () => (r.domains && r.domains.length ? "Usa tu correo de " + r.domains.map((d) => "@" + d).join(" o ") : "Usa tu correo de la empresa");
+    app().innerHTML = `<div class="login-wrap"><div class="login-card wide">
+      ${brandBlock()}
+      <h1>Crea tu cuenta</h1><div class="muted small">Te toma un minuto. Después ingresas solo con tu correo y tu PIN.</div><div id="reg-first">${firstTxt()}</div>
+      <form id="reg-form" style="margin-top:18px" autocomplete="on">
+        <label class="field"><span>Correo de la empresa</span><input class="input" type="email" name="email" autocomplete="username" required placeholder="nombre@legrand.com" value="${esc(r.email || "")}">
+          <span class="xs muted" id="reg-domains" style="display:block;margin-top:6px;font-weight:500">${domainsTxt()}</span></label>
+        <div class="grid g2"><label class="field"><span>Nombre completo</span><input class="input" name="full_name" autocomplete="name" required value="${esc(r.full_name || "")}"></label>
+          <label class="field"><span>Puesto</span><input class="input" name="job_title" required placeholder="Ej. Ejecutivo de cuentas" value="${esc(r.job_title || "")}"></label></div>
+        <div class="field"><span>¿Qué haces en el equipo comercial?</span><div class="seg">
+          ${[["vendedor", "Vendedor"], ["gerente", "Gerente"], ["director", "Director"]].map(([k, l]) => `<button type="button" class="${r.role === k ? "on" : ""}" data-act="reg-role" data-v="${k}">${l}</button>`).join("")}</div>
+          <span class="xs muted" style="display:block;margin-top:6px;font-weight:500">${{ vendedor: "Ves y planificas tus cuentas y tareas.", gerente: "Además ves a tus vendedores, les asignas tareas y cargas sus metas.", director: "Ves a tus gerentes y a los vendedores de ellos." }[r.role]}</span></div>
+        <div class="field"><span>Tu jefe directo</span><div id="boss-slot">${bossSlot()}</div></div>
+        <div class="grid g2"><label class="field"><span>País</span><select class="select" name="country">${COUNTRIES.map((c) => `<option ${((r.country || "Costa Rica") === c) ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+          <label class="field"><span>Zona o territorio <span class="muted">(opcional)</span></span><input class="input" name="territory" placeholder="Ej. GAM Oeste" value="${esc(r.territory || "")}"></label></div>
+        <label class="field"><span>Teléfono o extensión <span class="muted">(opcional)</span></span><input class="input" name="phone" inputmode="tel" autocomplete="tel" value="${esc(r.phone || "")}"></label>
+        <div class="grid g2">${pinInput("pin", "Crea tu PIN (6 dígitos)", "new-password")}${pinInput("pin2", "Repite tu PIN", "new-password")}</div>
+        <div class="error-msg ${msg ? "" : "hidden"}" id="reg-err">${esc(msg)}</div>
+        <button class="btn block" style="margin-top:18px">Crear mi cuenta</button>
+      </form>
+      <div class="auth-switch">¿Ya tienes cuenta? <a href="#" data-act="auth-tab" data-t="login">Ingresa</a></div>
+    </div></div>`;
+  }
+
+  function bossSlot() {
+    const r = S.reg;
+    if (r.manager) return `<div class="boss-picked">${avatar(r.manager)}<div class="grow" style="min-width:0"><div class="bold small ellipsis">${esc(r.manager.full_name)}</div><div class="xs muted ellipsis">${esc(r.manager.job_title || ROLE[r.manager.role])}${r.manager.country ? " · " + esc(r.manager.country) : ""}</div></div>
+      <button type="button" class="btn sm ghost" data-act="reg-boss-clear">Cambiar</button></div>`;
+    const allowed = r.results.filter((m) => RANK[m.role] > RANK[r.role]);
+    return `<div class="search">${icon("search")}<input class="input" id="boss-q" placeholder="Escribe el nombre de tu jefe" value="${esc(r.q)}" autocomplete="off"></div>
+      <div id="boss-results">${r.q.trim().length < 2 ? `<div class="xs muted" style="margin-top:6px">Escribe al menos 2 letras. Tu jefe debe estar registrado antes que tú.</div>`
+        : r.loading ? `<div class="xs muted" style="margin-top:6px">Buscando…</div>`
+        : allowed.length ? `<div class="boss-list">${allowed.map((m) => `<button type="button" class="boss-opt" data-act="reg-boss" data-id="${m.id}">${avatar(m)}<div class="grow" style="min-width:0;text-align:left"><div class="bold small ellipsis">${esc(m.full_name)}</div><div class="xs muted ellipsis">${esc(m.job_title || "")}${m.job_title ? " · " : ""}${ROLE[m.role]}</div></div></button>`).join("")}</div>`
+        : `<div class="xs" style="margin-top:6px;color:var(--brick)">No encontramos a nadie con ese nombre${r.results.length ? " con un rol superior al tuyo" : ""}. Si tu jefe aún no se ha registrado, pídele que lo haga primero.</div>`}</div>`;
+  }
+  let bossTimer = null;
+  function searchBoss(q) {
+    const r = S.reg; r.q = q;
+    clearTimeout(bossTimer);
+    const paint = () => { const box = $("#boss-results"); if (box) { const tmp = document.createElement("div"); tmp.innerHTML = bossSlot(); box.replaceWith(tmp.querySelector("#boss-results")); } };
+    if (q.trim().length < 2) { r.results = []; paint(); return; }
+    r.loading = true; paint();
+    bossTimer = setTimeout(async () => {
+      try { r.results = await API.searchManagers(q.trim()); } catch (e) { r.results = []; }
+      r.loading = false; if (r.q === q) paint();
+    }, 300);
+  }
+  const saveRegFields = () => {
+    const f = $("#reg-form"); if (!f) return;
+    ["email", "full_name", "job_title", "country", "territory", "phone"].forEach((k) => { if (f[k]) S.reg[k] = f[k].value; });
+  };
+
   function renderForcePassword() {
     app().innerHTML = `<div class="login-wrap"><div class="login-card">
-      <div class="brand"><div class="brand-mark">${icon("key")}</div><div>Crea tu contraseña</div></div>
-      <h1>Hola, ${esc(firstName(S.me.full_name))}</h1><div class="muted small">Estás usando una contraseña temporal. Crea una nueva para continuar.</div>
+      <div class="brand"><div class="brand-mark">${icon("key")}</div><div>Crea tu PIN</div></div>
+      <h1>Hola, ${esc(firstName(S.me.full_name))}</h1><div class="muted small">Estás usando un PIN temporal. Crea uno nuevo de 6 dígitos para continuar.</div>
       <form id="pwd-form" style="margin-top:20px">
-        <label class="field"><span>Nueva contraseña</span><input class="input" type="password" name="p1" minlength="8" autocomplete="new-password" required></label>
-        <label class="field"><span>Confirmar contraseña</span><input class="input" type="password" name="p2" minlength="8" autocomplete="new-password" required></label>
+        ${pinInput("p1", "Nuevo PIN", "new-password")}${pinInput("p2", "Repite el PIN", "new-password")}
         <div class="error-msg hidden" id="pwd-err"></div>
         <button class="btn block" style="margin-top:18px">Guardar y entrar</button>
       </form>
       <button class="btn ghost block" style="margin-top:10px" data-act="logout">Salir</button>
     </div></div>`;
   }
+  const renderLoginErr = (m) => { const e = $("#login-err"); if (e) { e.textContent = m; e.classList.remove("hidden"); } };
+  const weakPin = (p) => /^(\d)\1{5}$/.test(p) || "0123456789".includes(p) || "9876543210".includes(p);
+
 
   async function afterLogin() {
     S.me = await API.getMe();
@@ -2428,6 +3295,38 @@ a { color: var(--green); }
       S.focusWeek = { no, field: el.dataset.field };
       go("#/plan" + (owner === S.me.id ? "" : "/" + owner));
     },
+    "nav-more": () => openSheet({
+      title: () => "Más opciones",
+      body: () => `<div class="list-card">${S.navExtra.map(([r, i, l]) => `<a class="user-row" href="#/${r}" data-act="goto-close" data-to="#/${r}" style="text-decoration:none;color:inherit"><span class="wk-badge" style="width:36px;height:36px">${icon(i, "sm")}</span><span class="grow bold">${l}</span>${icon("chevR", "sm")}</a>`).join("")}</div>`,
+    }),
+    "acc-year": async (el) => { S.accYear += Number(el.dataset.d); renderLoading(); await loadAccounts(S.accYear); render(); },
+    "acc-filter": (el) => { S.accFilter = S.accFilter === el.dataset.f ? "all" : el.dataset.f; render(); },
+    "open-account": (el) => go("#/account/" + el.dataset.id),
+    "plan-visit": (el) => {
+      const a = findAccount(el.dataset.acc); if (!a) return;
+      if (S.month !== D.monthKey(today) && D.parse(S.month).getFullYear() !== a.year) return toast("Cambia al mes actual para programar la visita", true);
+      openTaskSheet(null, { owner_id: a.owner_id, task_type: "visita", account_id: a.id, client: a.name, period: "semanal", week_no: S.week,
+        title: a.mandate ? "" : "" });
+    },
+    "new-task-acc": (el) => { const a = findAccount(el.dataset.acc); if (a) openTaskSheet(null, { owner_id: a.owner_id, task_type: "seguimiento", account_id: a.id, client: a.name }); },
+    "delete-account": async (el) => {
+      const a = findAccount(el.dataset.id); if (!a) return;
+      if (!(await confirmBox(`¿Eliminar la cuenta ${a.name} (${a.year})? Se borran sus metas y ventas cargadas; las tareas se conservan sin cuenta.`))) return;
+      try { await API.deleteAccount(a.id); S.accounts[a.year] = (S.accounts[a.year] || []).filter((x) => x.id !== a.id); S.tasks.forEach((t) => { if (t.account_id === a.id) t.account_id = null; }); go("#/accounts"); toast("Cuenta eliminada"); }
+      catch (e) { toast(e.message, true); }
+    },
+    "up-tab": (el) => { S.upTab = el.dataset.t; render(); },
+    "up-year": (el) => { S.upYear = Number(el.dataset.y); if (S.upParsed?.kind === "goals") S.upParsed = null; render(); },
+    "up-template": () => downloadTemplate(),
+    "up-clear": () => { S.upParsed = null; S.upResult = null; render(); },
+    "up-commit": (el) => commitUpload(el),
+    "auth-tab": (el) => { if (S.authTab === "register") saveRegFields(); S.authTab = el.dataset.t; renderLogin(); },
+    "reg-role": (el) => { saveRegFields(); S.reg.role = el.dataset.v; if (S.reg.manager && RANK[S.reg.manager.role] <= RANK[S.reg.role]) S.reg.manager = null; renderRegister(); },
+    "reg-boss": (el) => { S.reg.manager = S.reg.results.find((m) => m.id === el.dataset.id) || null; $("#boss-slot").innerHTML = bossSlot(); },
+    "reg-boss-clear": () => { S.reg.manager = null; $("#boss-slot").innerHTML = bossSlot(); const q = $("#boss-q"); if (q) q.focus(); },
+    "edit-me": () => openEditMe(),
+    "use-goal": (el) => { const inp = $('[data-plan-field="goal_amount"]'); if (inp) { inp.value = el.dataset.v; onPlanField(inp); } },
+    "goto-close": (el) => { closeSheet(true); go(el.dataset.to); },
     "net-sync": () => API.syncNow(),
     "net-failed": () => openFailedSheet(),
     "new-risk": () => openRiskSheet(null),
@@ -2462,6 +3361,12 @@ a { color: var(--green); }
     if (SHEET && SHEET.model && SHEET.el.contains(el) && el.dataset.bind) {
       SHEET.model[el.dataset.bind] = el.type === "checkbox" ? el.checked : el.value;
     }
+    if (el.id === "boss-q") { searchBoss(el.value); return; }
+    if (el.classList && el.classList.contains("pin")) { const v = el.value.replace(/\D/g, "").slice(0, 6); if (v !== el.value) el.value = v; }
+    if (el.id === "acc-q") {
+      S.accQ = el.value; const pos = el.selectionStart; render();
+      const n = $("#acc-q"); if (n) { n.focus(); n.setSelectionRange(pos, pos); }
+    }
     if (el.id === "admin-q") {
       S.adminQ = el.value; const pos = el.selectionStart; render();
       const n = $("#admin-q"); if (n) { n.focus(); n.setSelectionRange(pos, pos); }
@@ -2474,12 +3379,20 @@ a { color: var(--green); }
       if (el.tagName === "SELECT") SHEET.refresh();
       return;
     }
+    if (el.id === "acc-owner") { S.accOwner = el.value; render(); return; }
+    if (el.id === "up-file" && el.files && el.files[0]) { parseUpload(el.files[0]); el.value = ""; return; }
+    if (el.id === "up-sales-year") { S.upSalesYear = Number(el.value); S.upParsed = null; render(); return; }
+    if (el.id === "up-sales-month") { S.upMonth = Number(el.value); render(); return; }
     if ((el.dataset.planField || el.dataset.weekField) && !el.readOnly) onPlanField(el);
   });
   document.addEventListener("toggle", (e) => {
     const d = e.target; if (d.dataset && d.dataset.weekAcc) S.openWeeks[d.dataset.weekAcc] = d.open;
   }, true);
+  document.addEventListener("dragover", (e) => { const d = e.target.closest && e.target.closest("#up-drop"); if (d) { e.preventDefault(); d.classList.add("over"); } });
+  document.addEventListener("dragleave", (e) => { const d = e.target.closest && e.target.closest("#up-drop"); if (d) d.classList.remove("over"); });
+  document.addEventListener("drop", (e) => { const d = e.target.closest && e.target.closest("#up-drop"); if (d) { e.preventDefault(); d.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) parseUpload(f); } });
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.matches && e.target.matches('[role="link"][data-act]')) { e.preventDefault(); e.target.click(); }
     if (e.key === "Escape" && SHEET) closeSheet();
     if ((e.key === "Enter" || e.key === " ") && e.target.matches(".ck-item")) { e.preventDefault(); e.target.click(); }
   });
@@ -2489,19 +3402,42 @@ a { color: var(--green); }
     const f = e.target;
     if (f.id === "login-form") {
       const btn = f.querySelector("button"); btn.disabled = true;
-      try { await API.signIn(f.email.value, f.password.value); await afterLogin(); }
-      catch (err) { renderLogin(err.message); }
+      if (API.mode !== "demo" && f.pin.value.length < 6) { btn.disabled = false; return renderLoginErr("El PIN tiene 6 dígitos"); }
+      try { await API.signIn(f.email.value, f.pin.value); API.sessionExpired = false; await afterLogin(); }
+      catch (err) { const em = f.email.value; renderLogin(err.message); const ne = $("#login-email"); if (ne) ne.value = em; }
+    }
+    if (f.id === "reg-form") {
+      saveRegFields();
+      const r = S.reg, errEl = $("#reg-err");
+      const show = (m) => { errEl.textContent = m; errEl.classList.remove("hidden"); errEl.scrollIntoView({ block: "center" }); };
+      const email = f.email.value.trim().toLowerCase(), dom = email.split("@")[1] || "";
+      if (r.domains && r.domains.length && !r.domains.includes(dom)) return show("Usa tu correo de la empresa (" + r.domains.map((d) => "@" + d).join(" o ") + ")");
+      const boot = !!r.first && email === r.first;   // primer registro: el administrador inicial no lleva jefe
+      if (!boot && !r.manager) return show("Selecciona a tu jefe directo");
+      if (!boot && RANK[r.manager.role] <= RANK[r.role]) return show("Tu jefe directo debe tener un rol superior al tuyo");
+      if (!/^\d{6}$/.test(f.pin.value)) return show("El PIN debe tener exactamente 6 dígitos");
+      if (weakPin(f.pin.value)) return show("Elige un PIN menos obvio (no 123456 ni números repetidos)");
+      if (f.pin.value !== f.pin2.value) return show("Los PIN no coinciden");
+      const btn = f.querySelector("button[type=submit], button:not([type])"); if (btn) btn.disabled = true;
+      try {
+        await API.signUp({ email, pin: f.pin.value, full_name: f.full_name.value.trim(), job_title: f.job_title.value.trim(), role: r.role, manager_id: boot ? null : r.manager.id,
+          country: f.country.value, territory: f.territory.value.trim(), phone: f.phone.value.trim() });
+        S.reg = null; S.authTab = "login";
+        await afterLogin();
+        toast("¡Listo! Tu cuenta quedó creada");
+      } catch (err) { if (btn) btn.disabled = false; show(err.message); }
     }
     if (f.id === "pwd-form") {
       const errEl = $("#pwd-err");
       const show = (m) => { errEl.textContent = m; errEl.classList.remove("hidden"); };
-      if (f.p1.value.length < 8) return show("Usa al menos 8 caracteres");
-      if (f.p1.value !== f.p2.value) return show("Las contraseñas no coinciden");
+      if (!/^\d{6}$/.test(f.p1.value)) return show("El PIN debe tener exactamente 6 dígitos");
+      if (weakPin(f.p1.value)) return show("Elige un PIN menos obvio (no 123456 ni números repetidos)");
+      if (f.p1.value !== f.p2.value) return show("Los PIN no coinciden");
       const btn = f.querySelector("button"); btn.disabled = true;
       try {
         await API.changePassword(f.p1.value);
         S.me.must_change_password = false; if (S.by[S.me.id]) S.by[S.me.id].must_change_password = false;
-        f.reset(); toast("Contraseña actualizada");
+        f.reset(); toast("PIN actualizado");
         if (!S.profiles.length) await reloadAll();
         render();
       } catch (err) { show(err.message); btn.disabled = false; }

@@ -3,7 +3,7 @@
 //  Guarda la app en el teléfono para que abra aunque no haya internet.
 //  Súbelo a GitHub junto a index.html (misma carpeta). No hay que editarlo.
 // =====================================================================
-const CACHE = "ruta-comercial-v1";
+const CACHE = "ruta-comercial-v4";
 const CORE = ["./", "./index.html"];
 
 self.addEventListener("install", (e) => {
@@ -13,7 +13,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("ruta-comercial-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
