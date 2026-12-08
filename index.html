@@ -586,6 +586,32 @@ a { color: var(--green); }
 .grid > .field { margin-top: 0 !important; }
 .input.pin-login { letter-spacing: .4em; font-weight: 700; }
 
+/* ---- v4: todo alrededor de la cuenta ---- */
+.q-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--ink-3); }
+.q-dot.q-estrategica { background: var(--green); } .q-dot.q-estrella { background: var(--olive); }
+.q-dot.q-cash { background: var(--slate); } .q-dot.q-operativa { background: var(--line-2, #c9d2d0); border: 1px solid var(--ink-3); }
+.mini-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.mini-metrics .bar { margin-top: 4px; }
+.due-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.due-row:last-of-type { border-bottom: 0; }
+.chip-btn.sm { padding: 5px 10px; font-size: 12px; min-height: 30px; }
+.year-strip { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+.year-strip .ys { border-radius: 8px; padding: 6px 0 5px; text-align: center; background: var(--surface-2); border: 1px solid var(--line); display: grid; gap: 2px; }
+.year-strip .ys span { font-size: 10.5px; font-weight: 700; color: var(--ink-3); }
+.year-strip .ys b { font-size: 10.5px; color: var(--ink-2); }
+.year-strip .ys.ok { background: var(--green-50); border-color: transparent; } .year-strip .ys.ok b { color: var(--green); }
+.year-strip .ys.part { background: var(--olive-50); border-color: transparent; } .year-strip .ys.part b { color: var(--olive); }
+.year-strip .ys.miss { background: var(--brick-50); border-color: transparent; } .year-strip .ys.miss b { color: var(--brick); }
+.year-strip .ys.plan, .year-strip .ys.todo { border-style: dashed; border-color: var(--green); }
+.year-strip .ys.todo { border-color: var(--olive); }
+.year-strip .ys.none, .year-strip .ys.extra { opacity: .6; }
+i.lg { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+i.lg.ok { background: var(--green-50); border: 1px solid var(--green); } i.lg.part { background: var(--olive-50); border: 1px solid var(--olive); }
+i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.plan { border: 1px dashed var(--green); }
+.grid.g4c { grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (min-width: 900px) { .grid.g4c { grid-template-columns: repeat(4, 1fr); } }
+.person .status { flex: none; }
+
   </style>
 </head>
 <body>
@@ -971,20 +997,36 @@ a { color: var(--green); }
         needOnline("buscar a tu jefe");
         return ok(await sb.rpc("rc_buscar_jefes", { q }));
       },
-      async signUp(f) {
+      // Registro: 1) enviar datos y recibir código por correo  2) confirmar el código
+      async registerStart(f) {
         needOnline("registrarte");
-        const res = ok(await sb.rpc("rc_registro", {
-          p_email: f.email.trim().toLowerCase(), p_pin: f.pin,
+        return ok(await sb.rpc("rc_registro_inicio", {
+          p_email: f.email.trim().toLowerCase(),
           p_datos: { full_name: f.full_name, job_title: f.job_title, role: f.role, manager_id: f.manager_id, phone: f.phone, country: f.country, territory: f.territory },
         }));
+      },
+      async registerConfirm(email, code) {
+        needOnline("confirmar tu registro");
+        const res = ok(await sb.rpc("rc_registro_confirmar", { p_email: email.trim().toLowerCase(), p_codigo: String(code || "").trim() }));
         this.sessionExpired = false;
         return startSession(res);
       },
       onSignedOut(cb) { signedOutCbs.add(cb); },
-      async signIn(email, pin) {
+      // Ingreso: 1) pedir código al correo  2) escribirlo
+      async loginStart(email) {
         needOnline("iniciar sesión");
-        const res = ok(await sb.rpc("rc_login", { p_email: email.trim().toLowerCase(), p_pin: String(pin || "") }));
-        // si cambió de usuario en este teléfono, los pendientes del anterior quedan guardados con su id
+        return ok(await sb.rpc("rc_login_inicio", { p_email: email.trim().toLowerCase() }));
+      },
+      async loginCode(email, code) {
+        needOnline("iniciar sesión");
+        const res = ok(await sb.rpc("rc_login_codigo", { p_email: email.trim().toLowerCase(), p_codigo: String(code || "").trim() }));
+        this.sessionExpired = false;
+        return startSession(res);
+      },
+      // PIN de respaldo (solo administradores)
+      async loginPin(email, pin) {
+        needOnline("iniciar sesión");
+        const res = ok(await sb.rpc("rc_login_pin", { p_email: email.trim().toLowerCase(), p_pin: String(pin || "") }));
         this.sessionExpired = false;
         return startSession(res);
       },
@@ -1013,9 +1055,10 @@ a { color: var(--green); }
         const list = await cachedRead(() => m.plans, (d) => (m.plans = d), () => call("rc_planes", { p_mes: month }), "de este mes");
         return overlayPlans(list, month);
       },
-      async listYearWeeks(year) {
+      // Visitas del año (para medir la cadencia de cada cuenta mes a mes)
+      async listYearVisits(year) {
         try {
-          return await cachedRead(() => cache.years[year], (d) => (cache.years[year] = d), () => call("rc_planes_anio", { p_anio: year }), "del año");
+          return await cachedRead(() => cache.years[year], (d) => (cache.years[year] = d), () => call("rc_visitas_anio", { p_anio: Number(year) }), "del año");
         } catch (e) { if (/Sin conexión/.test(e.message)) return []; throw e; }
       },
       async saveTask(t) {
@@ -1090,6 +1133,9 @@ a { color: var(--green); }
         switch (action) {
           case "create": return call("rc_admin_crear", { p_datos: p });
           case "reset_password": return call("rc_admin_pin", { p_id: p.user_id, p_pin: p.password });
+          case "mail_status": return call("rc_admin_correo");
+          case "mail_save": return call("rc_admin_correo_guardar", { p_url: p.url || null, p_app_url: p.app_url || null });
+          case "mail_test": return call("rc_admin_correo_probar");
           case "set_active": return call("rc_admin_activo", { p_id: p.user_id, p_activo: !!p.active });
           case "delete": return call("rc_admin_eliminar", { p_id: p.user_id });
         }
@@ -1104,7 +1150,7 @@ a { color: var(--green); }
   // -------------------------------------------------------------------
   function DemoApi() {
     const KEY = "rutacomercial_demo_v1";
-    let db = null, uid = null;
+    let db = null, uid = null, pendingReg = null;
     const mem = {};
     const store = {
       get(k) { try { return localStorage.getItem(k); } catch (_) { return mem[k] ?? null; } },
@@ -1136,8 +1182,8 @@ a { color: var(--green); }
       const thisMonth = window.RC_DATES.monthKey(new Date());
       let saved = null; try { saved = raw ? JSON.parse(raw) : null; } catch (_) { saved = null; }
       // Los datos de ejemplo se regeneran cada mes para que siempre haya datos del mes actual
-      if (saved && saved.seedMonth === thisMonth && saved.accounts) db = saved;
-      else { db = seed(); db.seedMonth = thisMonth; save(); }
+      if (saved && saved.seedMonth === thisMonth && saved.accounts && saved.v === 4) db = saved;
+      else { db = seed(); db.seedMonth = thisMonth; db.v = 4; save(); }
       uid = store.get(KEY + "_uid");
       if (uid && !P(uid)) uid = null;
     }
@@ -1159,18 +1205,31 @@ a { color: var(--green); }
         return clone(db.profiles.filter((p) => p.active && p.role !== "vendedor" && ((p.full_name || "").toLowerCase().includes(q) || (p.job_title || "").toLowerCase().includes(q)))
           .slice(0, 10).map((p) => ({ id: p.id, full_name: p.full_name, job_title: p.job_title, role: p.role, country: p.country })));
       },
-      async signUp(f) {
+      async registerStart(f) {
         const email = f.email.trim().toLowerCase(), dom = email.split("@")[1] || "";
         if (!(await this.registrationInfo()).allowed_domains.includes(dom)) throw new Error("Solo se pueden registrar correos de la empresa");
-        if (db.profiles.some((p) => p.email === email)) throw new Error("Ese correo ya está registrado. Ingresa con tu PIN.");
+        if (db.profiles.some((p) => p.email === email)) throw new Error("Ese correo ya está registrado. Ingresa con tu correo.");
         const role = ["vendedor", "gerente", "director"].includes(f.role) ? f.role : "vendedor";
         const mgr = P(f.manager_id);
         if (!mgr || !mgr.active) throw new Error("Debes seleccionar a tu jefe directo");
         if (RANK[mgr.role] <= RANK[role]) throw new Error("Tu jefe directo debe tener un rol superior al tuyo");
-        const p = { id: id(), email, full_name: f.full_name, role, manager_id: mgr.id, territory: f.territory || null, job_title: f.job_title || null,
-          phone: f.phone || null, country: f.country || null, is_admin: false, active: true, must_change_password: false, created_at: new Date().toISOString() };
-        db.profiles.push(p); save(); uid = p.id; store.set(KEY + "_uid", uid); return uid;
+        pendingReg = { ...f, email, role, manager_id: mgr.id };
+        return { enviado: true, email, minutos: 10, demo: true };
       },
+      async registerConfirm(email) {
+        const f = pendingReg; if (!f) throw new Error("Vuelve a llenar el formulario");
+        const p = { id: id(), email: f.email, full_name: f.full_name, role: f.role, manager_id: f.manager_id, territory: f.territory || null, job_title: f.job_title || null,
+          phone: f.phone || null, country: f.country || null, is_admin: false, active: true, must_change_password: false, created_at: new Date().toISOString() };
+        db.profiles.push(p); save(); pendingReg = null; uid = p.id; store.set(KEY + "_uid", uid); return uid;
+      },
+      async loginStart(email) {
+        const p = db.profiles.find((x) => x.email === email.trim().toLowerCase());
+        if (!p) throw new Error("Ese correo no está registrado. Toca «Regístrate» para crear tu cuenta.");
+        if (!p.active) throw new Error("Tu usuario está desactivado. Contacta al administrador.");
+        return { enviado: true, email: p.email, minutos: 10, demo: true };
+      },
+      async loginCode(email) { return this.signIn(email); },
+      async loginPin(email) { return this.signIn(email); },
       async listAccounts(year) {
         return clone((db.accounts || []).filter((a) => a.year === Number(year) && canSee(a.owner_id))
           .map((a) => ({ ...a, account_sales: (db.sales || []).filter((x) => x.account_id === a.id).map((x) => ({ month: x.month, amount: x.amount })) }))
@@ -1232,7 +1291,7 @@ a { color: var(--green); }
         uid = p.id; store.set(KEY + "_uid", uid); return uid;
       },
       async signOut() { uid = null; store.del(KEY + "_uid"); },
-      async changePassword() { me().must_change_password = false; save(); },
+      async changePassword() { me().must_change_password = false; me().tiene_pin = true; save(); },
       async getMe() { return clone(me()); },
       async listProfiles() {
         return clone(db.profiles.filter((p) => canSee(p.id) || isUnder(uid, p.id)).sort((a, b) => a.full_name.localeCompare(b.full_name)));
@@ -1265,9 +1324,9 @@ a { color: var(--green); }
         db.tasks = db.tasks.filter((x) => x.id !== tid); save();
       },
       async listPlans(month) { return db.plans.filter((p) => p.month === month && canSee(p.owner_id)).map(withPlan); },
-      async listYearWeeks(year) {
-        return db.plans.filter((p) => p.month.startsWith(String(year)) && canSee(p.owner_id))
-          .map((p) => ({ owner_id: p.owner_id, month: p.month, plan_weeks: db.weeks.filter((w) => w.plan_id === p.id).map((w) => ({ week_no: w.week_no, closed_amount: w.closed_amount })) }));
+      async listYearVisits(year) {
+        return db.tasks.filter((t) => t.task_type === "visita" && t.month.startsWith(String(year)) && canSee(t.owner_id))
+          .map((t) => ({ id: t.id, owner_id: t.owner_id, account_id: t.account_id, month: t.month, week_no: t.week_no, status: t.status }));
       },
       async ensurePlan(ownerId, month) {
         let p = db.plans.find((x) => x.owner_id === ownerId && x.month === month);
@@ -1318,12 +1377,14 @@ a { color: var(--green); }
           const email = String(b.email || "").trim().toLowerCase();
           if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Correo inválido");
           if (db.profiles.some((p) => p.email === email)) throw new Error("Ya existe un usuario con ese correo");
-          if (!/^\d{6}$/.test(b.password || "")) throw new Error("El PIN debe tener 6 dígitos");
           const p = { id: id(), email, full_name: b.full_name || email.split("@")[0], role: b.role, manager_id: b.manager_id || null, territory: b.territory || null,
-            job_title: b.job_title || null, country: b.country || null, phone: b.phone || null, is_admin: false, active: true, must_change_password: true, created_at: new Date().toISOString() };
-          db.profiles.push(p); save(); return { ok: true, id: p.id };
+            job_title: b.job_title || null, country: b.country || null, phone: b.phone || null, is_admin: false, active: true, must_change_password: false, created_at: new Date().toISOString() };
+          db.profiles.push(p); save(); return { ok: true, id: p.id, bienvenida: true };
         }
-        if (action === "reset_password") { P(b.user_id).must_change_password = true; save(); return { ok: true }; }
+        if (action === "reset_password") { P(b.user_id).tiene_pin = true; save(); return { ok: true }; }
+        if (action === "mail_status") return { configurado: true, pg_net: true, url: "https://…(demo)", app_url: location.href.split("#")[0], ultimos: [] };
+        if (action === "mail_save") return this.admin("mail_status");
+        if (action === "mail_test") return { ok: true, para: me().email };
         if (action === "set_active") {
           if (b.user_id === uid && !b.active) throw new Error("No puedes desactivarte a ti mismo");
           P(b.user_id).active = !!b.active; save(); return { ok: true };
@@ -1427,63 +1488,55 @@ a { color: var(--green); }
     const types = ["visita", "visita", "visita", "capacitacion", "llamada", "seguimiento", "accion"];
 
     const today = new Date();
-    const months = [new Date(today.getFullYear(), today.getMonth() - 1, 1), new Date(today.getFullYear(), today.getMonth(), 1)];
-    const mk = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
+    const mk = (y, mo) => `${y}-${String(mo).padStart(2, "0")}-01`;
     const W = window.RC_DATES;
     const tasks = [], plans = [], weeks = [], risks = [];
+    const skill = {}; vend.forEach((v) => (skill[v.id] = 0.55 + rnd() * 0.45));
+    const req = (c, m) => Math.floor(c * m + 1e-6) - Math.floor(c * (m - 1) + 1e-6);   // visitas que tocan en el mes m según la cadencia
+    const curMo = today.getMonth() + 1, curWeek = W.weekNoOf(today);
+    const ckFor = (f, done) => {
+      const ck = {};
+      ck.research = { history: rnd() < f + .1, profitability: rnd() < f, competition: rnd() < f, last_visit: rnd() < f, org_changes: rnd() < f, pain_points: rnd() < f };
+      ck.materials = { presentation: rnd() < f + .1, datasheets: rnd() < f, cases: rnd() < f, quote: rnd() < f, samples: rnd() < f, testimonials: rnd() < f, roi: rnd() < f };
+      ck.pain_points = f > 0.3 ? ["Tiempos de entrega", "Costo total del proyecto", ""] : ["", "", ""];
+      if (f > .4) ck.smart_objective = "Obtener orden de compra de la fase 1 antes del cierre de mes";
+      if (done) { ck.signals = pick(["altas", "medias"]); ck.attendees = "Gerente de proyecto, ingeniero eléctrico"; ck.post = { email: true, crm: true, next_steps: rnd() < .8, schedule: rnd() < .6 }; }
+      return ck;
+    };
+    const task = (o) => tasks.push({ id: uuid(), objective: "", due_date: null, checklist: {}, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), completed_at: null, ...o });
 
-    const skill = {}; vend.forEach((v) => (skill[v.id] = 0.45 + rnd() * 0.5));
-
-    for (const m of months) {
-      const key = mk(m);
-      const wks = W.weeksOfMonth(key);
-      const curWeek = W.weekNoOf(today);
-      const isCur = m.getMonth() === today.getMonth();
+    for (let mo = 1; mo <= curMo; mo++) {
+      const key = mk(Y, mo), wks = W.weeksOfMonth(key), isCur = mo === curMo, isPrev = mo === curMo - 1;
       for (const v of vend) {
-        const goal = Math.round((18 + rnd() * 30)) * 1000;
-        const plan = { id: uuid(), owner_id: v.id, month: key, territory: v.territory, goal_amount: goal, notes: "" };
-        plans.push(plan);
-        let ytd = 120000 + Math.round(rnd() * 80) * 1000;
-        for (const w of wks) {
-          const past = !isCur || w.no < curWeek, current = isCur && w.no === curWeek;
-          const wk = { id: uuid(), plan_id: plan.id, week_no: w.no, main_location: v.territory.split(" · ")[0], corporate_action: pick(actions) };
-          // Demo: algunos vendedores olvidaron registrar la semana anterior (para ver la alerta)
-          const forgot = isCur && w.no === curWeek - 1 && (v === vend[0] || v === vend[4]);
-          if ((past || current) && !forgot) {
-            const closed = Math.round((goal / wks.length) * (0.4 + skill[v.id] * 0.9) / 100) * 100;
-            ytd += closed;
-            Object.assign(wk, { pipeline: Math.round(goal * (2 + rnd() * 2) / 1000) * 1000, closed_amount: current ? Math.round(closed * 0.5 / 100) * 100 : closed });
-          }
-          weeks.push(wk);
-          const n = 3 + Math.floor(rnd() * 2);
+        // visitas por cuenta según la cadencia
+        for (const a of accOf(v.id)) {
+          const n = req(Number(a.visits_per_month) || 0, mo);
           for (let i = 0; i < n; i++) {
-            const type = pick(types);
-            const done = past ? rnd() < skill[v.id] + 0.15 : current ? rnd() < skill[v.id] * 0.6 : false;
-            const prog = !done && (past || current) && rnd() < 0.4;
-            const ck = {};
-            if (type === "visita") {
-              const f = done ? 1 : prog ? 0.5 : current ? 0.2 : 0;
-              ck.research = { history: rnd() < f + .1, profitability: rnd() < f, competition: rnd() < f, last_visit: rnd() < f, org_changes: rnd() < f, pain_points: rnd() < f };
-              ck.materials = { presentation: rnd() < f + .1, datasheets: rnd() < f, cases: rnd() < f, quote: rnd() < f, samples: rnd() < f, testimonials: rnd() < f, roi: rnd() < f };
-              ck.pain_points = f > 0.3 ? ["Tiempos de entrega", "Costo total del proyecto", ""] : ["", "", ""];
-              if (f > .4) { ck.smart_objective = "Obtener orden de compra de la fase 1 antes del cierre de mes"; ck.smart = { specific: "si", measurable: "si", realistic: f === 1 ? "si" : "parcial", timely: "si" }; }
-              if (done) { ck.signals = pick(["altas", "medias"]); ck.attendees = "Gerente de proyecto, ingeniero eléctrico"; ck.post = { email: true, crm: true, next_steps: rnd() < .8, schedule: rnd() < .6 }; }
-            }
-            const myAcc = accOf(v.id);
-            const acc = (type === "visita" || type === "capacitacion") && myAcc.length && rnd() < 0.8 ? pick(myAcc) : null;
-            const client = acc ? acc.name : pick(clients);
-            tasks.push({
-              id: uuid(), owner_id: v.id, created_by: rnd() < 0.3 ? v.manager_id : v.id, period: "semanal", month: key, week_no: w.no,
-              task_type: type, client, account_id: acc ? acc.id : null, title: pick(objs), objective: "", due_date: null,
-              status: done ? "completada" : prog ? "en_progreso" : "pendiente", completed_at: done ? new Date().toISOString() : null, checklist: ck,
-              created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
-            });
+            const wk = Math.min(wks.length, Math.max(1, Math.round((i + 0.5) * wks.length / n + (rnd() - 0.5))));
+            const past = !isCur || wk < curWeek, current = isCur && wk === curWeek;
+            if (isCur && wk > curWeek && rnd() < 0.35) continue;   // algunas aún sin programar
+            const done = past ? rnd() < skill[v.id] + 0.12 : current ? rnd() < 0.4 : false;
+            const prog = !done && (current || (past && isCur)) && rnd() < 0.5;
+            const detailed = isCur || isPrev;
+            task({ owner_id: v.id, created_by: rnd() < 0.25 ? v.manager_id : v.id, account_id: a.id, client: a.name, period: "semanal", month: key, week_no: Math.max(1, wk),
+              task_type: "visita", title: pick(objs), status: done ? "completada" : prog ? "en_progreso" : "pendiente",
+              completed_at: done ? new Date().toISOString() : null, checklist: detailed ? ckFor(done ? 1 : prog ? 0.5 : current ? 0.2 : 0, done) : {} });
           }
         }
-        // tareas mensuales
-        const mdone = !isCur || rnd() < 0.4;
-        tasks.push({ id: uuid(), owner_id: v.id, created_by: v.manager_id, period: "mensual", month: key, week_no: null, task_type: "accion", client: "", title: "Actualizar Account Plan de las 3 cuentas principales", objective: "", status: mdone ? "completada" : "pendiente", completed_at: null, checklist: {}, created_at: "", updated_at: "" });
-        tasks.push({ id: uuid(), owner_id: v.id, created_by: v.id, period: "mensual", month: key, week_no: null, task_type: "seguimiento", client: pick(clients), title: "Recuperar cliente inactivo con propuesta de valor", objective: "", status: !isCur ? "completada" : "en_progreso", completed_at: null, checklist: {}, created_at: "", updated_at: "" });
+        if (!(isCur || isPrev)) continue;
+        // otras actividades del mes
+        const myAcc = accOf(v.id);
+        const capAcc = myAcc.find((a) => a.goal_service) || myAcc[0];
+        if (capAcc) task({ owner_id: v.id, created_by: v.manager_id, account_id: capAcc.id, client: capAcc.name, period: "semanal", month: key, week_no: Math.min(wks.length, 3),
+          task_type: "capacitacion", title: "Capacitación técnica al equipo de ventas del cliente", status: isPrev ? "completada" : "pendiente" });
+        task({ owner_id: v.id, created_by: v.id, period: "semanal", month: key, week_no: 2, task_type: "llamada", client: pick(clients),
+          title: "Llamada de prospección", status: isPrev || (isCur && curWeek > 2) ? "completada" : "pendiente" });
+        task({ owner_id: v.id, created_by: v.manager_id, period: "mensual", month: key, week_no: null, task_type: "accion", client: "",
+          title: "Actualizar Account Plan de las 3 cuentas principales", status: isPrev ? "completada" : rnd() < 0.4 ? "en_progreso" : "pendiente" });
+        // plan del mes (Plantilla 2): ubicación y acción corporativa por semana, riesgos
+        const plan = { id: uuid(), owner_id: v.id, month: key, territory: v.territory, goal_amount: 0, notes: "" };
+        plans.push(plan);
+        for (const w of wks) weeks.push({ id: uuid(), plan_id: plan.id, week_no: w.no, main_location: v.territory.split(" · ")[w.no % 2 ? 0 : 1] || v.territory, corporate_action: pick(actions) });
         if (rnd() < 0.7) risks.push({ id: uuid(), plan_id: plan.id, description: pick(["Competencia agresiva en precio", "Riesgo logístico: atraso de importación", "Proyecto en pausa por permisos", "Cambio de encargado de compras"]), impact: pick(["alto", "medio", "bajo"]), mitigation: pick(["Presentar TCO y casos de éxito", "Coordinar stock con bodega regional", "Mantener contacto quincenal con el desarrollador"]), due_date: null, resolved: !isCur, created_by: v.id, created_at: "" });
       }
     }
@@ -1548,6 +1601,7 @@ a { color: var(--green); }
     plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', minus: '<path d="M6 12h12"/>',
     chevL: '<path d="m15 18-6-6 6-6"/>', chevR: '<path d="m9 18 6-6-6-6"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>',
     pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
     phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.9-3.5M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3.5M20 20v-4h-4"/>',
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', dot: '<circle cx="12" cy="12" r="3"/>',
@@ -1579,7 +1633,7 @@ a { color: var(--green); }
   // ---------------------------------------------------------------
   const today = new Date();
   const S = {
-    me: null, profiles: [], by: {}, tasks: [], plans: [], yearWeeks: [],
+    me: null, profiles: [], by: {}, tasks: [], plans: [], yearVisits: [],
     month: D.monthKey(today), week: D.weekNoOf(today),
     route: "home", param: null, teamMode: "org", adminTab: "users", adminFilter: "all", adminQ: "",
     openWeeks: {},
@@ -1647,23 +1701,6 @@ a { color: var(--green); }
     (a.account_sales || []).forEach((x) => { arr[Number(x.month.slice(5, 7)) - 1] += Number(x.amount) || 0; });
     return arr;
   }
-  function accStats(a) {
-    const ytd = (a.account_sales || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-    const goal = Number(a.goal_sales) || 0;
-    const cutoff = salesCutoff(a.year);
-    const expected = cutoff / 12;
-    const pct = goal ? ytd / goal : null;
-    // visitas del mes visible ligadas a la cuenta
-    const vt = S.tasks.filter((t) => t.account_id === a.id && t.task_type === "visita");
-    const target = Number(a.visits_per_month) || 0;
-    return { ytd, goal, pct, expected, cutoff, pace: goal && cutoff ? pace(pct, expected) : null,
-      visitsDone: vt.filter((t) => t.status === "completada").length, visitsPlanned: vt.length, visitsTarget: target };
-  }
-  function accTotals(list) {
-    const goal = list.reduce((s, a) => s + (Number(a.goal_sales) || 0), 0);
-    const ytd = list.reduce((s, a) => s + accStats(a).ytd, 0);
-    return { goal, ytd, pct: goal ? ytd / goal : null };
-  }
   const cadenceTxt = (v) => { v = Number(v) || 0; if (!v) return "sin cadencia definida"; if (v < 1) return `1 visita cada ${Math.round(1 / v)} meses`; return `${v % 1 ? v.toFixed(1) : v} visita${v > 1 ? "s" : ""} al mes`; };
   const children = (id, pool) => pool.filter((p) => p.manager_id === id);
   const descendants = (id) => S.profiles.filter((p) => p.active && isUnder(p.id, id));
@@ -1674,10 +1711,17 @@ a { color: var(--green); }
   }
 
   // ---------------------------------------------------------------
-  //  Métricas
+  //  Métricas: todo sale de las cuentas (metas, cadencia de visitas y venta cargada)
   // ---------------------------------------------------------------
   const isDone = (t) => t.status === "completada";
   const planOf = (ownerId) => S.plans.find((p) => p.owner_id === ownerId);
+  const monthNo = (key) => Number(String(key).slice(5, 7));
+  const yearOf = (key) => Number(String(key).slice(0, 4));
+  // Visitas que tocan en el mes m (1-12) según la cadencia: 2 = dos al mes, 1.5 = una y dos alternadas, 0.5 = una cada dos meses
+  const cadReq = (c, m) => { c = Number(c) || 0; return Math.floor(c * m + 1e-6) - Math.floor(c * (m - 1) + 1e-6); };
+  const WORST = { bad: 3, warn: 2, ok: 1 };
+  const worst = (...ps) => ps.filter(Boolean).sort((a, b) => WORST[b] - WORST[a])[0] || null;
+  const paceCls = (p) => (p === "bad" ? "brick" : p === "warn" ? "olive" : "");
 
   function checklistPct(ck) {
     ck = ck || {}; let tot = 0, got = 0;
@@ -1693,17 +1737,64 @@ a { color: var(--green); }
     return d >= -0.1 ? "ok" : d >= -0.3 ? "warn" : "bad";
   }
 
-  // Cierre YTD: suma de cierres semanales del año hasta la semana indicada del mes visible
-  function ytdOf(ownerId, weekNo) {
-    const year = S.month.slice(0, 4);
-    let total = 0;
-    for (const p of S.yearWeeks) {
-      if (p.owner_id !== ownerId || !p.month.startsWith(year) || p.month >= S.month) continue;
-      (p.plan_weeks || []).forEach((w) => (total += Number(w.closed_amount) || 0));
+  // Parte del mes que ya pasó (1 si el mes terminó, 0 si no ha empezado)
+  function monthElapsed(key = S.month) {
+    const s = D.parse(key), e = new Date(s.getFullYear(), s.getMonth() + 1, 0);
+    return D.elapsedFraction(s, e);
+  }
+
+  // Visitas de una cuenta en un mes (el mes visible sale de S.tasks, que incluye lo guardado sin conexión)
+  function visitsOf(accountId, key = S.month) {
+    return key === S.month
+      ? S.tasks.filter((t) => t.task_type === "visita" && t.account_id === accountId)
+      : S.yearVisits.filter((t) => t.account_id === accountId && t.month === key);
+  }
+  function accMonth(a, key = S.month) {
+    const req = yearOf(key) === Number(a.year) ? cadReq(a.visits_per_month, monthNo(key)) : 0;
+    const vs = visitsOf(a.id, key);
+    const done = vs.filter(isDone).length, planned = vs.length - done;
+    return { req, done, planned, due: Math.max(0, req - done - planned) };
+  }
+
+  function accStats(a) {
+    const ytd = (a.account_sales || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    const goal = Number(a.goal_sales) || 0;
+    const cutoff = salesCutoff(a.year);
+    const expected = cutoff / 12;
+    const pct = goal ? ytd / goal : null;
+    const vm = yearOf(S.month) === Number(a.year) ? accMonth(a) : { req: 0, done: 0, planned: 0, due: 0 };
+    return { ytd, goal, pct, expected, cutoff, pace: goal && cutoff ? pace(pct, expected) : null,
+      visitsDone: vm.done, visitsPlanned: vm.planned, visitsReq: vm.req, visitsDue: vm.due };
+  }
+  function accTotals(list) {
+    const goal = list.reduce((s, a) => s + (Number(a.goal_sales) || 0), 0);
+    const ytd = list.reduce((s, a) => s + accStats(a).ytd, 0);
+    return { goal, ytd, pct: goal ? ytd / goal : null };
+  }
+
+  // Resumen de una persona o un equipo para el mes visible
+  function summary(ids) {
+    ids = [].concat(ids);
+    const y = yearOf(S.month);
+    const accs = accountsOf(ids, y);
+    const cutoff = salesCutoff(y);
+    const t = accTotals(accs);
+    const salesPace = t.goal && cutoff ? pace(t.pct, cutoff / 12) : null;
+    let req = 0, done = 0, planned = 0, due = 0;
+    const behind = [], dueAccs = [];
+    for (const a of accs) {
+      const st = accStats(a);
+      req += st.visitsReq; done += Math.min(st.visitsDone, st.visitsReq); planned += st.visitsPlanned; due += st.visitsDue;
+      if (st.pace === "bad") behind.push(a);
+      if (st.visitsDue > 0) dueAccs.push(a);
     }
-    const cur = planOf(ownerId);
-    (cur?.plan_weeks || []).forEach((w) => { if (w.week_no <= weekNo) total += Number(w.closed_amount) || 0; });
-    return total;
+    const visitPct = req ? Math.min(1, done / req) : null;
+    const visitPace = req ? pace(visitPct, monthElapsed()) : null;
+    const set = new Set(ids);
+    const tasks = S.tasks.filter((x) => set.has(x.owner_id));
+    const openRisks = ids.map(planOf).filter(Boolean).flatMap((p) => (p.plan_risks || []).filter((r) => !r.resolved));
+    return { accs, goal: t.goal, ytd: t.ytd, pct: t.pct, cutoff, expected: cutoff / 12, salesPace,
+      req, done, planned, due, visitPct, visitPace, behind, dueAccs, tasks, openRisks, status: worst(salesPace, visitPace) };
   }
 
   function lockBanner(subj) {
@@ -1717,46 +1808,9 @@ a { color: var(--green); }
         : `<div class="lock-note">${icon("lock", "sm")}<span><b>${mes[0].toUpperCase() + mes.slice(1)} está cerrado.</b> Solo un director o el administrador puede modificarlo.</span></div>`;
     }
     if (S.month < D.monthKey(today)) {
-      return `<div class="lock-note info">${icon("calendar", "sm")}<span>Hay tiempo hasta el <b>${lastDay.getDate()} de ${D.MES[lastDay.getMonth()]}</b> para completar los datos de ${mes}. Después el mes se cierra.</span></div>`;
+      return `<div class="lock-note info">${icon("calendar", "sm")}<span>Hay tiempo hasta el <b>${lastDay.getDate()} de ${D.MES[lastDay.getMonth()]}</b> para completar las actividades de ${mes}. Después el mes se cierra.</span></div>`;
     }
     return "";
-  }
-
-  function stats(ownerIds) {
-    ownerIds = [].concat(ownerIds);
-    const set = new Set(ownerIds);
-    const tasks = S.tasks.filter((t) => set.has(t.owner_id));
-    const weeks = D.weeksOfMonth(S.month);
-    const perWeek = weeks.map((w) => {
-      const ts = tasks.filter((t) => t.period === "semanal" && t.week_no === w.no);
-      const done = ts.filter(isDone).length;
-      return { w, total: ts.length, done, pct: ts.length ? done / ts.length : null, expected: D.elapsedFraction(w.start, w.end) };
-    });
-    const done = tasks.filter(isDone).length;
-    const visits = tasks.filter((t) => t.task_type === "visita");
-    const trainings = tasks.filter((t) => t.task_type === "capacitacion");
-    const plans = ownerIds.map(planOf).filter(Boolean);
-    const goal = plans.reduce((a, p) => a + (Number(p.goal_amount) || 0), 0);
-    let closed = 0, pipeline = 0;
-    for (const p of plans) {
-      const ws = [...(p.plan_weeks || [])].sort((a, b) => a.week_no - b.week_no);
-      closed += ws.reduce((a, w) => a + (Number(w.closed_amount) || 0), 0);
-      const lastPipe = ws.filter((w) => w.pipeline != null && w.pipeline !== "").pop();
-      pipeline += lastPipe ? Number(lastPipe.pipeline) : 0;
-    }
-    const monthStart = D.parse(S.month), monthEnd = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0);
-    const monthExpected = D.elapsedFraction(monthStart, monthEnd);
-    const cur = perWeek.find((x) => x.w.no === S.week) || perWeek[0];
-    const monthPct = tasks.length ? done / tasks.length : null;
-    const openRisks = plans.flatMap((p) => (p.plan_risks || []).filter((r) => !r.resolved));
-    return {
-      tasks, perWeek, cur, total: tasks.length, done, monthPct, monthExpected,
-      visits: visits.length, visitsDone: visits.filter(isDone).length,
-      goal, closed, goalPct: goal ? closed / goal : null, pipeline, coverage: goal ? pipeline / goal : null,
-      trainings: trainings.length, trainingsDone: trainings.filter(isDone).length,
-      ytd: ownerIds.reduce((a, id) => a + ytdOf(id, 99), 0), openRisks,
-      weekPace: cur ? pace(cur.pct, cur.expected) : null, monthPace: pace(monthPct, monthExpected),
-    };
   }
 
   // ---------------------------------------------------------------
@@ -1794,8 +1848,8 @@ a { color: var(--green); }
       const ry = y(ref);
       out += `<line x1="${pl}" x2="${W - pr}" y1="${ry}" y2="${ry}" stroke="var(--olive)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
     }
-    const legend = ref ? `<div class="row xs muted" style="gap:14px;margin-top:4px"><span class="row" style="gap:5px"><i style="width:10px;height:10px;border-radius:3px;background:var(--green);display:inline-block"></i>Cierres</span><span class="row" style="gap:5px"><i style="width:14px;border-top:2px dashed var(--olive);display:inline-block"></i>Meta semanal ${moneyK(ref)}</span></div>` : "";
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cierres por semana">${out}</svg>${legend}`;
+    const legend = ref ? `<div class="row xs muted" style="gap:14px;margin-top:4px"><span class="row" style="gap:5px"><i style="width:10px;height:10px;border-radius:3px;background:var(--green);display:inline-block"></i>Venta</span><span class="row" style="gap:5px"><i style="width:14px;border-top:2px dashed var(--olive);display:inline-block"></i>Meta mensual ${moneyK(ref)}</span></div>` : "";
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Venta mensual">${out}</svg>${legend}`;
   }
 
   // ---------------------------------------------------------------
@@ -1870,8 +1924,8 @@ a { color: var(--green); }
   }
   async function loadMonth() {
     const y = Number(S.month.slice(0, 4));
-    const [tasks, plans, yearWeeks] = await Promise.all([API.listTasks(S.month), API.listPlans(S.month), API.listYearWeeks(S.month.slice(0, 4)), loadAccounts(y)]);
-    S.tasks = tasks; S.plans = plans; S.yearWeeks = yearWeeks;
+    const [tasks, plans, yearVisits] = await Promise.all([API.listTasks(S.month), API.listPlans(S.month), API.listYearVisits(y), loadAccounts(y)]);
+    S.tasks = tasks; S.plans = plans; S.yearVisits = yearVisits;
   }
   async function loadAccounts(year, force) {
     if (S.accounts[year] && !force) return S.accounts[year];
@@ -1887,7 +1941,7 @@ a { color: var(--green); }
     S.week = isCur ? D.weekNoOf(today) : 1;
     S.openWeeks = {};
     renderLoading();
-    try { await loadMonth(); } catch (e) { S.tasks = []; S.plans = []; S.yearWeeks = []; toast(e.message, true); }
+    try { await loadMonth(); } catch (e) { S.tasks = []; S.plans = []; S.yearVisits = []; toast(e.message, true); }
     render();
   }
 
@@ -1910,26 +1964,28 @@ a { color: var(--green); }
   function render() {
     if (!S.me) return renderLogin();
     if (S.me.must_change_password) return renderForcePassword();
-    if (S.route === "team" && !hasTeam()) S.route = "home";
+    if (S.route === "team") S.route = "home";
     if (S.route === "admin" && !S.me.is_admin) S.route = "home";
     if (S.route === "uploads" && !canUpload()) S.route = "home";
-    const views = { home: viewHome, accounts: viewAccounts, account: viewAccount, plan: viewPlan, team: viewTeam, uploads: viewUploads, admin: viewAdmin, profile: viewProfile };
+    const views = { home: viewHome, agenda: viewAgenda, accounts: viewAccounts, account: viewAccount, plan: viewPlan, uploads: viewUploads, admin: viewAdmin, profile: viewProfile };
     const view = (views[S.route] || viewHome)();
+    // Vendedor: agenda, cuentas, plan del mes. Jefes: equipo primero.
+    const team = hasTeam();
     const nav = [
-      ["home", "home", "Inicio"], ["accounts", "briefcase", "Cuentas"], ["plan", "map", "Hoja de ruta"],
-      ...(hasTeam() ? [["team", "users", "Equipo"]] : []),
+      team ? ["home", "users", "Equipo"] : ["home", "calendar", "Agenda"], ["accounts", "briefcase", "Cuentas"], ["plan", "map", "Plan del mes"],
       ...(canUpload() ? [["uploads", "upload", "Cargas"]] : []),
+      ...(team && accountsOf(S.me.id, yearOf(S.month)).length ? [["agenda", "calendar", "Mi agenda"]] : []),
       ...(S.me.is_admin ? [["admin", "shield", "Admin"]] : []),
       ["profile", "user", "Perfil"],
     ];
-    const activeR = S.route === "account" ? "accounts" : S.route;
+    const activeR = S.route === "account" ? "accounts" : S.route === "agenda" && S.param ? "home" : S.route;
     // En el celular caben 5 botones: si hay más, los últimos van a "Más"
     const extra = nav.length > 5 ? nav.slice(4) : [];
     S.navExtra = extra;
     app().innerHTML = `<div class="shell">
       <nav class="nav" aria-label="Principal">
         <div class="brand"><div class="brand-mark">${icon("route")}</div><div>${esc(CFG.APP_NAME || "Ruta Comercial")}<div class="xs muted" style="font-weight:600">Método Legrand</div></div></div>
-        ${nav.map(([r, i, l], idx) => `<a href="#/${r}" class="${activeR === r ? "active" : ""} ${extra.length && idx >= 4 ? "nav-extra" : ""}"><span class="pill">${icon(i)}<span class="lbl-inline">${l}</span></span><span class="lbl-stack">${l.split(" ")[0] === "Hoja" ? "Plan" : l}</span></a>`).join("")}
+        ${nav.map(([r, i, l], idx) => `<a href="#/${r}" class="${activeR === r ? "active" : ""} ${extra.length && idx >= 4 ? "nav-extra" : ""}"><span class="pill">${icon(i)}<span class="lbl-inline">${l}</span></span><span class="lbl-stack">${l === "Plan del mes" ? "Plan" : l === "Mi agenda" ? "Agenda" : l}</span></a>`).join("")}
         ${extra.length ? `<a href="#" class="nav-more ${extra.some(([r]) => r === activeR) ? "active" : ""}" data-act="nav-more"><span class="pill">${icon("more")}</span><span class="lbl-stack">Más</span></a>` : ""}
         <div class="nav-foot"><div class="row">${avatar(S.me)}<div class="grow"><div class="bold small ellipsis">${esc(S.me.full_name)}</div><div class="xs muted">${ROLE[S.me.role]}${S.me.is_admin ? " · Admin" : ""}</div></div></div>
         ${API.mode === "demo" ? `<div class="chip olive" style="margin-top:10px">Modo demo</div>` : ""}</div>
@@ -1943,52 +1999,6 @@ a { color: var(--green); }
     renderNet();
     const sel = $(".weeks .wk.sel");
     if (sel) sel.scrollIntoView({ block: "nearest", inline: "center" });
-    if (S.focusWeek) {
-      const { no, field } = S.focusWeek; S.focusWeek = null;
-      const el = $(`[data-week-field="${field}"][data-week="${no}"]`) || $(`[data-plan-field="${field}"]`);
-      if (el) { el.scrollIntoView({ block: "center" }); setTimeout(() => el.focus({ preventScroll: true }), 150); }
-    }
-  }
-
-  // Alerta de datos pendientes: meta del mes y pipeline / cierre de semanas ya terminadas
-  function missingData(subj) {
-    const plan = planOf(subj.id);
-    const isEmpty = (v) => v == null || v === "";
-    const dayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    const missing = [];
-    // Solo se revisa desde la fecha de creación del usuario
-    const created = subj.created_at ? new Date(subj.created_at) : null;
-    const createdDay = created ? new Date(created.getFullYear(), created.getMonth(), created.getDate()) : null;
-    for (const w of D.weeksOfMonth(S.month)) {
-      if (w.end >= dayStart) continue; // la semana aún no termina
-      if (createdDay && w.end < createdDay) continue; // semana anterior a su creación
-      const row = (plan?.plan_weeks || []).find((x) => x.week_no === w.no) || {};
-      const fields = [];
-      if (isEmpty(row.pipeline)) fields.push("pipeline");
-      if (isEmpty(row.closed_amount)) fields.push("cierre semanal");
-      if (fields.length) missing.push({ w, fields });
-    }
-    const monthEnd = new Date(D.parse(S.month).getFullYear(), D.parse(S.month).getMonth() + 1, 0);
-    const noGoal = !Number(plan?.goal_amount) && S.month <= D.monthKey(today) && !(createdDay && monthEnd < createdDay);
-    return { missing, noGoal, count: missing.length + (noGoal ? 1 : 0) };
-  }
-
-  function dataAlert(subj) {
-    if (!canEdit(subj.id)) return "";
-    const { missing, noGoal, count } = missingData(subj);
-    if (!count) return "";
-    const mine = subj.id === S.me.id;
-    const who = mine ? "" : `${esc(firstName(subj.full_name))}: `;
-    const items = [];
-    if (noGoal) items.push(`<li>Falta la <b>meta de cierres</b> de ${D.MES[D.parse(S.month).getMonth()]}.</li>`);
-    missing.forEach(({ w, fields }) => items.push(`<li><b>Semana ${w.no}</b> (${D.rangeLabel(w)}): falta ${fields.join(" y ")}.</li>`));
-    const first = noGoal ? { no: 0, field: "goal_amount" } : { no: missing[0].w.no, field: missing[0].fields[0] === "pipeline" ? "pipeline" : "closed_amount" };
-    const title = mine ? "Te faltan datos por registrar" : `${who}datos pendientes por registrar`;
-    return `<div class="data-alert" role="status">
-      <div class="da-ico">${icon("alert")}</div>
-      <div class="grow" style="min-width:0"><div class="bold">${title}</div><ul>${items.slice(0, 4).join("")}${items.length > 4 ? `<li>y ${items.length - 4} más…</li>` : ""}</ul></div>
-      <button class="btn sm" data-act="fill-data" data-no="${first.no}" data-field="${first.field}" data-owner="${subj.id}">Completar</button>
-    </div>`;
   }
 
   const monthSwitch = () => `<div class="month-sw"><button data-act="month" data-d="-1" aria-label="Mes anterior">${icon("chevL", "sm")}</button>
@@ -1996,98 +2006,113 @@ a { color: var(--green); }
 
   function viewingBanner(subj, route) {
     if (subj.id === S.me.id) return "";
-    return `<div class="viewing">${avatar(subj)}<div class="grow"><div class="xs">Estás viendo a</div><div class="bold ellipsis">${esc(subj.full_name)} · ${ROLE[subj.role]}</div></div>
-      <a class="btn sm ghost" href="#/${route}">${icon("chevL", "sm")}Yo</a></div>`;
+    const back = hasTeam() ? ["#/home", "Equipo"] : ["#/" + route, "Yo"];
+    return `<div class="viewing">${avatar(subj)}<div class="grow"><div class="xs">Estás viendo a</div><div class="bold ellipsis">${esc(subj.full_name)} · ${esc(subj.job_title || ROLE[subj.role])}</div></div>
+      <a class="btn sm ghost" href="${back[0]}">${icon("chevL", "sm")}${back[1]}</a></div>`;
   }
 
   // ---------------------------------------------------------------
-  //  VISTA: Inicio
+  //  VISTA: Inicio → vendedor ve su agenda; jefes ven a su equipo
   // ---------------------------------------------------------------
-  function viewHome() {
-    const subj = subject(), mine = subj.id === S.me.id;
-    const st = stats(subj.id);
-    const weeks = st.perWeek;
-    const cw = weeks.find((x) => x.w.no === S.week) || weeks[0];
-    const wTasks = st.tasks.filter((t) => t.period === "semanal" && t.week_no === cw.w.no);
-    const mTasks = st.tasks.filter((t) => t.period === "mensual");
-    const sortT = (a, b) => (isDone(a) - isDone(b)) || String(a.created_at).localeCompare(String(b.created_at));
-    const isNow = S.month === D.monthKey(today) && cw.w.no === D.weekNoOf(today);
+  const viewHome = () => (hasTeam() && !S.param ? viewTeam() : viewAgenda());
+  const sortT = (a, b) => (isDone(a) - isDone(b)) || (a.task_type === "visita" ? -1 : 0) - (b.task_type === "visita" ? -1 : 0) || String(a.created_at).localeCompare(String(b.created_at));
+
+  function viewAgenda() {
+    const subj = subject(), mine = subj.id === S.me.id, editable = canEdit(subj.id);
+    const sm = summary(subj.id);
+    const weeks = D.weeksOfMonth(S.month);
+    const cw = weeks.find((w) => w.no === S.week) || weeks[0];
+    const isCurMonth = S.month === D.monthKey(today), nowWeek = isCurMonth ? D.weekNoOf(today) : 0;
+    const mes = D.MES[D.parse(S.month).getMonth()];
+    const mine_ = sm.tasks.filter((t) => t.owner_id === subj.id);
+    const wTasks = mine_.filter((t) => t.period === "semanal" && t.week_no === cw.no).sort(sortT);
+    const mTasks = mine_.filter((t) => t.period === "mensual").sort(sortT);
+    const overdue = isCurMonth && cw.no === nowWeek ? mine_.filter((t) => t.period === "semanal" && t.week_no < nowWeek && !isDone(t)) : [];
     const hello = mine ? `Hola, ${esc(firstName(S.me.full_name))}` : esc(subj.full_name);
-    const canAdd = canEdit(subj.id);
+    const y = yearOf(S.month);
 
     const hero = `<div class="hero">
       <div class="hero-top">
-        ${ring(cw.pct, 88, 9, "#fff", "rgba(255,255,255,.22)", cw.total ? pctTxt(cw.pct) : "—", "#fff")}
+        ${ring(sm.visitPct, 88, 9, "#fff", "rgba(255,255,255,.22)", sm.req ? `${sm.done}/${sm.req}` : "—", "#fff")}
         <div class="grow">
-          <div class="eyebrow">Semana ${cw.w.no}${isNow ? " · actual" : ""}</div>
-          <div class="big">${cw.total ? `${cw.done} de ${cw.total} tareas` : "Sin tareas aún"}</div>
-          <div class="meta">${D.rangeLabel(cw.w)} · ${cw.total ? (cw.done === cw.total ? "¡Semana completa! 🎉" : `${cw.total - cw.done} pendientes`) : "Planifica tus visitas"}</div>
+          <div class="eyebrow">Visitas de ${mes}</div>
+          <div class="big">${sm.req ? `${sm.done} de ${sm.req} visitas` : sm.accs.length ? "Sin visitas este mes" : "Sin cuentas asignadas"}</div>
+          <div class="meta">${sm.req ? `${sm.planned} programada${sm.planned !== 1 ? "s" : ""} · ${sm.due ? `<b>${sm.due} por programar</b>` : "todas programadas ✓"}` : sm.accs.length ? "Según la cadencia de tus cuentas" : "Tu jefe cargará las metas de tus cuentas"}</div>
         </div>
       </div>
       <div class="hero-stats">
-        <div class="hero-stat"><div class="v num">${pctTxt(st.monthPct)}</div><div class="l">Avance del mes</div><div class="bar"><i style="width:${Math.round(clamp01(st.monthPct) * 100)}%"></i></div></div>
-        <div class="hero-stat"><div class="v num">${st.visitsDone}/${st.visits}</div><div class="l">Visitas</div><div class="bar"><i style="width:${st.visits ? Math.round(st.visitsDone / st.visits * 100) : 0}%"></i></div></div>
-        <div class="hero-stat"><div class="v num">${st.goal ? pctTxt(st.goalPct) : "—"}</div><div class="l">Meta ${st.goal ? moneyK(st.goal) : "sin definir"}</div><div class="bar"><i style="width:${Math.round(clamp01(st.goalPct) * 100)}%"></i></div></div>
+        <div class="hero-stat"><div class="v num">${pctTxt(sm.pct)}</div><div class="l">Venta ${y}${sm.cutoff ? " · esp. " + pctTxt(sm.expected) : ""}</div><div class="bar"><i style="width:${Math.round(clamp01(sm.pct) * 100)}%"></i></div></div>
+        <div class="hero-stat"><div class="v num">${moneyK(sm.ytd)}</div><div class="l">de ${moneyK(sm.goal)}${sm.cutoff ? " a " + D.MES[sm.cutoff - 1].slice(0, 3) : ""}</div><div class="bar"><i style="width:${Math.round(clamp01(sm.pct) * 100)}%"></i></div></div>
+        <div class="hero-stat"><div class="v num">${sm.accs.length}</div><div class="l">${sm.behind.length ? `${sm.behind.length} con venta rezagada` : "Cuentas"}</div><div class="bar"><i style="width:${sm.accs.length ? Math.round((1 - sm.behind.length / sm.accs.length) * 100) : 0}%"></i></div></div>
       </div>
     </div>`;
 
-    const strip = `<div class="weeks" role="tablist" aria-label="Semanas del mes">${weeks.map((x) => {
-      const p = pace(x.pct, x.expected);
-      const now = S.month === D.monthKey(today) && x.w.no === D.weekNoOf(today);
-      return `<button class="wk ${x.w.no === cw.w.no ? "sel" : ""}" data-act="week" data-no="${x.w.no}" role="tab" aria-selected="${x.w.no === cw.w.no}"
-        data-tip="Semana ${x.w.no}: ${x.done}/${x.total} tareas (${pctTxt(x.pct)})">
-        <span class="wk-n">S${x.w.no}</span>
-        <span class="col"><i style="height:${Math.round(clamp01(x.pct) * 100)}%;background:${p ? PACE_COLOR[p] : "transparent"}"></i></span>
-        <span class="wk-p num">${x.total ? pctTxt(x.pct) : "—"}</span>
-        <span class="wk-d">${D.rangeLabel(x.w)}</span>${now ? `<span class="now">hoy</span>` : ""}</button>`;
+    const strip = `<div class="weeks" role="tablist" aria-label="Semanas del mes">${weeks.map((w) => {
+      const ts = mine_.filter((t) => t.period === "semanal" && t.week_no === w.no), d = ts.filter(isDone).length;
+      const pct = ts.length ? d / ts.length : null;
+      const p = ts.length ? pace(pct, D.elapsedFraction(w.start, w.end)) : null;
+      return `<button class="wk ${w.no === cw.no ? "sel" : ""}" data-act="week" data-no="${w.no}" role="tab" aria-selected="${w.no === cw.no}" data-tip="Semana ${w.no}: ${d}/${ts.length} actividades">
+        <span class="wk-n">S${w.no}</span>
+        <span class="col"><i style="height:${Math.round(clamp01(pct) * 100)}%;background:${p ? PACE_COLOR[p] : "transparent"}"></i></span>
+        <span class="wk-p num">${ts.length ? `${d}/${ts.length}` : "—"}</span>
+        <span class="wk-d">${D.rangeLabel(w)}</span>${w.no === nowWeek ? `<span class="now">hoy</span>` : ""}</button>`;
     }).join("")}</div>`;
 
-    const list = (arr, emptyTxt, period) => arr.length
-      ? arr.sort(sortT).map(taskItem).join("")
+    // Visitas que faltan por programar según la cadencia
+    const dueList = sm.dueAccs.slice().sort((a, b) => QORDER.indexOf(a.quadrant) - QORDER.indexOf(b.quadrant));
+    const dueCard = dueList.length && S.month >= D.monthKey(today) ? `<div class="section-title"><span>Por programar en ${mes}</span><span class="count">${sm.due}</span></div>
+      <div class="card focus">${dueList.map((a) => { const m = accMonth(a); return `<div class="focus-item">
+        <span class="f-ico visit">${icon("pin", "sm")}</span>
+        <div class="grow" style="min-width:0;cursor:pointer" data-act="open-account" data-id="${a.id}"><div class="small"><b>${esc(a.name)}</b></div>
+          <div class="xs muted">Faltan ${m.due} de ${m.req} · ${QUAD[a.quadrant]?.l || "Sin cuadrante"} · ${cadenceTxt(a.visits_per_month)}</div></div>
+        ${editable ? `<button class="btn sm soft" data-act="plan-visit" data-acc="${a.id}">Programar</button>` : ""}</div>`; }).join("")}</div>` : "";
+
+    const list = (arr, emptyTxt, period) => arr.length ? arr.map(taskItem).join("")
       : `<div class="empty"><div class="e-ico">${icon(period === "mensual" ? "calendar" : "pin")}</div><div class="bold" style="color:var(--ink-2)">${emptyTxt}</div>
-         ${canAdd ? `<button class="btn soft sm" style="margin-top:12px" data-act="new-task" data-period="${period}">${icon("plus", "sm")}Agregar tarea</button>` : ""}</div>`;
+         ${editable ? `<button class="btn soft sm" style="margin-top:12px" data-act="new-task" data-period="${period}" data-week="${cw.no}">${icon("plus", "sm")}Agregar actividad</button>` : ""}</div>`;
 
-    const plan = planOf(subj.id);
-    const side = `<div class="card">
-        <div class="row between"><h3 style="margin:0">Hoja de ruta del mes</h3><a class="btn sm ghost" href="#/plan${mine ? "" : "/" + subj.id}">Abrir ${icon("chevR", "sm")}</a></div>
-        <div class="grid g2m" style="margin-top:12px">
-          <div><div class="xs muted bold">Cierres vs meta</div><div class="bold num" style="font-size:18px">${money(st.closed)}</div><div class="xs muted">de ${st.goal ? money(st.goal) : "meta sin definir"}</div>${bar(st.goalPct)}</div>
-          <div><div class="xs muted bold">Cobertura pipeline</div><div class="bold num" style="font-size:18px">${st.coverage != null ? st.coverage.toFixed(1) + "x" : "—"}</div><div class="xs muted">objetivo &gt; 3x la meta</div>${bar(st.coverage != null ? st.coverage / 3 : 0, st.coverage != null && st.coverage < 3 ? "olive" : "")}</div>
+    // Columna derecha: cuentas y plan del mes
+    const accs = sm.accs.slice().sort((a, b) => QORDER.indexOf(a.quadrant) - QORDER.indexOf(b.quadrant) || (Number(b.goal_sales) || 0) - (Number(a.goal_sales) || 0));
+    const plan = planOf(subj.id), wk = (plan?.plan_weeks || []).find((w) => w.week_no === cw.no) || {};
+    const side = `<div class="section-title" style="margin-top:0"><span>${mine ? "Mis cuentas" : "Cuentas"}</span><a class="count" href="#/accounts${mine ? "" : "/" + subj.id}" style="text-decoration:none">Ver todas ›</a></div>
+      ${accs.length ? `<div class="list-card">${accs.slice(0, 6).map(accMini).join("")}</div>` : `<div class="empty">Sin cuentas con metas para ${y}</div>`}
+      <div class="section-title"><span>Plan de ${mes}</span><a class="count" href="#/plan${mine ? "" : "/" + subj.id}" style="text-decoration:none">Abrir ›</a></div>
+      <div class="card" style="cursor:pointer" data-act="goto" data-to="#/plan${mine ? "" : "/" + subj.id}">
+        <div class="grid g2m">
+          <div><div class="xs muted bold">Semana ${cw.no} · ubicación</div><div class="small bold" style="margin-top:2px">${esc(wk.main_location || "—")}</div></div>
+          <div><div class="xs muted bold">Acción corporativa</div><div class="small bold" style="margin-top:2px">${esc(wk.corporate_action || "—")}</div></div>
         </div>
-        ${plan?.territory ? `<div class="chip" style="margin-top:12px">${icon("pin", "sm")}${esc(plan.territory)}</div>` : ""}
-        ${st.openRisks.length ? `<div class="row" style="margin-top:12px;color:var(--brick)" >${icon("alert", "sm")}<span class="small bold">${st.openRisks.length} riesgo${st.openRisks.length > 1 ? "s" : ""} abierto${st.openRisks.length > 1 ? "s" : ""}</span></div>` : ""}
-      </div>
-      ${mine && hasTeam() ? teamTeaser() : ""}`;
+        <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${plan?.territory || subj.territory ? `<span class="chip">${icon("pin", "sm")}${esc(plan?.territory || subj.territory)}</span>` : ""}
+          ${sm.openRisks.length ? `<span class="chip brick">${icon("alert", "sm")}${sm.openRisks.length} riesgo${sm.openRisks.length > 1 ? "s" : ""} abierto${sm.openRisks.length > 1 ? "s" : ""}</span>` : `<span class="chip green">${icon("check", "sm")}Sin riesgos abiertos</span>`}</div>
+      </div>`;
 
-    return `<header class="topbar"><div class="grow"><h1>${hello}</h1><div class="sub">${mine ? "Tu avance de un vistazo" : ROLE[subj.role] + (subj.territory ? " · " + esc(subj.territory) : "")}</div></div>${monthSwitch()}</header>
-      ${viewingBanner(subj, "home")}
+    return `<header class="topbar"><div class="grow"><h1>${hello}</h1><div class="sub">${mine ? "Tu agenda y tus cuentas" : esc(subj.job_title || ROLE[subj.role]) + (subj.territory ? " · " + esc(subj.territory) : "")}</div></div>${monthSwitch()}</header>
+      ${viewingBanner(subj, "agenda")}
       ${lockBanner(subj)}
-      <div id="data-alert-wrap">${dataAlert(subj)}</div>
       <div class="cols">
         <div>
           ${hero}
+          ${dueCard}
           ${strip}
-          ${focusCard(subj)}
-          <div class="section-title"><span>Tareas · Semana ${cw.w.no}</span><span class="count">${cw.done}/${cw.total}</span></div>
-          ${list(wTasks, "No hay tareas para esta semana", "semanal")}
-          <div class="section-title"><span>Tareas del mes</span><span class="count">${mTasks.filter(isDone).length}/${mTasks.length}</span></div>
-          ${list(mTasks, "No hay tareas mensuales", "mensual")}
+          ${overdue.length ? `<div class="section-title"><span style="color:var(--brick)">Pendientes de semanas anteriores</span><span class="count">${overdue.length}</span></div>${overdue.map(taskItem).join("")}` : ""}
+          <div class="section-title"><span>Agenda · Semana ${cw.no} <span class="muted" style="font-weight:600;text-transform:none;letter-spacing:0">${D.rangeLabel(cw)}</span></span><span class="count">${wTasks.filter(isDone).length}/${wTasks.length}</span></div>
+          ${list(wTasks, "Nada programado esta semana", "semanal")}
+          <div class="section-title"><span>Durante el mes</span><span class="count">${mTasks.filter(isDone).length}/${mTasks.length}</span></div>
+          ${list(mTasks, "Sin actividades para todo el mes", "mensual")}
         </div>
-        <div><div class="section-title" style="margin-top:0"><span>Resumen</span></div>${side}</div>
+        <div>${side}</div>
       </div>
-      ${canAdd ? `<button class="fab" data-act="new-task" aria-label="Nueva tarea">${icon("plus")}</button>` : ""}`;
+      ${editable ? `<button class="fab" data-act="new-task" aria-label="Nueva actividad">${icon("plus")}</button>` : ""}`;
   }
 
-  function teamTeaser() {
-    const subs = subordinates();
-    const sellers = subs.filter((p) => p.role === "vendedor");
-    const st = stats(subs.map((p) => p.id));
-    const behind = subs.filter((p) => stats(p.id).weekPace === "bad");
-    return `<div class="card" style="cursor:pointer" data-act="goto" data-to="#/team">
-      <div class="row">${ring(st.cur?.pct, 56, 6, "var(--green)", "var(--line)")}
-      <div class="grow"><h3 style="margin:0">Mi equipo esta semana</h3>
-      <div class="small muted">${subs.length} persona${subs.length !== 1 ? "s" : ""} · ${sellers.length} vendedor${sellers.length !== 1 ? "es" : ""}</div>
-      ${behind.length ? `<div class="small bold" style="color:var(--brick);margin-top:4px">${behind.length} con avance rezagado</div>` : `<div class="small bold" style="color:var(--green);margin-top:4px">Todos al día</div>`}</div>${icon("chevR")}</div></div>`;
+  // Fila compacta de cuenta: venta vs meta y visitas del mes
+  function accMini(a) {
+    const st = accStats(a);
+    return `<div class="user-row" data-act="open-account" data-id="${a.id}">
+      <span class="q-dot q-${a.quadrant || "none"}" title="${QUAD[a.quadrant]?.l || ""}"></span>
+      <div class="grow" style="min-width:0"><div class="row between" style="gap:8px"><span class="bold small ellipsis">${esc(a.name)}</span><span class="small bold num">${pctTxt(st.pct)}</span></div>
+        ${bar(st.pct, paceCls(st.pace))}
+        <div class="row between xs muted" style="margin-top:4px"><span>${QUAD[a.quadrant]?.l || "Sin cuadrante"}</span><span>${st.visitsReq ? `${icon("pin", "sm")}${st.visitsDone}/${st.visitsReq} visitas` : "sin visita este mes"}</span></div></div></div>`;
   }
 
   function taskItem(t) {
@@ -2112,6 +2137,224 @@ a { color: var(--green); }
   }
 
   // ---------------------------------------------------------------
+  //  VISTA: Equipo (inicio de jefes)
+  // ---------------------------------------------------------------
+  function viewTeam() {
+    const subs = subordinates();
+    const ids = subs.map((p) => p.id);
+    const sellers = subs.filter((p) => p.role === "vendedor");
+    const sm = summary(ids);
+    const per = sellers.map((p) => ({ p, s: summary(p.id) }));
+    const attention = per.filter((x) => x.s.status === "bad" || x.s.status === "warn").sort((a, b) => WORST[b.s.status] - WORST[a.s.status] || (a.s.pct ?? 0) - (b.s.pct ?? 0));
+    const y = yearOf(S.month), mes = D.MES[D.parse(S.month).getMonth()];
+
+    const kpis = `<div class="grid g2m g4">
+      <div class="kpi" style="cursor:pointer" data-act="goto" data-to="#/accounts"><div class="k-l">${icon("trend", "sm")}Venta ${y}</div><div class="k-v num">${pctTxt(sm.pct)}</div>
+        <div class="k-s num">${moneyK(sm.ytd)} de ${moneyK(sm.goal)}${sm.cutoff ? " · esperado " + pctTxt(sm.expected) : ""}</div>${bar(sm.pct, paceCls(sm.salesPace))}</div>
+      <div class="kpi"><div class="k-l">${icon("pin", "sm")}Visitas de ${mes}</div><div class="k-v num">${sm.req ? `${sm.done}<span class="muted" style="font-size:15px">/${sm.req}</span>` : "—"}</div>
+        <div class="k-s">${sm.req ? `${sm.planned} programadas · ${sm.due} sin programar` : "según la cadencia de las cuentas"}</div>${bar(sm.visitPct, paceCls(sm.visitPace))}</div>
+      <div class="kpi"><div class="k-l">${icon("alert", "sm")}Requieren atención</div><div class="k-v num">${attention.length}<span class="muted" style="font-size:15px">/${sellers.length}</span></div>
+        <div class="k-s">vendedores con venta o visitas atrasadas</div></div>
+      <div class="kpi" style="cursor:pointer" data-act="goto" data-to="#/accounts"><div class="k-l">${icon("briefcase", "sm")}Cuentas rezagadas</div><div class="k-v num">${sm.behind.length}<span class="muted" style="font-size:15px">/${sm.accs.length}</span></div>
+        <div class="k-s">venta muy por debajo de lo esperado</div></div>
+    </div>`;
+
+    const attn = attention.length ? `<div class="section-title"><span>Requieren atención</span><span class="count">${attention.length}</span></div>
+      <div class="list-card">${attention.map(({ p, s }) => `<div class="user-row" data-act="open-person" data-id="${p.id}">${avatar(p)}
+        <div class="grow" style="min-width:0"><div class="row between" style="gap:8px"><span class="bold ellipsis">${esc(p.full_name)}</span>${statusPill(s.status)}</div>
+        <div class="row wrap xs" style="gap:6px;margin-top:6px">
+          ${s.salesPace && s.salesPace !== "ok" ? `<span class="chip ${paceCls(s.salesPace)}">${icon("trend", "sm")}Venta ${pctTxt(s.pct)} · esperado ${pctTxt(s.expected)}</span>` : ""}
+          ${s.visitPace && s.visitPace !== "ok" ? `<span class="chip ${paceCls(s.visitPace)}">${icon("pin", "sm")}${s.done}/${s.req} visitas</span>` : ""}
+          ${s.due ? `<span class="chip">${s.due} sin programar</span>` : ""}</div></div>${icon("chevR", "sm")}</div>`).join("")}</div>` : "";
+
+    const set = new Set(ids);
+    const roots = subs.filter((p) => !p.manager_id || !set.has(p.manager_id));
+    const node = (p, depth) => {
+      const kids = children(p.id, subs);
+      if (!kids.length) return personCard(p);
+      return `<div class="group"><div class="group-head">${personCard(p, true)}</div>
+        <div class="group-children"><div class="grid ${depth === 0 && kids.some((k) => children(k.id, subs).length) ? "" : "g2"}">${kids.map((k) => node(k, depth + 1)).join("")}</div></div></div>`;
+    };
+    const leafRoots = roots.filter((p) => !children(p.id, subs).length);
+    const groupRoots = roots.filter((p) => children(p.id, subs).length);
+    const org = groupRoots.map((p) => node(p, 0)).join("") + (leafRoots.length ? `<div class="grid g2" style="margin-top:18px">${leafRoots.map((p) => personCard(p)).join("")}</div>` : "");
+
+    const key = S.teamMode === "visits" ? (x) => x.s.visitPct ?? -1 : (x) => x.s.pct ?? -1;
+    const ranking = per.slice().sort((a, b) => key(b) - key(a));
+    const rank = `<div class="list-card">${ranking.map(({ p, s }, i) => `<div class="user-row" data-act="open-person" data-id="${p.id}">
+        <div class="bold num muted" style="width:22px">${i + 1}</div>${avatar(p)}
+        <div class="grow" style="min-width:0"><div class="row between"><span class="bold ellipsis">${esc(p.full_name)}</span><span class="bold num">${S.teamMode === "visits" ? (s.req ? `${s.done}/${s.req}` : "—") : pctTxt(s.pct)}</span></div>
+        ${S.teamMode === "visits" ? bar(s.visitPct, paceCls(s.visitPace)) : bar(s.pct, paceCls(s.salesPace))}
+        <div class="row between xs muted" style="margin-top:4px"><span>${esc(S.by[p.manager_id]?.full_name || "")}</span><span>${S.teamMode === "visits" ? `Venta ${pctTxt(s.pct)}` : s.req ? `${s.done}/${s.req} visitas` : ""}</span></div></div></div>`).join("") || `<div class="empty">Sin vendedores</div>`}</div>`;
+
+    return `<header class="topbar"><div class="grow"><h1>Mi equipo</h1><div class="sub">${subs.length} persona${subs.length !== 1 ? "s" : ""} · ${sellers.length} vendedor${sellers.length !== 1 ? "es" : ""}</div></div>${monthSwitch()}</header>
+      ${kpis}
+      ${attn}
+      <div class="row between wrap" style="margin:22px 0 4px;gap:10px"><div class="seg sm" style="width:360px;max-width:100%">
+        <button class="${S.teamMode === "org" ? "on" : ""}" data-act="team-mode" data-m="org">Organización</button>
+        <button class="${S.teamMode === "rank" ? "on" : ""}" data-act="team-mode" data-m="rank">Por venta</button>
+        <button class="${S.teamMode === "visits" ? "on" : ""}" data-act="team-mode" data-m="visits">Por visitas</button></div>
+        ${S.me.role !== "vendedor" && accountsOf(S.me.id, y).length ? `<a class="btn sm ghost" href="#/agenda">${icon("calendar", "sm")}Mi agenda</a>` : ""}</div>
+      ${S.teamMode === "org" ? org : `<div style="margin-top:12px">${rank}</div>`}`;
+  }
+
+  function personCard(p, isLead = false) {
+    const team = isLead ? [p.id, ...descendants(p.id).map((x) => x.id)] : [p.id];
+    const s = summary(team);
+    const n = team.length - 1;
+    const noData = !s.accs.length;
+    return `<div class="person" data-act="open-person" data-id="${p.id}" style="${isLead ? "flex:1" : ""}">
+      ${avatar(p)}
+      <div class="grow" style="min-width:0">
+        <div class="row between" style="gap:8px"><div class="p-name ellipsis">${esc(p.full_name)}</div>${noData ? "" : statusPill(s.status)}</div>
+        <div class="p-role ellipsis">${esc(p.job_title || ROLE[p.role])}${p.territory ? " · " + esc(p.territory) : ""}${isLead ? ` · equipo de ${n}` : ""}</div>
+        ${noData ? `<div class="xs muted" style="margin-top:8px">${p.role === "vendedor" ? "Sin cuentas con metas" : "Sin cuentas en su equipo"}</div>` : `<div class="mini-metrics">
+          <div><div class="row between xs"><span class="muted">Venta</span><b class="num">${pctTxt(s.pct)}</b></div>${bar(s.pct, paceCls(s.salesPace))}</div>
+          <div><div class="row between xs"><span class="muted">Visitas</span><b class="num">${s.req ? `${s.done}/${s.req}` : "—"}</b></div>${bar(s.visitPct, paceCls(s.visitPace))}</div>
+        </div>`}
+      </div>
+    </div>`;
+  }
+
+  // ---------------------------------------------------------------
+  //  VISTA: Plan del mes (Plantilla 2) generado desde las cuentas
+  // ---------------------------------------------------------------
+  // Personas con plan: yo (si tengo cuentas o soy vendedor) y los vendedores de mi equipo
+  function planPeople() {
+    const y = yearOf(S.month);
+    const list = subordinates().filter((p) => p.role === "vendedor" || accountsOf(p.id, y).length);
+    if (S.me.role === "vendedor" || accountsOf(S.me.id, y).length) list.unshift(S.me);
+    return list;
+  }
+
+  function viewPlan() {
+    const people = planPeople();
+    let subj = subject();
+    if (subj.id === S.me.id && hasTeam() && !people.some((p) => p.id === S.me.id)) {
+      // Jefe sin cuentas propias: elegir de quién ver el plan
+      return `<header class="topbar"><div class="grow"><h1>Plan del mes</h1><div class="sub">Elige a quién ver</div></div>${monthSwitch()}</header>
+        <div class="list-card" style="margin-top:12px">${people.map((p) => { const s = summary(p.id); return `<div class="user-row" data-act="goto" data-to="#/plan/${p.id}">${avatar(p)}
+          <div class="grow" style="min-width:0"><div class="bold ellipsis">${esc(p.full_name)}</div><div class="xs muted">${s.req ? `${s.done}/${s.req} visitas · ${s.due} sin programar` : "Sin visitas este mes"}</div></div>${statusPill(s.status)}${icon("chevR", "sm")}</div>`; }).join("") || `<div class="empty">Sin vendedores en tu equipo</div>`}</div>`;
+    }
+    const mine = subj.id === S.me.id, editable = canEdit(subj.id);
+    const sm = summary(subj.id);
+    const plan = planOf(subj.id);
+    const weeks = D.weeksOfMonth(S.month);
+    const dis = editable ? "" : "readonly";
+    const y = yearOf(S.month), mes = D.MES[D.parse(S.month).getMonth()];
+    const goalMonth = sm.goal / 12;
+    const salesMonth = sm.accs.reduce((s, a) => s + (Number((a.account_sales || []).find((x) => x.month === S.month)?.amount) || 0), 0);
+    const loaded = sm.accs.some((a) => (a.account_sales || []).some((x) => x.month === S.month));
+    const tasks = sm.tasks.filter((t) => t.owner_id === subj.id);
+    const nowWeek = S.month === D.monthKey(today) ? D.weekNoOf(today) : 0;
+
+    const picker = hasTeam() && people.length > 1 ? `<select class="select" id="plan-person" style="width:auto;min-width:200px;margin:4px 0 6px">${people.map((p) => `<option value="${p.id}" ${p.id === subj.id ? "selected" : ""}>${p.id === S.me.id ? "Mi plan" : esc(p.full_name)}</option>`).join("")}</select>` : "";
+
+    const info = `<div class="card">
+      <div class="grid g2m g4c">
+        <div><div class="xs muted bold">Meta del mes</div><div class="bold num" style="font-size:20px">${moneyK(goalMonth)}</div><div class="xs muted">1/12 de la meta anual de sus cuentas</div></div>
+        <div><div class="xs muted bold">Venta del mes</div><div class="bold num" style="font-size:20px">${loaded ? moneyK(salesMonth) : "—"}</div><div class="xs muted">${loaded ? pctTxt(goalMonth ? salesMonth / goalMonth : null) + " de la meta" : "se ve cuando se cargue la venta"}</div></div>
+        <div><div class="xs muted bold">Visitas</div><div class="bold num" style="font-size:20px">${sm.req ? `${sm.done}/${sm.req}` : "—"}</div><div class="xs muted">${sm.req ? `${sm.planned} programadas · ${sm.due} por programar` : "sin visitas este mes"}</div></div>
+        <label class="field" style="margin-top:0"><span>Territorio</span><input class="input" data-plan-field="territory" value="${esc(plan?.territory ?? subj.territory ?? "")}" placeholder="Ej. GAM Oeste" ${dis}></label>
+      </div></div>`;
+
+    const dueList = sm.dueAccs.slice().sort((a, b) => QORDER.indexOf(a.quadrant) - QORDER.indexOf(b.quadrant));
+    const dueCard = dueList.length ? `<div class="section-title"><span>Visitas por programar</span><span class="count">${sm.due}</span></div>
+      <div class="card">${dueList.map((a) => { const m = accMonth(a); return `<div class="due-row">
+        <div class="grow" style="min-width:0"><div class="small bold ellipsis" data-act="open-account" data-id="${a.id}" style="cursor:pointer">${esc(a.name)}</div><div class="xs muted">Faltan ${m.due} · ${QUAD[a.quadrant]?.l || "Sin cuadrante"} · ${cadenceTxt(a.visits_per_month)}</div></div>
+        ${editable ? `<div class="chips" style="flex:none">${weeks.filter((w) => !nowWeek || w.no >= nowWeek).map((w) => `<button class="chip-btn sm" data-act="quick-visit" data-acc="${a.id}" data-week="${w.no}" data-tip="Programar en semana ${w.no} (${D.rangeLabel(w)})">S${w.no}</button>`).join("")}</div>` : ""}</div>`; }).join("")}
+        ${editable ? `<div class="xs muted" style="margin-top:8px">Toca la semana para programar la visita. Después puedes completar el objetivo y el checklist.</div>` : ""}</div>` : "";
+
+    const weeksHtml = weeks.map((w) => {
+      const r = (plan?.plan_weeks || []).find((x) => x.week_no === w.no) || {};
+      const ts = tasks.filter((t) => t.period === "semanal" && t.week_no === w.no).sort(sortT);
+      const isNow = w.no === nowWeek;
+      const open = S.openWeeks[w.no] ?? (isNow || !nowWeek);
+      const vis = ts.filter((t) => t.task_type === "visita");
+      return `<details class="week-acc" data-week-acc="${w.no}" ${open ? "open" : ""}>
+        <summary><div class="wk-badge ${isNow ? "cur" : ""}">S${w.no}</div>
+          <div class="grow" style="min-width:0"><div class="bold">Semana ${w.no} <span class="muted small" style="font-weight:600">· ${D.rangeLabel(w)}</span></div>
+          <div class="xs muted ellipsis" style="margin-top:3px">${vis.length} visita${vis.length !== 1 ? "s" : ""} · ${ts.filter(isDone).length}/${ts.length} hechas${r.main_location ? " · " + esc(r.main_location) : ""}</div></div>
+          <span class="chev">${icon("chevR")}</span></summary>
+        <div class="wa-body">
+          <div class="grid g2" style="margin-top:14px">
+            <label class="field"><span>Ubicación principal</span><input class="input" data-week-field="main_location" data-week="${w.no}" value="${esc(r.main_location || "")}" placeholder="Zona / ciudad" ${dis}></label>
+            <label class="field" style="margin-top:0"><span>Acción corporativa</span><input class="input" data-week-field="corporate_action" data-week="${w.no}" value="${esc(r.corporate_action || "")}" placeholder="Ej. Capacitación en Datacom" ${dis}></label>
+          </div>
+          <div class="section-title" style="margin-top:16px"><span>Clientes y objetivos</span>${editable ? `<button class="btn sm soft" data-act="new-task" data-period="semanal" data-week="${w.no}">${icon("plus", "sm")}Agregar</button>` : ""}</div>
+          ${ts.length ? ts.map((t) => `<div class="tbl-row">
+              <button class="check ${isDone(t) ? "on" : t.status === "en_progreso" ? "half" : ""}" data-act="toggle" data-id="${t.id}" aria-label="Completar" ${canEdit(t.owner_id, t.month) ? "" : "disabled"}>${icon(t.status === "en_progreso" && !isDone(t) ? "minus" : "check", "sm")}</button>
+              <div class="grow" data-act="edit-task" data-id="${t.id}" style="cursor:pointer;min-width:0"><div class="bold small ellipsis">${esc(t.client || TYPES[t.task_type]?.l)}</div><div class="small muted ellipsis">${esc(t.title)}</div></div>
+              ${t.task_type === "visita" ? `<span class="chip ${checklistPct(t.checklist) >= 1 ? "green" : ""}">${icon("clip", "sm")}${pctTxt(checklistPct(t.checklist))}</span>` : `<span class="chip">${TYPES[t.task_type]?.l}</span>`}
+            </div>`).join("") : `<div class="small muted" style="padding:6px 2px">Sin clientes programados.</div>`}
+        </div></details>`;
+    }).join("");
+
+    const risks = (plan?.plan_risks || []).slice().sort((a, b) => (a.resolved - b.resolved) || ("abm".indexOf(a.impact[0]) - "abm".indexOf(b.impact[0])));
+    const risksHtml = risks.length ? risks.map((r) => `<div class="risk ${r.resolved ? "resolved" : ""}" data-act="edit-risk" data-id="${r.id}" style="cursor:pointer">
+        <div class="r-bar" style="background:var(--${IMPACT[r.impact].c})"></div>
+        <div class="grow"><div class="row between"><div class="bold">${esc(r.description)}</div><span class="chip ${IMPACT[r.impact].c}">${IMPACT[r.impact].l}</span></div>
+        ${r.mitigation ? `<div class="small muted" style="margin-top:4px">${icon("shield", "sm")} ${esc(r.mitigation)}</div>` : ""}
+        <div class="row" style="margin-top:6px;gap:6px">${r.due_date ? `<span class="chip">${icon("calendar", "sm")}${D.shortDate(r.due_date)}</span>` : ""}${r.resolved ? `<span class="chip green">${icon("check", "sm")}Resuelto</span>` : ""}</div></div></div>`).join("")
+      : `<div class="empty"><div class="e-ico">${icon("shield")}</div><div class="bold" style="color:var(--ink-2)">Sin riesgos registrados</div><div class="small">Competencia, logística, cambios en el cliente…</div></div>`;
+
+    const monthTasks = tasks.filter((t) => t.period === "mensual").sort(sortT);
+    return `<header class="topbar"><div class="grow"><h1>Plan del mes</h1><div class="sub">${mine ? "Hoja de ruta: dónde estarás y a quién visitarás" : esc(subj.full_name)}</div></div>${monthSwitch()}</header>
+      ${picker}
+      ${!picker ? viewingBanner(subj, "plan") : ""}
+      ${lockBanner(subj)}
+      ${info}
+      <div class="cols">
+        <div>${dueCard}
+          <div class="section-title"><span>Semanas</span><span class="count">${weeks.length}</span></div>${weeksHtml}</div>
+        <div>
+          <div class="section-title" style="margin-top:${dueList.length ? "0" : "22px"}"><span>Puntos de alerta / riesgos</span>${editable ? `<button class="btn sm soft" data-act="new-risk">${icon("plus", "sm")}Riesgo</button>` : ""}</div>${risksHtml}
+          ${monthTasks.length ? `<div class="section-title"><span>Durante el mes</span><span class="count">${monthTasks.filter(isDone).length}/${monthTasks.length}</span></div>${monthTasks.map(taskItem).join("")}` : ""}
+        </div>
+      </div>`;
+  }
+
+  async function ensurePlanFor(ownerId) {
+    let p = planOf(ownerId);
+    if (p) return p;
+    p = await API.ensurePlan(ownerId, S.month);
+    S.plans.push(p);
+    return p;
+  }
+
+  async function onPlanField(el) {
+    const subj = subject();
+    try {
+      const plan = await ensurePlanFor(subj.id);
+      if (el.dataset.planField) {
+        const row = await API.updatePlan(plan.id, { [el.dataset.planField]: el.value.trim() });
+        Object.assign(plan, row);
+      } else {
+        const f = el.dataset.weekField, no = Number(el.dataset.week);
+        const row = await API.upsertWeek(plan.id, no, { [f]: el.value.trim() });
+        plan.plan_weeks = plan.plan_weeks || [];
+        const i = plan.plan_weeks.findIndex((w) => w.week_no === no);
+        if (i >= 0) plan.plan_weeks[i] = { ...plan.plan_weeks[i], ...row }; else plan.plan_weeks.push(row);
+      }
+      toast("Guardado");
+    } catch (e) { toast(e.message, true); }
+  }
+
+  // Visitas del año de una cuenta: una celda por mes (hechas vs. las que tocaban)
+  function yearStrip(a) {
+    const curKey = D.monthKey(today);
+    const cells = D.MES.map((m, i) => {
+      const key = `${a.year}-${String(i + 1).padStart(2, "0")}-01`;
+      const v = accMonth(a, key);
+      const future = key > curKey;
+      const cls = !v.req ? (v.done ? "extra" : "none") : v.done >= v.req ? "ok" : future || key === curKey ? (v.done + v.planned >= v.req ? "plan" : "todo") : v.done ? "part" : "miss";
+      return `<div class="ys ${cls}" data-tip="${m}: ${v.done} hecha${v.done !== 1 ? "s" : ""}${v.planned ? `, ${v.planned} programada${v.planned !== 1 ? "s" : ""}` : ""} · tocaban ${v.req}"><span>${m.slice(0, 1).toUpperCase()}</span><b class="num">${v.req || v.done ? `${v.done}/${v.req}` : "·"}</b></div>`;
+    }).join("");
+    return `<div class="year-strip">${cells}</div>
+      <div class="row wrap xs muted" style="gap:12px;margin-top:8px"><span class="row" style="gap:4px"><i class="lg ok"></i>Cumplido</span><span class="row" style="gap:4px"><i class="lg part"></i>Parcial</span><span class="row" style="gap:4px"><i class="lg miss"></i>Sin visita</span><span class="row" style="gap:4px"><i class="lg plan"></i>Programado</span></div>`;
+  }
+
+  // ---------------------------------------------------------------
   //  VISTA: Cuentas (metas por cuenta)
   // ---------------------------------------------------------------
   function accountsScope() {
@@ -2132,7 +2375,7 @@ a { color: var(--green); }
     const counts = {}; QORDER.forEach((q) => (counts[q] = list.filter((a) => a.quadrant === q).length));
     const tot = accTotals(list), cutoff = salesCutoff(y);
     const showVisits = isCurMonthOf(y);
-    const vis = list.reduce((acc, a) => { const st = accStats(a); acc.d += st.visitsDone; acc.t += Math.ceil(st.visitsTarget); return acc; }, { d: 0, t: 0 });
+    const vis = list.reduce((acc, a) => { const st = accStats(a); acc.d += Math.min(st.visitsDone, st.visitsReq); acc.t += st.visitsReq; return acc; }, { d: 0, t: 0 });
     let shown = S.accFilter === "all" ? list : list.filter((a) => a.quadrant === S.accFilter);
     const q = S.accQ.trim().toLowerCase();
     if (q) shown = shown.filter((a) => a.name.toLowerCase().includes(q) || String(a.client_code).toLowerCase().includes(q));
@@ -2179,7 +2422,7 @@ a { color: var(--green); }
       <div class="row between xs" style="margin-top:12px"><span class="muted">Venta vs meta</span><span class="num"><b>${moneyK(st.ytd)}</b> <span class="muted">/ ${moneyK(st.goal)}</span> · <b>${pctTxt(st.pct)}</b></span></div>
       ${bar(st.pct, st.pace === "bad" ? "brick" : st.pace === "warn" ? "olive" : "")}
       <div class="row wrap xs muted" style="margin-top:10px;gap:8px">
-        ${showVisits && st.visitsTarget ? `<span class="chip ${st.visitsDone >= Math.ceil(st.visitsTarget) ? "green" : ""}">${icon("pin", "sm")}${st.visitsDone}/${Math.ceil(st.visitsTarget)} visitas</span>` : ""}
+        ${showVisits && st.visitsReq ? `<span class="chip ${st.visitsDone >= st.visitsReq ? "green" : st.visitsDue ? "olive" : ""}">${icon("pin", "sm")}${st.visitsDone}/${st.visitsReq} visitas${st.visitsDue ? ` · ${st.visitsDue} sin programar` : ""}</span>` : showVisits ? `<span class="chip">${icon("pin", "sm")}Sin visita este mes</span>` : ""}
         ${st.pace ? statusPill(st.pace) : ""}
       </div></div>`;
   }
@@ -2204,10 +2447,10 @@ a { color: var(--green); }
     const editable = canEdit(a.owner_id);
     const mult = (v) => (a.base_sales && v ? ` · ${(v / a.base_sales).toFixed(2)}×` : "");
     const cats = [["box", "Producto", a.goal_product], ["grid", "Segmento", a.goal_segment], ["globe", "Geográfico", a.goal_geo], ["cap", "Servicio", a.goal_service]];
-    const need = Math.max(0, Math.ceil(st.visitsTarget) - st.visitsPlanned);
+    const need = st.visitsDue;
     return `<header class="topbar"><a class="icon-btn" href="#/accounts${a.owner_id !== S.me.id && !hasTeam() ? "" : ""}" aria-label="Volver">${icon("chevL")}</a>
         <div class="grow" style="min-width:0"><h1>${esc(a.name)}</h1><div class="sub">Cliente ${esc(a.client_code)}${a.country ? " · " + esc(a.country) : ""}${a.business_unit ? " · " + esc(a.business_unit) : ""} · Metas ${a.year}</div></div></header>
-      ${a.owner_id !== S.me.id ? `<div class="viewing">${avatar(owner)}<div class="grow"><div class="xs">Cuenta de</div><div class="bold ellipsis">${esc(owner?.full_name || "—")}${owner?.job_title ? " · " + esc(owner.job_title) : ""}</div></div><a class="btn sm ghost" href="#/home/${a.owner_id}">Ver su plan</a></div>` : ""}
+      ${a.owner_id !== S.me.id ? `<div class="viewing">${avatar(owner)}<div class="grow"><div class="xs">Cuenta de</div><div class="bold ellipsis">${esc(owner?.full_name || "—")}${owner?.job_title ? " · " + esc(owner.job_title) : ""}</div></div><a class="btn sm ghost" href="#/agenda/${a.owner_id}">Ver su agenda</a></div>` : ""}
       <div class="cols">
         <div>
           <div class="mandate q-${a.quadrant || "none"}">
@@ -2232,43 +2475,14 @@ a { color: var(--green); }
           <div class="section-title" style="margin-top:0"><span>Venta mensual ${a.year}</span></div>
           <div class="card chart-card">${barChart(ms, D.MES.map((m) => m.slice(0, 1).toUpperCase()), ref, ms.map((v, i) => `${D.MES[i]}: ${money(v)}`), { noValues: true, highlight: st.cutoff - 1 }).replace("Meta semanal", "Meta mensual").replace("Cierres por semana", "Venta mensual").replace("Cierres</span>", "Venta</span>")}
             <div class="row between xs muted" style="margin-top:6px"><span>Acumulado: <b class="num" style="color:var(--ink)">${money(st.ytd)}</b></span><span>Falta: <b class="num" style="color:var(--ink)">${money(Math.max(0, st.goal - st.ytd))}</b></span></div></div>
-          ${sameYear ? `<div class="section-title"><span>Visitas y tareas · ${mes}</span><span class="count">${st.visitsDone}/${Math.ceil(st.visitsTarget) || 0} visitas</span></div>
-            ${need && editable && S.month === D.monthKey(today) ? `<div class="lock-note info">${icon("pin", "sm")}<span>Según la cadencia faltan <b>${need} visita${need > 1 ? "s" : ""}</b> por programar este mes.</span></div>` : ""}
-            ${tasks.length ? tasks.map(taskItem).join("") : `<div class="empty" style="padding:18px">Sin tareas para esta cuenta en ${mes}</div>`}
-            ${editable ? `<div class="grid g2m" style="margin-top:10px"><button class="btn soft" data-act="plan-visit" data-acc="${a.id}">${icon("pin", "sm")}Programar visita</button><button class="btn ghost" data-act="new-task-acc" data-acc="${a.id}">${icon("plus", "sm")}Otra tarea</button></div>` : ""}` : ""}
+          ${sameYear ? `<div class="section-title"><span>Visitas ${a.year}</span><span class="count">${cadenceTxt(a.visits_per_month)}</span></div>
+            <div class="card">${yearStrip(a)}</div>
+            <div class="section-title"><span>Actividades de ${mes}</span><span class="count">${st.visitsReq ? `${st.visitsDone}/${st.visitsReq} visitas` : "sin visita este mes"}</span></div>
+            ${need && editable && S.month >= D.monthKey(today) ? `<div class="lock-note info">${icon("pin", "sm")}<span>Según la cadencia faltan <b>${need} visita${need > 1 ? "s" : ""}</b> por programar este mes.</span></div>` : ""}
+            ${tasks.length ? tasks.sort(sortT).map(taskItem).join("") : `<div class="empty" style="padding:18px">Sin actividades para esta cuenta en ${mes}</div>`}
+            ${editable ? `<div class="grid g2m" style="margin-top:10px"><button class="btn soft" data-act="plan-visit" data-acc="${a.id}">${icon("pin", "sm")}Programar visita</button><button class="btn ghost" data-act="new-task-acc" data-acc="${a.id}">${icon("plus", "sm")}Otra actividad</button></div>` : ""}` : ""}
           ${canUploadFor(a.owner_id) ? `<button class="btn ghost block" style="margin-top:18px;color:var(--brick)" data-act="delete-account" data-id="${a.id}">${icon("trash", "sm")}Eliminar esta cuenta</button>` : ""}
         </div>
-      </div>`;
-  }
-
-  // Qué hacer este mes: visitas por programar según la cadencia y cuentas con venta rezagada
-  function focusCard(subj) {
-    if (S.month !== D.monthKey(today)) return "";
-    const y = today.getFullYear();
-    const list = accountsOf(subj.id, y).slice().sort((a, b) => QORDER.indexOf(a.quadrant) - QORDER.indexOf(b.quadrant));
-    if (!list.length) return subj.role === "vendedor" && subj.id === S.me.id
-      ? `<div class="lock-note" style="margin-top:14px">${icon("briefcase", "sm")}<span>Aún no tienes cuentas con metas para ${y}. Cuando tu jefe las cargue, aquí verás qué hacer en cada una.</span></div>` : "";
-    const editable = canEdit(subj.id);
-    const items = [];
-    list.forEach((a) => {
-      const st = accStats(a);
-      const need = st.visitsTarget >= 1 ? Math.ceil(st.visitsTarget) - st.visitsPlanned : 0;
-      if (need > 0) items.push({ a, kind: "visit", html: `Programa <b>${need} visita${need > 1 ? "s" : ""}</b> a ${esc(a.name)}`, sub: `${QUAD[a.quadrant]?.l || ""} · ${cadenceTxt(a.visits_per_month)}` });
-      else if (st.visitsPlanned > st.visitsDone && st.visitsTarget >= 1) items.push({ a, kind: "pending", html: `Completa las visitas programadas a ${esc(a.name)}`, sub: `${st.visitsDone} de ${st.visitsPlanned} hechas` });
-      if (st.pace === "bad") items.push({ a, kind: "sales", html: `${esc(a.name)}: venta al <b>${pctTxt(st.pct)}</b> de la meta`, sub: `Lo esperado a ${D.MES[st.cutoff - 1]} es ${pctTxt(st.expected)}` });
-    });
-    const totalTarget = list.reduce((s, a) => s + (Number(a.visits_per_month) >= 1 ? Math.ceil(a.visits_per_month) : 0), 0);
-    const done = list.reduce((s, a) => s + accStats(a).visitsDone, 0);
-    const top = items.slice(0, 5);
-    return `<div class="section-title"><span>Qué hacer este mes</span><a class="count" href="#/accounts" style="text-decoration:none">${list.length} cuenta${list.length !== 1 ? "s" : ""} ›</a></div>
-      <div class="card focus">
-        <div class="row between small"><span class="muted">Visitas según cadencia</span><b class="num">${done}/${totalTarget}</b></div>${bar(totalTarget ? done / totalTarget : 0)}
-        ${top.length ? `<div style="margin-top:6px">${top.map((it) => `<div class="focus-item">
-            <span class="f-ico ${it.kind}">${icon(it.kind === "sales" ? "trend" : "pin", "sm")}</span>
-            <div class="grow" style="min-width:0;cursor:pointer" data-act="open-account" data-id="${it.a.id}"><div class="small">${it.html}</div><div class="xs muted">${esc(it.sub)}</div></div>
-            ${it.kind === "visit" && editable ? `<button class="btn sm soft" data-act="plan-visit" data-acc="${it.a.id}">Programar</button>` : ""}</div>`).join("")}
-          ${items.length > 5 ? `<a class="xs bold" href="#/accounts" style="display:block;margin-top:8px">Ver ${items.length - 5} pendiente${items.length - 5 > 1 ? "s" : ""} más</a>` : ""}</div>`
-        : `<div class="small" style="margin-top:10px;color:var(--green)">${icon("check", "sm")} Todo en orden: tus visitas del mes están programadas.</div>`}
       </div>`;
   }
 
@@ -2528,207 +2742,6 @@ a { color: var(--green); }
   }
 
   // ---------------------------------------------------------------
-  //  VISTA: Hoja de ruta mensual (Plantilla 2)
-  // ---------------------------------------------------------------
-  function viewPlan() {
-    const subj = subject(), mine = subj.id === S.me.id, editable = canEdit(subj.id);
-    const plan = planOf(subj.id);
-    const st = stats(subj.id);
-    const weeks = st.perWeek;
-    const wk = (no) => (plan?.plan_weeks || []).find((w) => w.week_no === no) || {};
-    const dis = editable ? "" : "readonly";
-
-    const info = `<div class="card">
-      <h3>${icon("target", "sm")} Información del mes</h3>
-      <div class="grid g2">
-        <label class="field"><span>Meta de cierres del mes</span><div class="money"><input class="input num" inputmode="decimal" data-plan-field="goal_amount" value="${plan?.goal_amount ? Number(plan.goal_amount) : ""}" placeholder="0" ${dis}></div>
-          ${(() => { const accs = accountsOf(subj.id, Number(S.month.slice(0, 4))); const g = accs.reduce((t, a) => t + (Number(a.goal_sales) || 0), 0); if (!g) return "";
-            const sug = Math.round(g / 12 / 100) * 100;
-            return `<span class="xs muted" style="display:block;margin-top:6px;font-weight:500">Según las metas de tus cuentas: ${money(sug)} al mes${editable && Number(plan?.goal_amount) !== sug ? ` · <a href="#" data-act="use-goal" data-v="${sug}">Usar</a>` : ""}</span>`; })()}</label>
-        <label class="field" style="margin-top:0"><span>Territorio</span><input class="input" data-plan-field="territory" value="${esc(plan?.territory ?? subj.territory ?? "")}" placeholder="Ej. GAM Oeste" ${dis}></label>
-      </div>
-      <div class="xs muted" style="margin-top:8px">${mine ? "Gerente" : "Responsable"}: <b>${esc(mine ? (S.by[subj.manager_id]?.full_name || "—") : subj.full_name)}</b></div>
-    </div>`;
-
-    const kpis = `<div id="plan-kpis">${planKpis(st)}</div>`;
-    const chart = `<div class="card chart-card" id="plan-chart">${planChart(st, plan)}</div>`;
-
-    const weeksHtml = weeks.map((x) => {
-      const w = wk(x.w.no);
-      const ts = st.tasks.filter((t) => t.period === "semanal" && t.week_no === x.w.no);
-      const isNow = S.month === D.monthKey(today) && x.w.no === D.weekNoOf(today);
-      const open = S.openWeeks[x.w.no] ?? isNow;
-      const p = pace(x.pct, x.expected);
-      const visitsDone = ts.filter((t) => t.task_type === "visita" && isDone(t)).length;
-      const trainDone = ts.filter((t) => t.task_type === "capacitacion" && isDone(t)).length;
-      return `<details class="week-acc" data-week-acc="${x.w.no}" ${open ? "open" : ""}>
-        <summary><div class="wk-badge ${isNow ? "cur" : ""}">S${x.w.no}</div>
-          <div class="grow"><div class="bold">Semana ${x.w.no} <span class="muted small" style="font-weight:600">· ${D.rangeLabel(x.w)}</span></div>
-          <div class="row" style="gap:8px;margin-top:3px">${x.total ? statusPill(p) : ""}<span class="xs muted">${x.done}/${x.total} tareas · ${visitsDone} visitas · ${trainDone} capac.</span></div></div>
-          ${ring(x.pct, 44, 5, p ? PACE_COLOR[p] : "var(--green)")}<span class="chev">${icon("chevR")}</span></summary>
-        <div class="wa-body">
-          <div class="grid g2" style="margin-top:14px">
-            <label class="field"><span>Ubicación principal</span><input class="input" data-week-field="main_location" data-week="${x.w.no}" value="${esc(w.main_location || "")}" placeholder="Zona / ciudad" ${dis}></label>
-            <label class="field" style="margin-top:0"><span>Acción corporativa</span><input class="input" data-week-field="corporate_action" data-week="${x.w.no}" value="${esc(w.corporate_action || "")}" placeholder="Ej. Capacitación en Datacom" ${dis}></label>
-          </div>
-          <div class="section-title" style="margin-top:18px"><span>Clientes y objetivos</span>${editable ? `<button class="btn sm soft" data-act="new-task" data-period="semanal" data-week="${x.w.no}">${icon("plus", "sm")}Agregar</button>` : ""}</div>
-          ${ts.length ? `<div>${ts.map((t, i) => `<div class="tbl-row">
-              <button class="check ${isDone(t) ? "on" : t.status === "en_progreso" ? "half" : ""}" data-act="toggle" data-id="${t.id}" aria-label="Completar" ${editable ? "" : "disabled"}>${icon(t.status === "en_progreso" ? "minus" : "check", "sm")}</button>
-              <div class="grow" data-act="edit-task" data-id="${t.id}" style="cursor:pointer"><div class="bold small ellipsis">${i + 1}. ${esc(t.client || TYPES[t.task_type]?.l)}</div><div class="small muted ellipsis">${esc(t.title)}</div></div>
-              ${t.task_type === "visita" ? `<span class="chip ${checklistPct(t.checklist) >= 1 ? "green" : ""}">${pctTxt(checklistPct(t.checklist))}</span>` : `<span class="chip">${TYPES[t.task_type]?.l}</span>`}
-            </div>`).join("")}</div>` : `<div class="small muted" style="padding:6px 2px">Sin clientes planificados.</div>`}
-          <div class="section-title" style="margin-top:18px"><span>Indicadores de la semana</span></div>
-          <div class="grid g2m">
-            <label class="field"><span>Pipeline (USD)</span><div class="money"><input class="input num" inputmode="decimal" data-week-field="pipeline" data-week="${x.w.no}" value="${w.pipeline ?? ""}" ${dis}></div></label>
-            <label class="field"><span>Cierre semanal (USD)</span><div class="money"><input class="input num" inputmode="decimal" data-week-field="closed_amount" data-week="${x.w.no}" value="${w.closed_amount ?? ""}" ${dis}></div></label>
-          </div>
-        </div></details>`;
-    }).join("");
-
-    const risks = (plan?.plan_risks || []).slice().sort((a, b) => (a.resolved - b.resolved) || ("abm".indexOf(a.impact[0]) - "abm".indexOf(b.impact[0])));
-    const risksHtml = risks.length ? risks.map((r) => `<div class="risk ${r.resolved ? "resolved" : ""}" data-act="edit-risk" data-id="${r.id}" style="cursor:pointer">
-        <div class="r-bar" style="background:var(--${IMPACT[r.impact].c})"></div>
-        <div class="grow"><div class="row between"><div class="bold">${esc(r.description)}</div><span class="chip ${IMPACT[r.impact].c}">${IMPACT[r.impact].l}</span></div>
-        ${r.mitigation ? `<div class="small muted" style="margin-top:4px">${icon("shield", "sm")} ${esc(r.mitigation)}</div>` : ""}
-        <div class="row" style="margin-top:6px;gap:6px">${r.due_date ? `<span class="chip">${icon("calendar", "sm")}${D.shortDate(r.due_date)}</span>` : ""}${r.resolved ? `<span class="chip green">${icon("check", "sm")}Resuelto</span>` : ""}</div></div></div>`).join("")
-      : `<div class="empty"><div class="e-ico">${icon("shield")}</div><div class="bold" style="color:var(--ink-2)">Sin riesgos registrados</div><div class="small">Identifica riesgos logísticos, de competencia, etc.</div></div>`;
-
-    return `<header class="topbar"><div class="grow"><h1>Hoja de ruta</h1><div class="sub">${mine ? "Planificación y seguimiento mensual" : esc(subj.full_name)}</div></div>${monthSwitch()}</header>
-      ${viewingBanner(subj, "plan")}
-      ${lockBanner(subj)}
-      <div id="data-alert-wrap">${dataAlert(subj)}</div>
-      <div class="cols">
-        <div>${info}${kpis}
-          <div class="section-title"><span>Semanas</span><span class="count">${weeks.length}</span></div>${weeksHtml}</div>
-        <div>
-          <div class="section-title" style="margin-top:0"><span>Cierres por semana</span></div>${chart}
-          <div class="section-title"><span>Puntos de alerta / riesgos</span>${editable ? `<button class="btn sm soft" data-act="new-risk">${icon("plus", "sm")}Riesgo</button>` : ""}</div>${risksHtml}
-        </div>
-      </div>`;
-  }
-
-  function planKpis(st) {
-    const cov = st.coverage;
-    return `<div class="grid g2m" style="margin-top:12px">
-      <div class="kpi"><div class="k-l">${icon("target", "sm")}Meta</div><div class="k-v num">${pctTxt(st.goalPct)}</div><div class="k-s num">${money(st.closed)} de ${money(st.goal)}</div>${bar(st.goalPct)}<div class="k-s num" style="margin-top:6px">Cierre YTD: <b style="color:var(--ink)">${money(st.ytd)}</b></div></div>
-      <div class="kpi"><div class="k-l">${icon("trend", "sm")}Pipeline</div><div class="k-v num">${cov != null ? cov.toFixed(1) + "x" : "—"}</div><div class="k-s num">${money(st.pipeline)} · objetivo 3x</div>${bar(cov != null ? cov / 3 : 0, cov != null && cov < 3 ? "olive" : "")}</div>
-      <div class="kpi"><div class="k-l">${icon("pin", "sm")}Visitas</div><div class="k-v num">${st.visitsDone}<span class="muted" style="font-size:15px">/${st.visits}</span></div><div class="k-s">completadas / planificadas</div>${bar(st.visits ? st.visitsDone / st.visits : 0)}</div>
-      <div class="kpi"><div class="k-l">${icon("cap", "sm")}Capacitaciones</div><div class="k-v num">${st.trainingsDone}<span class="muted" style="font-size:15px">/${st.trainings}</span></div><div class="k-s">completadas / planificadas</div>${bar(st.trainings ? st.trainingsDone / st.trainings : 0)}</div>
-    </div>`;
-  }
-  function planChart(st, plan) {
-    const weeks = st.perWeek;
-    const vals = weeks.map((x) => Number((plan?.plan_weeks || []).find((w) => w.week_no === x.w.no)?.closed_amount) || 0);
-    const ref = st.goal ? st.goal / weeks.length : 0;
-    const tips = weeks.map((x, i) => `Semana ${x.w.no} (${D.rangeLabel(x.w)}): ${money(vals[i])}`);
-    return barChart(vals, weeks.map((x) => "S" + x.w.no), ref, tips) +
-      `<div class="row between xs muted" style="margin-top:6px"><span>Total del mes: <b class="num" style="color:var(--ink)">${money(st.closed)}</b></span><span>Meta: <b class="num" style="color:var(--ink)">${money(st.goal)}</b></span></div>
-      <div class="row between xs muted" style="margin-top:4px"><span>Cierre YTD ${D.parse(S.month).getFullYear()}: <b class="num" style="color:var(--ink)">${money(st.ytd)}</b></span></div>`;
-  }
-  function refreshPlanParts() {
-    const subj = subject(); const st = stats(subj.id);
-    const k = $("#plan-kpis"); if (k) k.innerHTML = planKpis(st);
-    const c = $("#plan-chart"); if (c) c.innerHTML = planChart(st, planOf(subj.id));
-    const da = $("#data-alert-wrap"); if (da) da.innerHTML = dataAlert(subj);
-    document.querySelectorAll("[data-ytd]").forEach((el) => (el.textContent = money(ytdOf(subj.id, Number(el.dataset.ytd)))));
-  }
-
-  async function ensurePlanFor(ownerId) {
-    let p = planOf(ownerId);
-    if (p) return p;
-    p = await API.ensurePlan(ownerId, S.month);
-    S.plans.push(p);
-    return p;
-  }
-
-  async function onPlanField(el) {
-    const subj = subject();
-    const num = (v) => (v === "" ? null : Number(String(v).replace(/[^0-9.\-]/g, "")));
-    try {
-      const plan = await ensurePlanFor(subj.id);
-      if (el.dataset.planField) {
-        const f = el.dataset.planField;
-        const val = f === "goal_amount" ? num(el.value) ?? 0 : el.value.trim();
-        const row = await API.updatePlan(plan.id, { [f]: val });
-        Object.assign(plan, row);
-      } else {
-        const f = el.dataset.weekField, no = Number(el.dataset.week);
-        const val = ["pipeline", "closed_amount"].includes(f) ? num(el.value) : el.value.trim();
-        const row = await API.upsertWeek(plan.id, no, { [f]: val });
-        plan.plan_weeks = plan.plan_weeks || [];
-        const i = plan.plan_weeks.findIndex((w) => w.week_no === no);
-        if (i >= 0) plan.plan_weeks[i] = { ...plan.plan_weeks[i], ...row }; else plan.plan_weeks.push(row);
-      }
-      refreshPlanParts();
-      toast("Guardado");
-    } catch (e) { toast(e.message, true); }
-  }
-
-  // ---------------------------------------------------------------
-  //  VISTA: Equipo
-  // ---------------------------------------------------------------
-  function viewTeam() {
-    const subs = subordinates();
-    const ids = subs.map((p) => p.id);
-    const st = stats(ids);
-    const byPace = { ok: 0, warn: 0, bad: 0 };
-    const sellers = subs.filter((p) => p.role === "vendedor");
-    sellers.forEach((p) => { const s = stats(p.id).weekPace; if (s) byPace[s]++; });
-
-    const kpis = `<div class="grid g2m g4">
-      <div class="kpi"><div class="k-l">${icon("calendar", "sm")}Semana ${S.week}</div><div class="k-v num">${pctTxt(st.cur?.pct)}</div><div class="k-s">${st.cur?.done || 0}/${st.cur?.total || 0} tareas</div>${bar(st.cur?.pct)}</div>
-      <div class="kpi"><div class="k-l">${icon("map", "sm")}Mes</div><div class="k-v num">${pctTxt(st.monthPct)}</div><div class="k-s">${st.done}/${st.total} tareas</div>${bar(st.monthPct)}</div>
-      ${(() => { const y = Number(S.month.slice(0, 4)); const accs = accountsOf(ids, y); if (!accs.length) return `<div class="kpi"><div class="k-l">${icon("target", "sm")}Meta del equipo</div><div class="k-v num">${pctTxt(st.goalPct)}</div><div class="k-s num">${moneyK(st.closed)} de ${moneyK(st.goal)}</div>${bar(st.goalPct)}</div>`;
-        const t = accTotals(accs), cut = salesCutoff(y), pc = cut ? pace(t.pct, cut / 12) : null;
-        return `<div class="kpi" style="cursor:pointer" data-act="goto" data-to="#/accounts"><div class="k-l">${icon("briefcase", "sm")}Venta vs meta ${y}</div><div class="k-v num">${pctTxt(t.pct)}</div><div class="k-s num">${moneyK(t.ytd)} de ${moneyK(t.goal)}${cut ? " · a " + D.MES[cut - 1] : ""}</div>${bar(t.pct, pc === "bad" ? "brick" : pc === "warn" ? "olive" : "")}</div>`; })()}
-      <div class="kpi"><div class="k-l">${icon("users", "sm")}Vendedores</div><div class="k-v num">${sellers.length}</div>
-        <div class="row wrap" style="gap:4px;margin-top:4px"><span class="status ok">${icon("check")}${byPace.ok} al día</span><span class="status warn">${icon("minus")}${byPace.warn} atención</span><span class="status bad">${icon("alert")}${byPace.bad} rezagado${byPace.bad === 1 ? "" : "s"}</span></div></div>
-    </div>`;
-
-    const set = new Set(ids);
-    const roots = subs.filter((p) => !p.manager_id || !set.has(p.manager_id));
-    const node = (p, depth) => {
-      const kids = children(p.id, subs);
-      if (!kids.length) return personCard(p);
-      return `<div class="group"><div class="group-head">${personCard(p, true)}</div>
-        <div class="group-children"><div class="grid ${depth === 0 && kids.some((k) => children(k.id, subs).length) ? "" : "g2"}">${kids.map((k) => node(k, depth + 1)).join("")}</div></div></div>`;
-    };
-    const leafRoots = roots.filter((p) => !children(p.id, subs).length);
-    const groupRoots = roots.filter((p) => children(p.id, subs).length);
-    const org = groupRoots.map((p) => node(p, 0)).join("") + (leafRoots.length ? `<div class="grid g2" style="margin-top:18px">${leafRoots.map((p) => personCard(p)).join("")}</div>` : "");
-
-    const ranking = sellers.map((p) => ({ p, s: stats(p.id) })).sort((a, b) => (b.s.monthPct ?? -1) - (a.s.monthPct ?? -1));
-    const rank = `<div class="list-card">${ranking.map(({ p, s }, i) => `<div class="user-row" data-act="open-person" data-id="${p.id}">
-        <div class="bold num muted" style="width:22px">${i + 1}</div>${avatar(p)}
-        <div class="grow"><div class="row between"><span class="bold ellipsis">${esc(p.full_name)}</span><span class="bold num">${pctTxt(s.monthPct)}</span></div>
-        ${bar(s.monthPct, s.monthPace === "bad" ? "brick" : s.monthPace === "warn" ? "olive" : "")}
-        <div class="row between xs muted" style="margin-top:4px"><span>${esc(S.by[p.manager_id]?.full_name || "")}</span><span>Meta ${pctTxt(s.goalPct)}</span></div></div></div>`).join("") || `<div class="empty">Sin vendedores</div>`}</div>`;
-
-    return `<header class="topbar"><div class="grow"><h1>Mi equipo</h1><div class="sub">${subs.length} personas bajo tu cargo</div></div>${monthSwitch()}</header>
-      ${kpis}
-      <div class="row between" style="margin:20px 0 4px"><div class="seg sm" style="width:240px;max-width:100%">
-        <button class="${S.teamMode === "org" ? "on" : ""}" data-act="team-mode" data-m="org">Organización</button>
-        <button class="${S.teamMode === "rank" ? "on" : ""}" data-act="team-mode" data-m="rank">Ranking</button></div>
-        <span class="xs muted">Anillo = avance semana ${S.week}</span></div>
-      ${S.teamMode === "org" ? org : `<div style="margin-top:12px">${rank}</div>`}`;
-  }
-
-  function personCard(p, isLead = false) {
-    const team = isLead ? [p.id, ...descendants(p.id).map((x) => x.id)] : [p.id];
-    const s = stats(team);
-    const n = team.length - 1;
-    return `<div class="person" data-act="open-person" data-id="${p.id}" style="${isLead ? "flex:1" : ""}">
-      ${avatar(p)}
-      <div class="grow" style="min-width:0">
-        <div class="p-name ellipsis">${esc(p.full_name)}</div>
-        <div class="p-role ellipsis">${esc(p.job_title || ROLE[p.role])}${p.territory ? " · " + esc(p.territory) : ""}${isLead ? ` · equipo de ${n}` : ""}</div>
-        <div class="p-stats">${statusPill(s.weekPace)}${!isLead && p.role === "vendedor" && missingData(p).count ? `<span class="status bad">${icon("alert")}Datos pendientes</span>` : ""}<span class="xs muted num">Mes ${pctTxt(s.monthPct)} · ${(() => { const accs = accountsOf(team, Number(S.month.slice(0, 4))); return accs.length ? "Venta " + pctTxt(accTotals(accs).pct) : "Meta " + pctTxt(s.goalPct); })()}</span></div>
-      </div>
-      ${ring(s.cur?.pct, 50, 6, s.weekPace ? PACE_COLOR[s.weekPace] : "var(--green)")}
-    </div>`;
-  }
-
-  // ---------------------------------------------------------------
   //  VISTA: Administración
   // ---------------------------------------------------------------
   function viewAdmin() {
@@ -2756,14 +2769,40 @@ a { color: var(--green); }
     };
     const org = `<div class="card tree" style="margin-top:14px;overflow-x:auto"><ul>${roots.map(tree).join("")}</ul></div>`;
 
-    return `<header class="topbar"><div class="grow"><h1>Administración</h1><div class="sub">Usuarios, roles y PIN</div></div>
+    return `<header class="topbar"><div class="grow"><h1>Administración</h1><div class="sub">Usuarios, roles y correo</div></div>
       <button class="btn" data-act="new-user">${icon("plus", "sm")}<span>Usuario</span></button></header>
-      <div class="seg" style="max-width:360px"><button class="${S.adminTab === "users" ? "on" : ""}" data-act="admin-tab" data-t="users">${icon("users", "sm")} Usuarios</button>
-        <button class="${S.adminTab === "org" ? "on" : ""}" data-act="admin-tab" data-t="org">${icon("tree", "sm")} Organigrama</button></div>
-      ${S.adminTab === "users" ? users : org}`;
+      <div class="seg" style="max-width:480px"><button class="${S.adminTab === "users" ? "on" : ""}" data-act="admin-tab" data-t="users">${icon("users", "sm")} Usuarios</button>
+        <button class="${S.adminTab === "org" ? "on" : ""}" data-act="admin-tab" data-t="org">${icon("tree", "sm")} Organigrama</button>
+        <button class="${S.adminTab === "mail" ? "on" : ""}" data-act="admin-tab" data-t="mail">${icon("mail", "sm")} Correo</button></div>
+      ${S.adminTab === "users" ? users : S.adminTab === "org" ? org : mailAdmin()}`;
   }
 
-  // PIN temporal de 6 dígitos (sin números repetidos ni secuencias obvias)
+  // Configuración del correo (flujo de Power Automate)
+  function mailAdmin() {
+    const M = S.mail;
+    if (!M) { API.admin("mail_status").then((r) => { S.mail = r; if (S.route === "admin") render(); }).catch((e) => { S.mail = { error: e.message }; render(); }); return `<div class="spinner"></div>`; }
+    if (M.error) return `<div class="card" style="margin-top:14px"><div class="error-msg">${esc(M.error)}</div><button class="btn ghost" data-act="mail-refresh" style="margin-top:10px">Reintentar</button></div>`;
+    const estado = (x) => x.estado == null ? (x.error ? `<span class="status bad">${icon("alert")}${esc(x.error)}</span>` : `<span class="status warn">${icon("minus")}Enviando…</span>`)
+      : x.estado >= 200 && x.estado < 300 ? `<span class="status ok">${icon("check")}Enviado (${x.estado})</span>` : `<span class="status bad">${icon("alert")}Error ${x.estado}</span>`;
+    const tipo = { ingreso: "Código de ingreso", registro: "Código de registro", bienvenida: "Bienvenida", prueba: "Prueba" };
+    return `<div class="grid g2" style="margin-top:14px;align-items:start">
+      <div class="card"><h3>${icon("mail", "sm")} Envío de códigos</h3>
+        <div class="row wrap" style="gap:6px;margin:6px 0 12px">${M.configurado ? `<span class="status ok">${icon("check")}Flujo configurado</span>` : `<span class="status bad">${icon("alert")}Falta configurar el flujo</span>`}
+          ${M.pg_net ? "" : `<span class="status bad">${icon("alert")}pg_net no está activo</span>`}</div>
+        ${M.url ? `<div class="xs muted" style="word-break:break-all;margin-bottom:10px">Actual: ${esc(M.url)}</div>` : ""}
+        <label class="field"><span>URL del flujo de Power Automate (HTTP POST)</span><input class="input" id="mail-url" placeholder="https://…" autocomplete="off"></label>
+        <div class="xs muted" style="margin-top:6px">Pégala solo si vas a cambiarla. No se muestra completa por seguridad.</div>
+        <label class="field"><span>Dirección de la app (para el botón del correo)</span><input class="input" id="mail-app" value="${esc(M.app_url || "")}"></label>
+        <div class="grid g2m" style="margin-top:14px"><button class="btn" data-act="mail-save">Guardar</button><button class="btn ghost" data-act="mail-test">${icon("mail", "sm")}Enviarme una prueba</button></div></div>
+      <div class="card"><div class="row between"><h3 style="margin:0">Últimos envíos</h3><button class="icon-btn" data-act="mail-refresh" aria-label="Actualizar">${icon("refresh")}</button></div>
+        <div class="xs muted" style="margin:4px 0 10px">El estado lo responde Power Automate. 202 = el flujo recibió la solicitud.</div>
+        ${(M.ultimos || []).length ? `<div class="list-card" style="box-shadow:none">${M.ultimos.map((x) => `<div class="user-row" style="cursor:default"><div class="grow" style="min-width:0">
+          <div class="row between" style="gap:8px"><span class="bold small ellipsis">${esc(tipo[x.tipo] || x.tipo)}</span>${estado(x)}</div>
+          <div class="xs muted ellipsis">${esc(x.para)} · ${new Date(x.creado_en).toLocaleString("es-CR", { dateStyle: "short", timeStyle: "short" })}</div></div></div>`).join("")}</div>`
+          : `<div class="empty" style="border:0">Todavía no se ha enviado ningún correo.</div>`}</div></div>`;
+  }
+
+  // PIN de 6 dígitos (sin números repetidos ni secuencias obvias)
   const tempPassword = () => {
     let p;
     do { p = String(Math.floor(Math.random() * 1e6)).padStart(6, "0"); } while (/^(\d)\1{5}$/.test(p) || "0123456789".includes(p) || "9876543210".includes(p));
@@ -2806,13 +2845,12 @@ a { color: var(--green); }
           <option value="">— Sin jefe asignado —</option>
           ${mgrs.map((x) => `<option value="${x.id}" ${m.manager_id === x.id ? "selected" : ""}>${esc(x.full_name)} · ${ROLE[x.role]}</option>`).join("")}</select></label>
         <label class="field"><span>Territorio</span><input class="input" data-bind="territory" value="${esc(m.territory || "")}" placeholder="Ej. Guanacaste"></label>
-        ${isNew ? `<label class="field"><span>PIN temporal</span><div class="row"><input class="input num" data-bind="password" value="${esc(m.password)}" inputmode="numeric" maxlength="6"><button class="icon-btn" data-act="regen" aria-label="Generar otro">${icon("refresh")}</button></div>
-          <div class="xs muted" style="margin-top:6px">Se le pedirá crear su propio PIN en el primer ingreso. Lo normal es que cada persona se registre sola desde la pantalla de ingreso.</div></label>`
+        ${isNew ? `<div class="lock-note info" style="margin-top:14px">${icon("mail", "sm")}<span>Le enviaremos un correo de bienvenida. Ingresa con su correo y un código que le llega cada vez. Lo normal es que cada persona se registre sola desde la pantalla de ingreso.</span></div>`
         : `<div class="card" style="margin-top:16px;padding:6px 14px;box-shadow:none">
           <label class="switch"><span><span class="bold small">Administrador</span><br><span class="xs muted">Acceso a este centro de administración</span></span><input type="checkbox" data-bind="is_admin" ${m.is_admin ? "checked" : ""}></label>
           </div>
           ${activeCard()}
-          <div class="grid g2m" style="margin-top:12px"><button class="btn ghost" data-act="reset-pass">${icon("key", "sm")}Restablecer PIN</button>
+          <div class="grid g2m" style="margin-top:12px">${p.is_admin ? `<button class="btn ghost" data-act="reset-pass">${icon("key", "sm")}PIN de respaldo</button>` : ""}
           <button class="btn ghost" data-act="view-history">${icon("map", "sm")}Ver historial</button></div>
           <button class="btn danger block" style="margin-top:10px" data-act="delete-user">${icon("trash", "sm")}Eliminar definitivamente</button>`}
         ${err ? `<div class="error-msg">${esc(err)}</div>` : ""}`;
@@ -2823,7 +2861,7 @@ a { color: var(--green); }
         set: (el) => { m[el.dataset.k] = el.dataset.v; SHEET.refresh(); },
         regen: () => { m.password = tempPassword(); SHEET.refresh(); },
         "reset-pass": () => openResetSheet(p),
-        "view-history": () => { closeSheet(); go("#/home/" + p.id); },
+        "view-history": () => { closeSheet(); go("#/agenda/" + p.id); },
         "toggle-active": async (el) => {
           const next = !p.active;
           const reports = S.profiles.filter((x) => x.manager_id === p.id && x.active).length;
@@ -2844,10 +2882,9 @@ a { color: var(--green); }
           el.disabled = true;
           try {
             if (isNew) {
-              if (!/^\d{6}$/.test(m.password)) { err = "El PIN debe tener 6 dígitos"; el.disabled = false; return SHEET.refresh(); }
-              const r = await API.admin("create", { email: m.email, password: m.password, full_name: m.full_name.trim(), role: m.role, manager_id: m.manager_id || null, territory: m.territory || null, job_title: m.job_title || null, country: m.country || null });
+              const r = await API.admin("create", { email: m.email, full_name: m.full_name.trim(), role: m.role, manager_id: m.manager_id || null, territory: m.territory || null, job_title: m.job_title || null, country: m.country || null });
               await reloadAll(); closeSheet(); render();
-              openCredentialsSheet(m.full_name, m.email, m.password, r);
+              toast(r && r.bienvenida ? "Usuario creado. Le enviamos un correo de bienvenida." : "Usuario creado. No se pudo enviar el correo de bienvenida; avísale que ingrese con su correo.", !(r && r.bienvenida));
             } else {
               await API.updateProfile(p.id, { full_name: m.full_name.trim(), role: m.role, manager_id: m.manager_id || null, territory: m.territory || null, job_title: m.job_title || null, country: m.country || null, is_admin: !!m.is_admin });
               await reloadAll(); closeSheet(); render(); toast("Usuario actualizado");
@@ -2872,15 +2909,15 @@ a { color: var(--green); }
   function openResetSheet(p) {
     let pass = tempPassword(), done = false, err = "";
     openSheet({
-      title: () => "Restablecer PIN",
+      title: () => "PIN de respaldo",
       body: () => `<div class="stack"><div class="row">${avatar(p)}<div><div class="bold">${esc(p.full_name)}</div><div class="small muted">${esc(p.email)}</div></div></div>
-        ${done ? `<div class="small">Listo. Comparte el PIN temporal; se le pedirá crear uno nuevo al ingresar.</div>` : `<div class="small muted">Se asignará este PIN temporal:</div>`}
+        ${done ? `<div class="small">Listo. Con este PIN puede entrar aunque el correo no llegue. Puede cambiarlo en su Perfil.</div>` : `<div class="small muted">Se asignará este PIN de respaldo (solo administradores):</div>`}
         <div class="temp-pass">${esc(pass)}</div>${err ? `<div class="error-msg">${esc(err)}</div>` : ""}</div>`,
       foot: () => done ? `<button class="btn ghost" data-act="copy">${icon("copy", "sm")}Copiar</button><button class="btn" data-act="close-sheet">Listo</button>`
-        : `<button class="btn ghost" data-act="regen">${icon("refresh", "sm")}Otra</button><button class="btn" data-act="confirm">Restablecer</button>`,
+        : `<button class="btn ghost" data-act="regen">${icon("refresh", "sm")}Otro</button><button class="btn" data-act="confirm">Asignar</button>`,
       actions: {
         regen: () => { pass = tempPassword(); SHEET.refresh(); },
-        copy: () => copyText(`Usuario: ${p.email}\nPIN temporal: ${pass}`),
+        copy: () => copyText(`Usuario: ${p.email}\nPIN de respaldo: ${pass}`),
         confirm: async (el) => {
           el.disabled = true;
           try { await API.admin("reset_password", { user_id: p.id, password: pass }); done = true; await loadProfiles(); } catch (e) { err = e.message; }
@@ -2914,13 +2951,15 @@ a { color: var(--green); }
         </div>
         <button class="btn ghost block" style="margin-top:12px" data-act="edit-me">${icon("edit", "sm")}Editar mis datos</button>
         <div class="xs muted" style="margin-top:8px">Para cambiar tu jefe o tu rol, pide ayuda al administrador.</div></div>
-      <div class="card"><h3>${icon("key", "sm")} Cambiar PIN</h3>
-        <form id="pwd-form">
-          ${pinInput("p1", "Nuevo PIN (6 dígitos)", "new-password")}${pinInput("p2", "Repite el PIN", "new-password")}
+      <div class="card"><h3>${icon("key", "sm")} Ingreso</h3>
+        <div class="small">Entras con tu correo: cada vez te enviamos un código. Por seguridad, cada 3 meses la app te pide ingresar de nuevo.</div>
+        ${p.is_admin ? `<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><div class="bold small">${p.tiene_pin ? "Cambiar PIN de respaldo" : "Crear PIN de respaldo"}</div>
+          <div class="xs muted" style="margin-top:4px">Solo para administradores: te deja entrar aunque el correo no esté llegando.</div>
+          <form id="pwd-form">
+          ${pinInput("p1", "PIN de respaldo (6 dígitos)", "new-password")}${pinInput("p2", "Repite el PIN", "new-password")}
           <div class="error-msg hidden" id="pwd-err"></div>
-          <button class="btn block" style="margin-top:14px">Actualizar PIN</button>
-        </form>
-        <div class="xs muted" style="margin-top:10px">Por seguridad, cada 3 meses la app te pide ingresar tu PIN de nuevo.</div></div>
+          <button class="btn block" style="margin-top:14px">Guardar PIN de respaldo</button>
+        </form></div>` : ""}</div>
       </div>
       <button class="btn ghost block" style="margin-top:16px" data-act="logout">${icon("logout", "sm")}Cerrar sesión</button>
       ${API.mode === "demo" ? `<button class="btn danger block" style="margin-top:10px" data-act="reset-demo">${icon("refresh", "sm")}Reiniciar datos de demostración</button>` : ""}`;
@@ -2980,7 +3019,7 @@ a { color: var(--green); }
     };
 
     openSheet({
-      title: () => (isNew ? "Nueva tarea" : editable ? "Editar tarea" : "Detalle de tarea"),
+      title: () => (isNew ? "Nueva actividad" : editable ? "Editar actividad" : "Detalle de actividad"),
       body: () => {
         const weeks = D.weeksOfMonth(m.month);
         return `
@@ -3009,8 +3048,8 @@ a { color: var(--green); }
         set: (el) => { m[el.dataset.k] = el.dataset.num ? Number(el.dataset.v) : el.dataset.v; SHEET.refresh(); },
         checklist: () => openChecklistSheet(m, (ck, status) => { m.checklist = ck; if (status) m.status = status; openTaskSheetResume(); }),
         delete: async () => {
-          if (!(await confirmBox("¿Eliminar esta tarea?"))) return;
-          try { await API.deleteTask(task.id); S.tasks = S.tasks.filter((t) => t.id !== task.id); closeSheet(); render(); toast("Tarea eliminada"); } catch (e) { toast(e.message, true); }
+          if (!(await confirmBox("¿Eliminar esta actividad?"))) return;
+          try { await API.deleteTask(task.id); S.tasks = S.tasks.filter((t) => t.id !== task.id); closeSheet(); render(); toast("Actividad eliminada"); } catch (e) { toast(e.message, true); }
         },
         save: async (el) => {
           err = "";
@@ -3024,7 +3063,7 @@ a { color: var(--green); }
             const i = S.tasks.findIndex((t) => t.id === row.id);
             if (i >= 0) S.tasks[i] = row; else S.tasks.push(row);
             if (row.month === S.month && row.period === "semanal" && isNew) S.week = row.week_no;
-            closeSheet(); render(); toast(isNew ? "Tarea creada" : "Tarea guardada");
+            closeSheet(); render(); toast(isNew ? "Actividad creada" : "Actividad guardada");
           } catch (e) { err = e.message; el.disabled = false; SHEET.refresh(); }
         },
       },
@@ -3155,38 +3194,70 @@ a { color: var(--green); }
     <input class="input pin" type="password" name="${name}" id="${name}" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="${auto}" required placeholder="••••••"></label>`;
   const brandBlock = () => `<div class="brand"><div class="brand-mark">${icon("route")}</div><div>${esc(CFG.APP_NAME || "Ruta Comercial")}<div class="xs muted" style="font-weight:600">Método Legrand</div></div></div>`;
 
+  const codeInput = (name = "code") => `<label class="field"><span>Código de 6 dígitos</span>
+    <input class="input pin code-in" type="text" name="${name}" id="${name}" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required placeholder="000000"></label>`;
+  const maskMail = (e) => { const [u, d] = String(e || "").split("@"); return u ? (u.length <= 2 ? u[0] + "•" : u.slice(0, 2) + "•".repeat(Math.min(6, u.length - 2))) + "@" + (d || "") : e; };
+
   function renderLogin(msg = "") {
     const demo = API.mode === "demo";
     if (S.authTab === "register") return renderRegister(msg);
+    const L = S.login = S.login || { step: "email", email: "" };
     const users = demo ? API.demoUsers().sort((a, b) => RANK[b.role] - RANK[a.role]) : [];
     const expired = API.sessionExpired;
-    app().innerHTML = `<div class="login-wrap"><div class="login-card">
-      ${brandBlock()}
-      <h1>Bienvenido 👋</h1><div class="muted small">Ingresa con tu correo y tu PIN.</div>
-      ${expired ? `<div class="lock-note info" style="margin-top:14px">${icon("lock", "sm")}<span>Por seguridad, cada 3 meses te pedimos tu PIN de nuevo.</span></div>` : ""}
-      <form id="login-form" style="margin-top:20px" autocomplete="on">
-        <label class="field"><span>Correo</span><input class="input" type="email" name="email" id="login-email" autocomplete="username" required placeholder="nombre@legrand.com"></label>
-        ${demo ? `<label class="field"><span>PIN</span><input class="input pin" type="password" name="pin" inputmode="numeric" maxlength="6" placeholder="(no se pide en la demo)"></label>`
-          : `<label class="field"><span>PIN de 6 dígitos</span><input class="input pin-login" type="password" name="pin" id="pin" inputmode="numeric" autocomplete="current-password" required placeholder="••••••"></label>`}
-        ${!demo && !navigator.onLine ? `<div class="net-strip off" style="margin:12px 0 0">${icon("alert", "sm")}<span>Sin conexión. Para ingresar necesitas internet; después la app funciona aunque se caiga la señal.</span></div>` : ""}
-        <div class="error-msg ${msg ? "" : "hidden"}" id="login-err">${esc(msg)}</div>
-        <button class="btn block" style="margin-top:18px">Ingresar</button>
-      </form>
-      <div class="auth-switch">¿Primera vez? <a href="#" data-act="auth-tab" data-t="register">Regístrate</a></div>
-      <div class="xs muted" style="margin-top:8px;text-align:center">¿Olvidaste tu PIN? Pide al administrador que lo restablezca.</div>
-      ${demo ? `<div class="demo-note">Modo demo: datos de ejemplo guardados solo en este navegador. Elige un usuario para probar cada rol.</div>
+    const offline = !demo && !navigator.onLine ? `<div class="net-strip off" style="margin:12px 0 0">${icon("alert", "sm")}<span>Sin conexión. Para ingresar necesitas internet; después la app funciona aunque se caiga la señal.</span></div>` : "";
+    const err = `<div class="error-msg ${msg ? "" : "hidden"}" id="login-err">${esc(msg)}</div>`;
+    let body;
+    if (L.step === "code") {
+      body = `<h1>Revisa tu correo 📬</h1><div class="muted small">Te enviamos un código a <b>${esc(maskMail(L.email))}</b>. Vence en ${L.minutos || 10} minutos.</div>
+        ${demo ? `<div class="demo-note" style="margin-top:12px">Modo demo: escribe cualquier código de 6 dígitos.</div>` : ""}
+        <form id="code-form" style="margin-top:20px" autocomplete="on">${codeInput()}${err}${offline}
+          <button class="btn block" style="margin-top:18px">Ingresar</button></form>
+        <div class="row between" style="margin-top:14px;flex-wrap:wrap;gap:8px"><a href="#" class="small" data-act="login-resend">Reenviar código</a><a href="#" class="small" data-act="login-back">Usar otro correo</a></div>
+        <div class="xs muted" style="margin-top:12px">¿No llega? Revisa la carpeta de correo no deseado. El remitente es la cuenta de correo de la empresa que envía las notificaciones.</div>`;
+    } else if (L.step === "pin") {
+      body = `<h1>PIN de respaldo</h1><div class="muted small">Solo para administradores, por si el correo no está llegando.</div>
+        <form id="pin-login-form" style="margin-top:20px" autocomplete="on">
+          <label class="field"><span>Correo</span><input class="input" type="email" name="email" id="login-email" autocomplete="username" required value="${esc(L.email)}"></label>
+          <label class="field"><span>PIN</span><input class="input pin-login" type="password" name="pin" id="pin" inputmode="numeric" autocomplete="current-password" required placeholder="••••••"></label>
+          ${err}${offline}<button class="btn block" style="margin-top:18px">Ingresar</button></form>
+        <div class="auth-switch"><a href="#" data-act="login-back">Volver al ingreso con código</a></div>`;
+    } else {
+      body = `<h1>Bienvenido 👋</h1><div class="muted small">Escribe tu correo y te enviamos un código para entrar.</div>
+        ${expired ? `<div class="lock-note info" style="margin-top:14px">${icon("lock", "sm")}<span>Por seguridad, cada 3 meses te pedimos ingresar de nuevo.</span></div>` : ""}
+        <form id="login-form" style="margin-top:20px" autocomplete="on">
+          <label class="field"><span>Correo</span><input class="input" type="email" name="email" id="login-email" autocomplete="username" required placeholder="nombre@legrand.com" value="${esc(L.email)}"></label>
+          ${err}${offline}
+          <button class="btn block" style="margin-top:18px">${icon("mail", "sm")}Enviarme un código</button>
+        </form>
+        <div class="auth-switch">¿Primera vez? <a href="#" data-act="auth-tab" data-t="register">Regístrate</a></div>
+        ${demo ? "" : `<div class="xs muted" style="margin-top:8px;text-align:center"><a href="#" data-act="login-pin">Soy administrador: usar PIN de respaldo</a></div>`}`;
+    }
+    app().innerHTML = `<div class="login-wrap"><div class="login-card">${brandBlock()}${body}
+      ${demo && L.step === "email" ? `<div class="demo-note">Modo demo: datos de ejemplo guardados solo en este navegador. Elige un usuario para probar cada rol.</div>
         <div class="demo-users">${users.map((u) => `<button class="demo-user" data-act="demo-login" data-email="${esc(u.email)}">${avatar(u)}<div class="grow"><div class="bold small">${esc(u.full_name)}</div><div class="xs muted">${esc(u.job_title || ROLE[u.role])}${u.is_admin ? " · Admin" : ""}${u.territory ? " · " + esc(u.territory) : ""}</div></div>${icon("chevR", "sm")}</button>`).join("")}</div>` : ""}
     </div></div>`;
+    const focus = $(L.step === "code" ? "#code" : L.step === "pin" ? "#pin" : "#login-email"); if (focus && !matchMedia("(hover:none)").matches) focus.focus();
   }
 
   function renderRegister(msg = "") {
     const r = S.reg = S.reg || { role: "vendedor", manager: null, q: "", results: [], domains: null };
+    if (r.step === "code") {
+      app().innerHTML = `<div class="login-wrap"><div class="login-card">${brandBlock()}
+        <h1>Confirma tu correo 📬</h1><div class="muted small">Te enviamos un código a <b>${esc(maskMail(r.sentTo))}</b>. Escríbelo para crear tu cuenta. Vence en ${r.minutos || 10} minutos.</div>
+        ${API.mode === "demo" ? `<div class="demo-note" style="margin-top:12px">Modo demo: escribe cualquier código de 6 dígitos.</div>` : ""}
+        <form id="reg-code-form" style="margin-top:20px">${codeInput()}<div class="error-msg ${msg ? "" : "hidden"}" id="reg-err">${esc(msg)}</div>
+          <button class="btn block" style="margin-top:18px">Crear mi cuenta</button></form>
+        <div class="row between" style="margin-top:14px;flex-wrap:wrap;gap:8px"><a href="#" class="small" data-act="reg-resend">Reenviar código</a><a href="#" class="small" data-act="reg-back">Corregir mis datos</a></div>
+        <div class="xs muted" style="margin-top:12px">¿No llega? Revisa la carpeta de correo no deseado.</div></div></div>`;
+      const c = $("#code"); if (c && !matchMedia("(hover:none)").matches) c.focus();
+      return;
+    }
     const firstTxt = () => (r.first ? `<div class="lock-note info" style="margin-top:14px">${icon("key", "sm")}<span>Todavía no hay nadie registrado. La primera cuenta debe ser la del administrador (<b>${esc(r.first)}</b>), que no necesita jefe.</span></div>` : "");
     if (!r.domains) API.registrationInfo().then((i) => { r.domains = i.allowed_domains || []; r.first = i.primer_admin || null; const d = $("#reg-domains"); if (d) d.textContent = domainsTxt(); const fs = $("#reg-first"); if (fs) fs.innerHTML = firstTxt(); });
     const domainsTxt = () => (r.domains && r.domains.length ? "Usa tu correo de " + r.domains.map((d) => "@" + d).join(" o ") : "Usa tu correo de la empresa");
     app().innerHTML = `<div class="login-wrap"><div class="login-card wide">
       ${brandBlock()}
-      <h1>Crea tu cuenta</h1><div class="muted small">Te toma un minuto. Después ingresas solo con tu correo y tu PIN.</div><div id="reg-first">${firstTxt()}</div>
+      <h1>Crea tu cuenta</h1><div class="muted small">Te toma un minuto. Al final te enviamos un código a tu correo para confirmar.</div><div id="reg-first">${firstTxt()}</div>
       <form id="reg-form" style="margin-top:18px" autocomplete="on">
         <label class="field"><span>Correo de la empresa</span><input class="input" type="email" name="email" autocomplete="username" required placeholder="nombre@legrand.com" value="${esc(r.email || "")}">
           <span class="xs muted" id="reg-domains" style="display:block;margin-top:6px;font-weight:500">${domainsTxt()}</span></label>
@@ -3199,9 +3270,8 @@ a { color: var(--green); }
         <div class="grid g2"><label class="field"><span>País</span><select class="select" name="country">${COUNTRIES.map((c) => `<option ${((r.country || "Costa Rica") === c) ? "selected" : ""}>${c}</option>`).join("")}</select></label>
           <label class="field"><span>Zona o territorio <span class="muted">(opcional)</span></span><input class="input" name="territory" placeholder="Ej. GAM Oeste" value="${esc(r.territory || "")}"></label></div>
         <label class="field"><span>Teléfono o extensión <span class="muted">(opcional)</span></span><input class="input" name="phone" inputmode="tel" autocomplete="tel" value="${esc(r.phone || "")}"></label>
-        <div class="grid g2">${pinInput("pin", "Crea tu PIN (6 dígitos)", "new-password")}${pinInput("pin2", "Repite tu PIN", "new-password")}</div>
         <div class="error-msg ${msg ? "" : "hidden"}" id="reg-err">${esc(msg)}</div>
-        <button class="btn block" style="margin-top:18px">Crear mi cuenta</button>
+        <button class="btn block" style="margin-top:18px">${icon("mail", "sm")}Enviarme el código</button>
       </form>
       <div class="auth-switch">¿Ya tienes cuenta? <a href="#" data-act="auth-tab" data-t="login">Ingresa</a></div>
     </div></div>`;
@@ -3272,7 +3342,7 @@ a { color: var(--green); }
     month: (el) => setMonth(Number(el.dataset.d)),
     week: (el) => { S.week = Number(el.dataset.no); render(); },
     goto: (el) => go(el.dataset.to),
-    "open-person": (el) => go("#/home/" + el.dataset.id),
+    "open-person": (el) => go("#/agenda/" + el.dataset.id),
     "new-task": (el) => openTaskSheet(null, {
       ...(el.dataset.period ? { period: el.dataset.period } : {}),
       ...(el.dataset.week ? { week_no: Number(el.dataset.week) } : {}),
@@ -3286,14 +3356,8 @@ a { color: var(--green); }
       try {
         const row = await API.saveTask({ id: t.id, owner_id: t.owner_id, status: t.status });
         Object.assign(t, row);
-        if (t.status === "completada") toast("¡Bien hecho! Tarea completada");
+        if (t.status === "completada") toast("¡Bien hecho! Actividad completada");
       } catch (e) { t.status = prev; render(); toast(e.message, true); }
-    },
-    "fill-data": (el) => {
-      const no = Number(el.dataset.no), owner = el.dataset.owner;
-      if (no) S.openWeeks[no] = true;
-      S.focusWeek = { no, field: el.dataset.field };
-      go("#/plan" + (owner === S.me.id ? "" : "/" + owner));
     },
     "nav-more": () => openSheet({
       title: () => "Más opciones",
@@ -3304,9 +3368,18 @@ a { color: var(--green); }
     "open-account": (el) => go("#/account/" + el.dataset.id),
     "plan-visit": (el) => {
       const a = findAccount(el.dataset.acc); if (!a) return;
-      if (S.month !== D.monthKey(today) && D.parse(S.month).getFullYear() !== a.year) return toast("Cambia al mes actual para programar la visita", true);
-      openTaskSheet(null, { owner_id: a.owner_id, task_type: "visita", account_id: a.id, client: a.name, period: "semanal", week_no: S.week,
-        title: a.mandate ? "" : "" });
+      if (yearOf(S.month) !== Number(a.year)) return toast(`Cambia a un mes de ${a.year} para programar la visita`, true);
+      openTaskSheet(null, { owner_id: a.owner_id, task_type: "visita", account_id: a.id, client: a.name, period: "semanal", week_no: S.week });
+    },
+    // Programar una visita directo en una semana (desde el plan del mes)
+    "quick-visit": async (el) => {
+      const a = findAccount(el.dataset.acc); if (!a) return;
+      el.disabled = true;
+      try {
+        const row = await API.saveTask({ owner_id: a.owner_id, account_id: a.id, client: a.name, period: "semanal", month: S.month, week_no: Number(el.dataset.week),
+          task_type: "visita", title: `Visita a ${a.name}`, status: "pendiente", checklist: {} });
+        S.tasks.push(row); S.openWeeks[row.week_no] = true; render(); toast(`Visita programada en la semana ${row.week_no}`);
+      } catch (e) { el.disabled = false; toast(e.message, true); }
     },
     "new-task-acc": (el) => { const a = findAccount(el.dataset.acc); if (a) openTaskSheet(null, { owner_id: a.owner_id, task_type: "seguimiento", account_id: a.id, client: a.name }); },
     "delete-account": async (el) => {
@@ -3320,28 +3393,52 @@ a { color: var(--green); }
     "up-template": () => downloadTemplate(),
     "up-clear": () => { S.upParsed = null; S.upResult = null; render(); },
     "up-commit": (el) => commitUpload(el),
-    "auth-tab": (el) => { if (S.authTab === "register") saveRegFields(); S.authTab = el.dataset.t; renderLogin(); },
+    "auth-tab": (el) => { if (S.authTab === "register") saveRegFields(); S.authTab = el.dataset.t; if (S.login) S.login.step = "email"; renderLogin(); },
+    "login-back": () => { S.login = { step: "email", email: S.login?.email || "" }; renderLogin(); },
+    "login-pin": () => { const e = $("#login-email"); S.login = { step: "pin", email: e ? e.value.trim() : "" }; renderLogin(); },
+    "login-resend": async (el) => {
+      el.style.pointerEvents = "none";
+      try { const r = await API.loginStart(S.login.email); S.login.minutos = r.minutos; toast("Te enviamos un código nuevo"); } catch (e) { toast(e.message, true); }
+      el.style.pointerEvents = "";
+    },
+    "reg-back": () => { S.reg.step = null; renderLogin(); },
+    "reg-resend": async (el) => {
+      el.style.pointerEvents = "none";
+      try { const r = await API.registerStart(S.reg.payload); S.reg.minutos = r.minutos; toast("Te enviamos un código nuevo"); } catch (e) { toast(e.message, true); }
+      el.style.pointerEvents = "";
+    },
     "reg-role": (el) => { saveRegFields(); S.reg.role = el.dataset.v; if (S.reg.manager && RANK[S.reg.manager.role] <= RANK[S.reg.role]) S.reg.manager = null; renderRegister(); },
     "reg-boss": (el) => { S.reg.manager = S.reg.results.find((m) => m.id === el.dataset.id) || null; $("#boss-slot").innerHTML = bossSlot(); },
     "reg-boss-clear": () => { S.reg.manager = null; $("#boss-slot").innerHTML = bossSlot(); const q = $("#boss-q"); if (q) q.focus(); },
     "edit-me": () => openEditMe(),
-    "use-goal": (el) => { const inp = $('[data-plan-field="goal_amount"]'); if (inp) { inp.value = el.dataset.v; onPlanField(inp); } },
     "goto-close": (el) => { closeSheet(true); go(el.dataset.to); },
     "net-sync": () => API.syncNow(),
     "net-failed": () => openFailedSheet(),
     "new-risk": () => openRiskSheet(null),
     "edit-risk": (el) => { const r = (planOf(subject().id)?.plan_risks || []).find((x) => x.id === el.dataset.id); r && openRiskSheet(r); },
     "team-mode": (el) => { S.teamMode = el.dataset.m; render(); },
-    "admin-tab": (el) => { S.adminTab = el.dataset.t; render(); },
+    "admin-tab": (el) => { S.adminTab = el.dataset.t; if (el.dataset.t === "mail") S.mail = null; render(); },
+    "mail-refresh": () => { S.mail = null; render(); },
+    "mail-save": async (el) => {
+      el.disabled = true;
+      try { S.mail = await API.admin("mail_save", { url: $("#mail-url").value.trim(), app_url: $("#mail-app").value.trim() }); render(); toast("Configuración guardada"); }
+      catch (e) { el.disabled = false; toast(e.message, true); }
+    },
+    "mail-test": async (el) => {
+      el.disabled = true;
+      try { const r = await API.admin("mail_test"); toast(`Prueba enviada a ${r.para}. Revisa tu correo.`); setTimeout(() => { if (S.route === "admin" && S.adminTab === "mail") { S.mail = null; render(); } }, 4000); }
+      catch (e) { toast(e.message, true); }
+      el.disabled = false;
+    },
     "admin-filter": (el) => { S.adminFilter = el.dataset.f; render(); },
     "new-user": () => openUserSheet(null),
     "edit-user": (el) => { const p = S.by[el.dataset.id]; p && openUserSheet(p); },
     logout: async () => {
       const st = API.status();
       if (st.pending && !(await confirmBox(`Tienes ${st.pending} cambio${st.pending > 1 ? "s" : ""} sin enviar. Quedan guardados en este dispositivo y se enviarán cuando vuelvas a entrar con tu usuario. ¿Cerrar sesión?`, "Cerrar sesión"))) return;
-      await API.signOut(); S.me = null; S.month = D.monthKey(today); S.week = D.weekNoOf(today); S.profiles = []; S.tasks = []; S.plans = []; location.hash = ""; renderLogin(); },
+      await API.signOut(); S.me = null; S.login = null; S.reg = null; S.mail = null; S.month = D.monthKey(today); S.week = D.weekNoOf(today); S.profiles = []; S.tasks = []; S.plans = []; location.hash = ""; renderLogin(); },
     "reset-demo": async () => { if (!(await confirmBox("¿Reiniciar todos los datos de demostración?", "Reiniciar"))) return; API.resetDemo(); S.me = null; location.hash = ""; renderLogin(); },
-    "demo-login": async (el) => { try { await API.signIn(el.dataset.email, ""); await afterLogin(); } catch (e) { renderLogin(e.message); } },
+    "demo-login": async (el) => { try { await API.loginCode(el.dataset.email, "000000"); S.login = null; await afterLogin(); } catch (e) { renderLogin(e.message); } },
     "close-sheet": () => closeSheet(),
   };
 
@@ -3380,6 +3477,7 @@ a { color: var(--green); }
       return;
     }
     if (el.id === "acc-owner") { S.accOwner = el.value; render(); return; }
+    if (el.id === "plan-person") { go(el.value === S.me.id ? "#/plan" : "#/plan/" + el.value); return; }
     if (el.id === "up-file" && el.files && el.files[0]) { parseUpload(el.files[0]); el.value = ""; return; }
     if (el.id === "up-sales-year") { S.upSalesYear = Number(el.value); S.upParsed = null; render(); return; }
     if (el.id === "up-sales-month") { S.upMonth = Number(el.value); render(); return; }
@@ -3400,11 +3498,26 @@ a { color: var(--green); }
   document.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target;
+    const fail = (m) => { const e2 = $("#login-err") || $("#reg-err"); if (e2) { e2.textContent = m; e2.classList.remove("hidden"); } };
+    const busy = (on) => { const btn = f.querySelector("button"); if (btn) btn.disabled = on; };
     if (f.id === "login-form") {
-      const btn = f.querySelector("button"); btn.disabled = true;
-      if (API.mode !== "demo" && f.pin.value.length < 6) { btn.disabled = false; return renderLoginErr("El PIN tiene 6 dígitos"); }
-      try { await API.signIn(f.email.value, f.pin.value); API.sessionExpired = false; await afterLogin(); }
-      catch (err) { const em = f.email.value; renderLogin(err.message); const ne = $("#login-email"); if (ne) ne.value = em; }
+      const L = S.login, email = f.email.value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail("Escribe un correo válido");
+      busy(true);
+      try { const r = await API.loginStart(email); L.email = email; L.minutos = r.minutos; L.step = "code"; renderLogin(); }
+      catch (err) { L.email = email; renderLogin(err.message); }
+    }
+    if (f.id === "code-form") {
+      const code = f.code.value.trim();
+      if (!/^\d{6}$/.test(code)) return fail("El código tiene 6 dígitos");
+      busy(true);
+      try { await API.loginCode(S.login.email, code); S.login = null; API.sessionExpired = false; await afterLogin(); }
+      catch (err) { busy(false); fail(err.message); f.code.select(); }
+    }
+    if (f.id === "pin-login-form") {
+      busy(true);
+      try { await API.loginPin(f.email.value, f.pin.value); S.login = null; API.sessionExpired = false; await afterLogin(); }
+      catch (err) { S.login.email = f.email.value; renderLogin(err.message); }
     }
     if (f.id === "reg-form") {
       saveRegFields();
@@ -3415,17 +3528,24 @@ a { color: var(--green); }
       const boot = !!r.first && email === r.first;   // primer registro: el administrador inicial no lleva jefe
       if (!boot && !r.manager) return show("Selecciona a tu jefe directo");
       if (!boot && RANK[r.manager.role] <= RANK[r.role]) return show("Tu jefe directo debe tener un rol superior al tuyo");
-      if (!/^\d{6}$/.test(f.pin.value)) return show("El PIN debe tener exactamente 6 dígitos");
-      if (weakPin(f.pin.value)) return show("Elige un PIN menos obvio (no 123456 ni números repetidos)");
-      if (f.pin.value !== f.pin2.value) return show("Los PIN no coinciden");
-      const btn = f.querySelector("button[type=submit], button:not([type])"); if (btn) btn.disabled = true;
+      busy(true);
       try {
-        await API.signUp({ email, pin: f.pin.value, full_name: f.full_name.value.trim(), job_title: f.job_title.value.trim(), role: r.role, manager_id: boot ? null : r.manager.id,
-          country: f.country.value, territory: f.territory.value.trim(), phone: f.phone.value.trim() });
-        S.reg = null; S.authTab = "login";
+        r.payload = { email, full_name: f.full_name.value.trim(), job_title: f.job_title.value.trim(), role: r.role, manager_id: boot ? null : r.manager.id,
+          country: f.country.value, territory: f.territory.value.trim(), phone: f.phone.value.trim() };
+        const res = await API.registerStart(r.payload);
+        r.sentTo = email; r.minutos = res.minutos; r.step = "code"; renderLogin();
+      } catch (err) { busy(false); show(err.message); }
+    }
+    if (f.id === "reg-code-form") {
+      const code = f.code.value.trim();
+      if (!/^\d{6}$/.test(code)) return fail("El código tiene 6 dígitos");
+      busy(true);
+      try {
+        await API.registerConfirm(S.reg.sentTo, code);
+        S.reg = null; S.authTab = "login"; S.login = null;
         await afterLogin();
         toast("¡Listo! Tu cuenta quedó creada");
-      } catch (err) { if (btn) btn.disabled = false; show(err.message); }
+      } catch (err) { busy(false); fail(err.message); f.code.select(); }
     }
     if (f.id === "pwd-form") {
       const errEl = $("#pwd-err");
@@ -3437,7 +3557,7 @@ a { color: var(--green); }
       try {
         await API.changePassword(f.p1.value);
         S.me.must_change_password = false; if (S.by[S.me.id]) S.by[S.me.id].must_change_password = false;
-        f.reset(); toast("PIN actualizado");
+        S.me.tiene_pin = true; f.reset(); toast("PIN de respaldo guardado");
         if (!S.profiles.length) await reloadAll();
         render();
       } catch (err) { show(err.message); btn.disabled = false; }
@@ -3499,7 +3619,7 @@ a { color: var(--green); }
       return;
     }
     app().innerHTML = `<div class="spinner"></div>`;
-    API.onSignedOut(() => { S.me = null; renderLogin(); });
+    API.onSignedOut(() => { S.me = null; S.login = null; renderLogin(); });
     API.onStatus(renderNet);
     API.onSynced(async (n) => {
       toast(`${n} cambio${n > 1 ? "s" : ""} guardado${n > 1 ? "s" : ""} en la nube`);
