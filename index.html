@@ -19,66 +19,75 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ruta Comercial</title>
+  <meta name="claude:search" content="App de planificación comercial para vendedores: agenda de visitas por cuenta, avance de venta contra meta, plan del mes y vista de equipo para jefes. Incluye notas de voz ordenadas con IA y guías ilustradas. Estilo formal en azul y grises, pensada para celular.">
   <meta name="description" content="Planificación semanal y mensual de vendedores con seguimiento jerárquico.">
-  <meta name="theme-color" content="#14564A">
+  <meta name="theme-color" content="#1D4F91">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Ruta Comercial">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314564A'/%3E%3Cg fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='9' cy='24' r='2.6'/%3E%3Ccircle cx='23' cy='8' r='2.6'/%3E%3Cpath d='M11.6 24H20a4 4 0 0 0 0-8h-8a4 4 0 0 1 0-8h8.4'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D4F91'/%3E%3Cg fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='9' cy='24' r='2.6'/%3E%3Ccircle cx='23' cy='8' r='2.6'/%3E%3Cpath d='M11.6 24H20a4 4 0 0 0 0-8h-8a4 4 0 0 1 0-8h8.4'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
 /* ==========================================================
    Ruta Comercial · estilos (mobile first)
    Paleta corporativa Legrand (Management Summary)
    ========================================================== */
 :root {
-  --green: #14564A;
-  --green-600: #1B6B5D;
-  --green-50: #E6F0ED;
-  --green-100: #CFE3DD;
-  --slate: #45616C;
-  --slate-50: #EBF0F2;
-  --brick: #B33A2B;
-  --brick-50: #F7E7E4;
-  --olive: #8A7B1F;
-  --olive-50: #F3F0DE;
+  /* Paleta formal: azul corporativo y neutros (los nombres de variables se conservan) */
+  --green: #1D4F91;      /* azul principal */
+  --green-600: #2A62AA;
+  --green-50: #EAF1FA;
+  --green-100: #D3E2F4;
+  --sky: #2F80C9;        /* azul claro (cuadrante Estrella) */
+  --sky-50: #E6F2FB;
+  --slate: #5B6B7F;
+  --slate-50: #EEF1F5;
+  --brick: #B42318;      /* rezagado / riesgo */
+  --brick-50: #FDECEA;
+  --olive: #B26B00;      /* atención */
+  --olive-50: #FFF4E0;
 
-  --bg: #F3F5F4;
+  --bg: #F4F6F9;
   --surface: #FFFFFF;
-  --surface-2: #F8FAF9;
-  --line: #E1E7E5;
-  --ink: #16211F;
-  --ink-2: #4A5A57;
-  --ink-3: #7C8B88;
-  --shadow: 0 1px 2px rgba(20, 40, 36, .06), 0 4px 16px rgba(20, 40, 36, .06);
-  --shadow-lg: 0 10px 40px rgba(10, 30, 26, .18);
-  --radius: 18px;
-  --radius-sm: 12px;
+  --surface-2: #F8FAFC;
+  --line: #E2E8F0;
+  --ink: #0F1B2D;
+  --ink-2: #475569;
+  --ink-3: #7A8699;
+  --hero-a: #163E73; --hero-b: #1D4F91; --hero-c: #2C6CB5;
+  --shadow: 0 1px 2px rgba(15, 27, 45, .05), 0 4px 16px rgba(15, 27, 45, .06);
+  --shadow-lg: 0 10px 40px rgba(15, 27, 45, .18);
+  --radius: 16px;
+  --radius-sm: 10px;
   --nav-h: 68px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --green: #3FA38F; --green-600: #52B29E; --green-50: #16302B; --green-100: #1D3F38;
-    --slate: #8FA9B3; --slate-50: #1D2A2F;
-    --brick: #E0725F; --brick-50: #3A1F1B;
-    --olive: #C9B64A; --olive-50: #2E2A14;
-    --bg: #0E1413; --surface: #161E1C; --surface-2: #1B2422; --line: #27332F;
-    --ink: #E9EFED; --ink-2: #B3C1BD; --ink-3: #82928E;
+    --green: #6EA8FE; --green-600: #8BB9FF; --green-50: #14243A; --green-100: #1B3050;
+    --sky: #7CC0F5; --sky-50: #132A3D;
+    --slate: #9AA8BA; --slate-50: #1E2633;
+    --brick: #F17A6E; --brick-50: #3A1D1B;
+    --olive: #E2A93B; --olive-50: #33270F;
+    --bg: #0B111A; --surface: #121A26; --surface-2: #172131; --line: #243044;
+    --ink: #E6ECF5; --ink-2: #AFBBCC; --ink-3: #8090A6;
+    --hero-a: #10294A; --hero-b: #173A68; --hero-c: #1F4C86;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --green: #3FA38F; --green-600: #52B29E; --green-50: #16302B; --green-100: #1D3F38;
-  --slate: #8FA9B3; --slate-50: #1D2A2F;
-  --brick: #E0725F; --brick-50: #3A1F1B;
-  --olive: #C9B64A; --olive-50: #2E2A14;
-  --bg: #0E1413; --surface: #161E1C; --surface-2: #1B2422; --line: #27332F;
-  --ink: #E9EFED; --ink-2: #B3C1BD; --ink-3: #82928E;
+  --green: #6EA8FE; --green-600: #8BB9FF; --green-50: #14243A; --green-100: #1B3050;
+  --sky: #7CC0F5; --sky-50: #132A3D;
+  --slate: #9AA8BA; --slate-50: #1E2633;
+  --brick: #F17A6E; --brick-50: #3A1D1B;
+  --olive: #E2A93B; --olive-50: #33270F;
+  --bg: #0B111A; --surface: #121A26; --surface-2: #172131; --line: #243044;
+  --ink: #E6ECF5; --ink-2: #AFBBCC; --ink-3: #8090A6;
+  --hero-a: #10294A; --hero-b: #173A68; --hero-c: #1F4C86;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
   color-scheme: dark;
 }
@@ -86,7 +95,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--bg);
   color: var(--ink);
   font-size: 15px;
@@ -201,7 +210,7 @@ a { color: var(--green); }
 /* ---------- Hero ---------- */
 .hero {
   position: relative; overflow: hidden;
-  background: linear-gradient(135deg, #14564A 0%, #1E6E5F 60%, #2B7E6D 100%);
+  background: linear-gradient(135deg, var(--hero-a) 0%, var(--hero-b) 55%, var(--hero-c) 100%);
   color: #fff; border-radius: 24px; padding: 18px; box-shadow: var(--shadow);
 }
 .hero::after {
@@ -269,6 +278,7 @@ a { color: var(--green); }
 .chip.olive { background: var(--olive-50); color: var(--olive); border-color: transparent; }
 .chip.brick { background: var(--brick-50); color: var(--brick); border-color: transparent; }
 .chip.slate { background: var(--slate-50); color: var(--slate); border-color: transparent; }
+.chip.sky { background: var(--sky-50); color: var(--sky); border-color: transparent; }
 .mini-bar { height: 6px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; width: 56px; }
 .mini-bar i { display: block; height: 100%; background: var(--olive); }
 .mini-bar.full i { background: var(--green); }
@@ -301,7 +311,7 @@ a { color: var(--green); }
 .fab {
   position: fixed; right: 18px; bottom: calc(var(--nav-h) + var(--safe-b) + 16px); z-index: 25;
   width: 58px; height: 58px; border-radius: 18px; border: 0; background: var(--green); color: #fff;
-  display: grid; place-items: center; box-shadow: 0 8px 24px rgba(20, 86, 74, .4);
+  display: grid; place-items: center; box-shadow: 0 8px 24px rgba(29, 79, 145, .35);
 }
 .fab .icon { width: 26px; height: 26px; }
 
@@ -416,7 +426,7 @@ a { color: var(--green); }
 .avatar.lg { width: 64px; height: 64px; border-radius: 20px; font-size: 22px; }
 .avatar.r-director_general { background: var(--green); color: #fff; }
 .avatar.r-director { background: var(--slate-50); color: var(--slate); }
-.avatar.r-gerente { background: var(--olive-50); color: var(--olive); }
+.avatar.r-gerente { background: var(--sky-50); color: var(--sky); }
 .p-name { font-weight: 700; }
 .p-role { font-size: 12px; color: var(--ink-3); }
 .p-stats { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 6px; }
@@ -469,13 +479,13 @@ a { color: var(--green); }
 /* ---------- Login ---------- */
 .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background:
   radial-gradient(1200px 500px at 10% -10%, var(--green-100), transparent 60%),
-  radial-gradient(800px 400px at 110% 110%, var(--olive-50), transparent 60%), var(--bg); }
+  radial-gradient(800px 400px at 110% 110%, var(--sky-50), transparent 60%), var(--bg); }
 .login-card { width: 100%; max-width: 400px; background: var(--surface); border-radius: 28px; padding: 28px 22px; box-shadow: var(--shadow-lg); border: 1px solid var(--line); }
 .login-card h1 { font-size: 24px; margin: 18px 0 4px; letter-spacing: -.02em; }
 .demo-users { display: grid; gap: 8px; margin-top: 10px; }
 .demo-user { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); text-align: left; }
 .demo-user:hover { border-color: var(--green); }
-.demo-note { background: var(--olive-50); color: var(--olive); border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; margin-top: 18px; }
+.demo-note { background: var(--sky-50); color: var(--green); border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; margin-top: 18px; }
 
 /* ---------- Admin ---------- */
 .search { position: relative; }
@@ -533,17 +543,17 @@ a { color: var(--green); }
 .quad .q-n { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
 .quad .q-l { font-weight: 700; font-size: 14px; }
 .quad .q-d { font-size: 11.5px; color: var(--ink-3); }
-.quad.estrategica .q-n { color: var(--green); } .quad.estrella .q-n { color: var(--olive); } .quad.cash .q-n { color: var(--slate); } .quad.operativa .q-n { color: var(--ink-3); }
+.quad.estrategica .q-n { color: var(--green); } .quad.estrella .q-n { color: var(--sky); } .quad.cash .q-n { color: var(--slate); } .quad.operativa .q-n { color: var(--ink-3); }
 .quad.on.estrategica { border-color: var(--green); background: var(--green-50); }
-.quad.on.estrella { border-color: var(--olive); background: var(--olive-50); }
+.quad.on.estrella { border-color: var(--sky); background: var(--sky-50); }
 .quad.on.cash { border-color: var(--slate); background: var(--slate-50); }
 .quad.on.operativa { border-color: var(--ink-3); background: var(--surface-2); }
 .acc-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); cursor: pointer; min-width: 0; transition: border-color .15s, transform .1s; }
 .acc-card:hover { border-color: var(--green-100); }
 .acc-card:active { transform: scale(.99); }
 .acc-card:focus-visible, .person:focus-visible, .quad:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-.mandate { border-radius: 20px; padding: 18px; color: #fff; background: #14564A; box-shadow: var(--shadow); }
-.mandate.q-estrella { background: #5E5414; } .mandate.q-cash { background: #2F4650; } .mandate.q-operativa { background: #3B4543; }
+.mandate { border-radius: 18px; padding: 18px; color: #fff; background: var(--hero-b); box-shadow: var(--shadow); }
+.mandate.q-estrella { background: #1F6FB2; } .mandate.q-cash { background: #3D4C5F; } .mandate.q-operativa { background: #56657A; }
 .mandate .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
 .mandate .m-quad { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin-top: 2px; }
 .mandate .m-sub { font-size: 13px; opacity: .85; }
@@ -588,8 +598,8 @@ a { color: var(--green); }
 
 /* ---- v4: todo alrededor de la cuenta ---- */
 .q-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--ink-3); }
-.q-dot.q-estrategica { background: var(--green); } .q-dot.q-estrella { background: var(--olive); }
-.q-dot.q-cash { background: var(--slate); } .q-dot.q-operativa { background: var(--line-2, #c9d2d0); border: 1px solid var(--ink-3); }
+.q-dot.q-estrategica { background: var(--green); } .q-dot.q-estrella { background: var(--sky); }
+.q-dot.q-cash { background: var(--slate); } .q-dot.q-operativa { background: #CBD5E1; border: 1px solid var(--ink-3); }
 .mini-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
 .mini-metrics .bar { margin-top: 4px; }
 .due-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -611,6 +621,79 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
 .grid.g4c { grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (min-width: 900px) { .grid.g4c { grid-template-columns: repeat(4, 1fr); } }
 .person .status { flex: none; }
+
+/* ---- Guías por pantalla ---- */
+.illu { width: 100%; height: auto; display: block; }
+.illu .i1 { fill: var(--green-50); } .illu .i2 { fill: var(--green-100); } .illu .i3 { fill: var(--green); }
+.illu .i4 { fill: var(--sky); } .illu .i5 { fill: var(--surface); }
+.illu .is { fill: none; stroke: var(--green); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.illu .is.w { stroke: #fff; } .illu .is.l { stroke: var(--green-100); stroke-width: 3; } .illu .is.s { stroke: var(--sky); }
+.illu .is.d { stroke: var(--sky); stroke-dasharray: 4 5; }
+.guide { display: flex; gap: 16px; align-items: center; background: var(--surface); border: 1px solid var(--green-100);
+  border-radius: var(--radius); padding: 16px; margin: 4px 0 16px; box-shadow: var(--shadow); }
+.guide-illu { width: 108px; flex: none; }
+.guide-t { font-weight: 700; font-size: 16px; color: var(--ink); }
+.guide-steps { margin: 8px 0 12px; padding: 0; list-style: none; counter-reset: g; display: grid; gap: 6px; }
+.guide-steps li { counter-increment: g; position: relative; padding-left: 30px; font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+.guide-steps li::before { content: counter(g); position: absolute; left: 0; top: -1px; width: 21px; height: 21px; border-radius: 50%;
+  background: var(--green); color: #fff; font-size: 11.5px; font-weight: 700; display: grid; place-items: center; }
+@media (max-width: 520px) { .guide { flex-direction: column; align-items: stretch; text-align: left; } .guide-illu { width: 120px; align-self: center; } }
+.help-btn { margin-right: 8px; color: var(--green); }
+
+/* ---- Notas y grabación ---- */
+.mic-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--green-100); background: var(--green-50); color: var(--green);
+  display: grid; place-items: center; flex: none; padding: 0; align-self: center; }
+.mic-btn:hover, .mic-btn:focus-visible { background: var(--green); color: #fff; }
+.icon-btn.sm { width: 30px; height: 30px; border-radius: 8px; }
+.btn.lg { min-height: 52px; font-size: 16px; margin-top: 18px; }
+.notes-box { margin-top: 18px; border: 1px solid var(--line); background: var(--surface-2); border-radius: var(--radius-sm); padding: 14px; }
+.notes-box .count { background: var(--green-50); color: var(--green); border-radius: 999px; padding: 1px 8px; font-size: 12px; margin-left: 4px; }
+.notes-empty { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+.notes-empty .illu { width: 64px; flex: none; }
+.note { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 10px; }
+.note.voice { border-left: 3px solid var(--sky); }
+.note-sum { font-weight: 600; margin-top: 6px; line-height: 1.45; }
+.note-txt { margin-top: 6px; white-space: pre-wrap; line-height: 1.45; }
+.note-steps { margin-top: 10px; display: grid; gap: 6px; }
+.note-step { display: flex; gap: 8px; align-items: center; font-size: 13.5px; }
+.note-step .icon { color: var(--sky); flex: none; }
+.note-full { margin-top: 8px; } .note-full summary { cursor: pointer; color: var(--green); font-weight: 600; }
+.note-full div { margin-top: 6px; color: var(--ink-2); white-space: pre-wrap; }
+.ai-tag { display: inline-flex; align-items: center; gap: 3px; background: var(--sky-50); color: var(--sky); font-weight: 700; border-radius: 6px; padding: 1px 6px; }
+.rec-ov { position: fixed; inset: 0; z-index: 80; background: rgba(10, 20, 35, .55); display: grid; place-items: end center; opacity: 0; transition: opacity .18s; }
+.rec-ov.show { opacity: 1; }
+.rec-card { width: min(520px, 100%); background: var(--surface); border-radius: 22px 22px 0 0; padding: 18px 18px calc(22px + var(--safe-b)); box-shadow: var(--shadow-lg);
+  transform: translateY(20px); transition: transform .2s; max-height: 92vh; overflow: auto; }
+.rec-ov.show .rec-card { transform: none; }
+@media (min-width: 700px) { .rec-ov { place-items: center; } .rec-card { border-radius: 22px; } }
+.rec-head { display: flex; gap: 12px; align-items: flex-start; }
+.rec-body { padding-top: 14px; }
+.rec-illu { width: 150px; margin: 4px auto 12px; }
+.rec-illu.spin .tw { animation: tw 1.2s ease-in-out infinite; transform-origin: 88px 23px; }
+.rec-illu.spin .tw2 { animation: tw 1.2s ease-in-out .4s infinite; transform-origin: 30px 62px; }
+@keyframes tw { 50% { transform: scale(.6) rotate(20deg); opacity: .6; } }
+.rec-tips { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; font-size: 13.5px; color: var(--ink-2); }
+.rec-tips li { display: flex; gap: 8px; align-items: center; } .rec-tips .icon { color: var(--green); }
+.rec-mic { position: relative; width: 104px; height: 104px; border-radius: 50%; border: 0; background: var(--brick); color: #fff; display: grid; place-items: center; margin: 10px auto 6px; }
+.rec-mic .icon { width: 40px; height: 40px; position: relative; z-index: 1; }
+.rec-mic .ring1, .rec-mic .ring2 { position: absolute; inset: 0; border-radius: 50%; background: var(--brick); opacity: .35; animation: pulse 1.6s ease-out infinite; }
+.rec-mic .ring2 { animation-delay: .8s; }
+@keyframes pulse { from { transform: scale(1); opacity: .35; } to { transform: scale(1.6); opacity: 0; } }
+.rec-time { text-align: center; font-size: 28px; font-weight: 700; margin-top: 8px; }
+.rec-level { height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; margin: 10px auto 12px; max-width: 260px; }
+.rec-level i { display: block; height: 100%; width: 0; background: var(--sky); transition: width .08s; }
+@media (prefers-reduced-motion: reduce) { .rec-mic .ring1, .rec-mic .ring2, .rec-illu.spin .tw, .rec-illu.spin .tw2 { animation: none; } }
+.month-sw .m-short { display: none; }
+@media (max-width: 520px) {
+  .month-sw .m-long { display: none; } .month-sw .m-short { display: inline; }
+  .month-sw span { min-width: 64px; }
+  .topbar .help-btn { width: 34px; height: 34px; margin-right: 6px; }
+}
+.ia-model { padding: 10px 0; border-top: 1px solid var(--line); }
+.ia-model .bar { margin-top: 6px; }
+.stack-col { display: grid; gap: 14px; align-content: start; }
+.stack-col > .card { margin: 0; }
+.ia-chart svg { max-height: 190px; width: 100%; }
 
   </style>
 </head>
@@ -779,7 +862,7 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       token = res.token; uid = res.usuario.id;
       ls.set(K_TOKEN, token); ls.set(K_UID, uid); ls.set(K_AT, Date.now());
       authNeeded = false; loadLocal();
-      cache.me = res.usuario; saveCache(); emit();
+      cache.me = res.usuario; saveCache(); emit(); countVoice();
       setTimeout(sync, 500);
       return uid;
     }
@@ -797,7 +880,8 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     // ---------------- Estado de conexión para la interfaz ----------------
     const listeners = new Set(), syncedCbs = new Set();
     let syncing = false, authNeeded = false, offlineMode = false;
-    const status = () => ({ online: navigator.onLine && !offlineMode, pending: outbox.length, syncing, authNeeded, failed: failed.slice() });
+    let voicePending = 0;
+    const status = () => ({ online: navigator.onLine && !offlineMode, pending: outbox.length + voicePending, voicePending, syncing, authNeeded, failed: failed.slice() });
     const emit = () => listeners.forEach((cb) => { try { cb(status()); } catch (_) { /* noop */ } });
 
     // Lectura con respaldo: si no hay red, usa lo último guardado en el dispositivo
@@ -834,6 +918,8 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
         case "risk_insert": return call("rc_riesgo_guardar", { p_r: op.row });
         case "risk_update": return call("rc_riesgo_guardar", { p_r: { ...op.patch, id: op.id } });
         case "risk_delete": await call("rc_riesgo_eliminar", { p_id: op.id }); return null;
+        case "note_add": return call("rc_tarea_nota", { p_tarea: op.task_id, p_nota: op.nota });
+        case "note_delete": await call("rc_tarea_nota_eliminar", { p_tarea: op.task_id, p_nota: op.nota_id }); return null;
       }
       throw new Error("Operación desconocida");
     }
@@ -869,6 +955,10 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
         plansAll().forEach((p) => { if (p.id === res.plan_id) { p.plan_risks = (p.plan_risks || []).filter((r) => r.id !== res.id); p.plan_risks.push(res); } });
       } else if (op.type === "risk_delete") {
         plansAll().forEach((p) => { p.plan_risks = (p.plan_risks || []).filter((r) => r.id !== op.id); });
+      } else if (op.type === "note_add" && res) {
+        noteInto(months.flatMap((m) => m.tasks || []), op.task_id, res);
+      } else if (op.type === "note_delete") {
+        months.flatMap((m) => m.tasks || []).forEach((t) => { if (t.id === op.task_id) t.notas = (t.notas || []).filter((n) => n.id !== op.nota_id); });
       }
       saveCache();
     }
@@ -889,7 +979,8 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     }
 
     async function sync() {
-      if (syncing || !outbox.length || !navigator.onLine || !uid) return;
+      if (syncing || !navigator.onLine || !uid) return;
+      if (!outbox.length) { const n = await syncVoice(); if (n) syncedCbs.forEach((cb) => cb(n)); return; }
       syncing = true; emit();
       let done = 0;
       try {
@@ -907,10 +998,78 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
           saveQueue(); emit();
         }
       } finally { syncing = false; emit(); }
+      if (!outbox.length) done += await syncVoice();
       if (done && !outbox.length) syncedCbs.forEach((cb) => cb(done));
     }
 
+    // ---------------- Notas de voz (IA) ----------------
+    // Las grabaciones hechas sin señal esperan en el teléfono (IndexedDB) y se envían al volver la conexión
+    const VQ = {
+      db: null,
+      open() {
+        if (this.db) return Promise.resolve(this.db);
+        return new Promise((res, rej) => {
+          const r = indexedDB.open("ruta_voz", 1);
+          r.onupgradeneeded = () => r.result.createObjectStore("cola", { keyPath: "id" });
+          r.onsuccess = () => res((this.db = r.result)); r.onerror = () => rej(r.error);
+        });
+      },
+      async tx(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction("cola", mode); const st = t.objectStore("cola"); const out = fn(st); t.oncomplete = () => res(out && out.result !== undefined ? out.result : out); t.onerror = () => rej(t.error); }); },
+      all() { return this.tx("readonly", (st) => st.getAll()); },
+      put(x) { return this.tx("readwrite", (st) => st.put(x)); },
+      del(id) { return this.tx("readwrite", (st) => st.delete(id)); },
+    };
+    async function countVoice() {
+      try { voicePending = (await VQ.all()).filter((x) => x.uid === uid).length; } catch (_) { voicePending = 0; }
+      emit();
+    }
+    async function sendVoice(item) {
+      let res;
+      try { res = await sb.functions.invoke("ruta-voz", { body: { token, tarea_id: item.task_id, audio: item.audio, mime: item.mime, segundos: item.segundos || null, nota_id: item.id, creada: item.creada } }); }
+      catch (e) { const er = new Error(e.message || "Sin conexión"); er.raw = "failed to fetch"; throw er; }
+      const { data, error } = res;
+      if (error) {
+        if (error.name === "FunctionsFetchError" || error.name === "FunctionsRelayError") { const er = new Error("Sin conexión"); er.raw = "failed to fetch"; throw er; }
+        let msg = error.message, st = 0;
+        try { st = error.context.status; const b = await error.context.json(); msg = b.error || msg; } catch (_) { /* noop */ }
+        if (st === 404) msg = "La función de notas de voz (ruta-voz) no está instalada en Supabase. Avísale al administrador.";
+        const er = new Error(msg); er.code = "VOZ_" + st; if (st === 401) er.auth = true;
+        throw er;
+      }
+      return data.nota;
+    }
+    function noteLocal(taskId, nota) {
+      if (taskIndex[taskId]) noteInto([taskIndex[taskId]], taskId, nota);
+      noteInto(Object.values(cache.months || {}).flatMap((m) => m.tasks || []), taskId, nota); saveCache();
+    }
+    let voiceSyncing = false;
+    async function syncVoice() {
+      if (voiceSyncing || !navigator.onLine || !uid || !token) return 0;
+      voiceSyncing = true;
+      try { return await syncVoiceRun(); } finally { voiceSyncing = false; }
+    }
+    async function syncVoiceRun() {
+      let items; try { items = (await VQ.all()).filter((x) => x.uid === uid); } catch (_) { return 0; }
+      let n = 0;
+      for (const it of items) {
+        try { const nota = await sendVoice(it); noteLocal(it.task_id, nota); await VQ.del(it.id); n++; }
+        catch (e) {
+          if (isNet(e)) break;
+          if (e.auth) { authNeeded = true; break; }
+          failed.push({ type: "voz", label: `Nota de voz (${new Date(it.creada).toLocaleString("es-CR", { dateStyle: "short", timeStyle: "short" })})`, msg: e.message, at: it.creada });
+          await VQ.del(it.id); saveQueue(); n++;
+        }
+      }
+      await countVoice();
+      return n;
+    }
+
+    // Agrega una nota a la actividad en una lista (sin duplicarla)
+    function noteInto(list, taskId, nota) {
+      for (const t of list) if (t.id === taskId) { t.notas = (t.notas || []).filter((n) => n.id !== nota.id); t.notas.push(nota); }
+    }
     function describe(op) {
+      if (op.type.startsWith("note")) return `Nota: ${(op.nota?.resumen || op.nota?.texto || "").slice(0, 60)}`;
       const t = op.row || taskIndex[op.id] || {};
       if (op.type.startsWith("task")) return `Tarea: ${t.client || t.title || "sin nombre"}`;
       if (op.type.startsWith("risk")) return `Riesgo: ${op.row?.description || op.patch?.description || ""}`;
@@ -933,6 +1092,10 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
           } else if (op.patch.month === month && taskIndex[op.id]) list.push({ ...taskIndex[op.id], ...op.patch });
         } else if (op.type === "task_delete") {
           const i = list.findIndex((t) => t.id === op.id); if (i >= 0) list.splice(i, 1);
+        } else if (op.type === "note_add") {
+          noteInto(list, op.task_id, op.nota);
+        } else if (op.type === "note_delete") {
+          list.forEach((t) => { if (t.id === op.task_id) t.notas = (t.notas || []).filter((n) => n.id !== op.nota_id); });
         }
       }
       indexTasks(list);
@@ -987,7 +1150,7 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
           ls.del(K_TOKEN); token = null; uid = null; return null;
         }
         offlineMode = !navigator.onLine;
-        loadLocal(); emit(); setTimeout(sync, 1000);
+        loadLocal(); emit(); countVoice(); setTimeout(sync, 1000);
         return uid;
       },
       async registrationInfo() {
@@ -1106,6 +1269,30 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
         return mutate({ type: "risk_insert", row }, { ...row, created_by: uid, created_at: new Date().toISOString() });
       },
       async deleteRisk(id) { await mutate({ type: "risk_delete", id }, null); },
+      // Notas de la actividad
+      async addNote(taskId, texto) {
+        const nota = { id: newId(), creada: new Date().toISOString(), origen: "texto", texto: String(texto || "").trim(), resumen: "", proximos_pasos: [], riesgos: [] };
+        const optimistic = { ...nota, autor_id: uid, autor: cache.me?.full_name || "" };
+        const r = await mutate({ type: "note_add", task_id: taskId, nota }, optimistic);
+        noteLocal(taskId, r); return r;
+      },
+      async deleteNote(taskId, notaId) {
+        await mutate({ type: "note_delete", task_id: taskId, nota_id: notaId }, null);
+        if (taskIndex[taskId]) taskIndex[taskId].notas = (taskIndex[taskId].notas || []).filter((n) => n.id !== notaId);
+      },
+      // Nota de voz: la IA la ordena en el servidor. Sin señal, queda guardada en el teléfono y se procesa después.
+      async voiceNote(taskId, audio, mime, segundos) {
+        const item = { id: newId(), uid, task_id: taskId, audio, mime, segundos: segundos ? Math.round(segundos * 10) / 10 : null, creada: new Date().toISOString() };
+        const queue = async () => { await VQ.put(item); await countVoice(); return { queued: true }; };
+        // si la actividad todavía no se ha enviado al servidor, la nota espera a que se envíe
+        if (!navigator.onLine || outbox.some((o) => (o.row && o.row.id === taskId) || o.id === taskId)) { const r = await queue(); setTimeout(sync, 500); return r; }
+        try { const nota = await sendVoice(item); noteLocal(taskId, nota); offlineMode = false; emit(); return { nota }; }
+        catch (e) {
+          if (isNet(e)) { offlineMode = true; return queue(); }
+          if (e.auth) { authNeeded = true; emit(); return queue(); }
+          throw e;
+        }
+      },
       async listAccounts(year) {
         return cachedRead(() => cache.accounts?.[year], (d) => { cache.accounts = cache.accounts || {}; cache.accounts[year] = d; },
           () => call("rc_cuentas", { p_anio: year }), "de las cuentas");
@@ -1136,6 +1323,8 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
           case "mail_status": return call("rc_admin_correo");
           case "mail_save": return call("rc_admin_correo_guardar", { p_url: p.url || null, p_app_url: p.app_url || null });
           case "mail_test": return call("rc_admin_correo_probar");
+          case "ia_report": return call("rc_admin_ia", { p_dias: p.dias || 30 });
+          case "ia_save": return call("rc_admin_ia_guardar", { p_modelos: p.modelos || null, p_max_dia: p.max_dia || null, p_desbloquear: !!p.desbloquear });
           case "set_active": return call("rc_admin_activo", { p_id: p.user_id, p_activo: !!p.active });
           case "delete": return call("rc_admin_eliminar", { p_id: p.user_id });
         }
@@ -1161,6 +1350,28 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     const id = () => (crypto.randomUUID ? crypto.randomUUID() : "id-" + Math.random().toString(36).slice(2));
     const clone = (o) => JSON.parse(JSON.stringify(o));
     const me = () => db.profiles.find((p) => p.id === uid);
+    // Reporte de consumo de IA de ejemplo (en la demo no hay llamadas reales)
+    function demoIA(dias = 30) {
+      let seed = 7; const r = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      const hoy = new Date(); const sellers = db.profiles.filter((p) => p.role === "vendedor");
+      const por_dia = Array.from({ length: dias }, (_, i) => {
+        const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - (dias - 1 - i)); const we = d.getDay() === 0 || d.getDay() === 6;
+        const notas = we ? Math.round(r() * 2) : Math.round(6 + r() * 14);
+        return { dia: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, notas, tokens: notas * Math.round(2100 + r() * 900), errores: r() < 0.15 ? 1 : 0 };
+      });
+      const tot = por_dia.reduce((a, x) => ({ notas: a.notas + x.notas, tokens: a.tokens + x.tokens, errores: a.errores + x.errores }), { notas: 0, tokens: 0, errores: 0 });
+      const por_persona = sellers.map((p) => { const n = Math.round(tot.notas * (0.05 + r() * 0.2)); return { nombre: p.full_name, notas: n, tokens: n * 2600, audio_seg: n * 48, errores: r() < 0.3 ? 1 : 0, ultima: "14/12 10:2" + Math.floor(r() * 9) }; }).sort((a, b) => b.notas - a.notas);
+      const hoyN = por_dia[por_dia.length - 1].notas;
+      return { demo: true, reinicio: "las 2:00 a. m.", max_dia: 40, dias,
+        modelos: [{ modelo: "gemini-3.5-flash-lite", rpm: 15, rpd: 500, hoy: hoyN, minuto: 1, bloqueo: null, hasta: null },
+          { modelo: "gemini-3.1-flash-lite", rpm: 15, rpd: 500, hoy: 2, minuto: 0, bloqueo: null, hasta: null },
+          { modelo: "gemini-flash-lite-latest", rpm: 15, rpd: 500, hoy: 0, minuto: 0, bloqueo: null, hasta: null },
+          { modelo: "gemini-flash-latest", rpm: 5, rpd: 20, hoy: 0, minuto: 0, bloqueo: "No disponible en tu proyecto de Google", hasta: "21/12 4:10 p. m." }],
+        totales: { notas: tot.notas, errores: tot.errores, agotados: 3, tokens_entrada: Math.round(tot.tokens * 0.82), tokens_salida: Math.round(tot.tokens * 0.18), audio_seg: tot.notas * 47, ms_prom: 3400, personas: sellers.length },
+        por_dia, por_persona,
+        por_modelo: [{ modelo: "gemini-3.5-flash-lite", notas: Math.round(tot.notas * 0.92), tokens: Math.round(tot.tokens * 0.92), agotados: 0, errores: 1 }, { modelo: "gemini-3.1-flash-lite", notas: Math.round(tot.notas * 0.08), tokens: Math.round(tot.tokens * 0.08), agotados: 0, errores: 0 }, { modelo: "gemini-flash-latest", notas: 0, tokens: 0, agotados: 0, errores: 3 }],
+        ultimas: por_persona.slice(0, 6).map((x, i) => ({ cuando: `14/12 ${10 - i}:${String(15 + i * 7).padStart(2, "0")}`, nombre: x.nombre, modelo: "gemini-3.5-flash-lite", estado: i === 3 ? "error" : "ok", tokens: i === 3 ? 0 : 2400 + i * 130, audio_seg: 35 + i * 9, ms: 2800 + i * 300, error: i === 3 ? "No se escuchó nada claro en la grabación." : null })) };
+    }
     const P = (i) => db.profiles.find((p) => p.id === i);
 
     function isUnder(child, boss) {
@@ -1230,6 +1441,24 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       },
       async loginCode(email) { return this.signIn(email); },
       async loginPin(email) { return this.signIn(email); },
+      async addNote(taskId, texto) {
+        const t = db.tasks.find((x) => x.id === taskId); if (!t) throw new Error("La actividad no existe");
+        const n = { id: id(), creada: new Date().toISOString(), autor_id: uid, autor: me().full_name, origen: "texto", texto: String(texto).trim(), resumen: "", proximos_pasos: [], riesgos: [] };
+        t.notas = [...(t.notas || []), n]; save(); return clone(n);
+      },
+      async deleteNote(taskId, notaId) { const t = db.tasks.find((x) => x.id === taskId); if (t) { t.notas = (t.notas || []).filter((n) => n.id !== notaId); save(); } },
+      // En la demo la IA está simulada: devuelve una nota de ejemplo
+      async voiceNote(taskId) {
+        const t = db.tasks.find((x) => x.id === taskId); if (!t) throw new Error("La actividad no existe");
+        await new Promise((r) => setTimeout(r, 1400));
+        const cli = t.client || "el cliente";
+        const n = { id: id(), creada: new Date().toISOString(), autor_id: uid, autor: me().full_name, origen: "voz",
+          texto: `Me reuní con el encargado de compras de ${cli}. Les interesa la línea Matix-Go para las sucursales nuevas, pero piden mejor precio porque la competencia les ofreció un descuento. Quedé de enviarles la cotización el jueves y de coordinar una capacitación para su equipo de ventas.`,
+          resumen: `${cli} tiene interés en Matix-Go para sucursales nuevas, pero presiona por precio frente a la competencia.`,
+          proximos_pasos: ["Enviar cotización de Matix-Go el jueves", "Coordinar capacitación para el equipo de ventas del cliente"],
+          riesgos: ["Competencia ofrece descuento"], demo: true };
+        t.notas = [...(t.notas || []), n]; save(); return { nota: clone(n) };
+      },
       async listAccounts(year) {
         return clone((db.accounts || []).filter((a) => a.year === Number(year) && canSee(a.owner_id))
           .map((a) => ({ ...a, account_sales: (db.sales || []).filter((x) => x.account_id === a.id).map((x) => ({ month: x.month, amount: x.amount })) }))
@@ -1385,6 +1614,7 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
         if (action === "mail_status") return { configurado: true, pg_net: true, url: "https://…(demo)", app_url: location.href.split("#")[0], ultimos: [] };
         if (action === "mail_save") return this.admin("mail_status");
         if (action === "mail_test") return { ok: true, para: me().email };
+        if (action === "ia_report" || action === "ia_save") return demoIA(b && b.dias);
         if (action === "set_active") {
           if (b.user_id === uid && !b.active) throw new Error("No puedes desactivarte a ti mismo");
           P(b.user_id).active = !!b.active; save(); return { ok: true };
@@ -1626,6 +1856,15 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     box: '<path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
     smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
   };
+  Object.assign(IC, {
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+    note: '<path d="M6 3h9l4 4v14H6z"/><path d="M14.5 3v4.5H19M9 12h7M9 16h5"/>',
+    spark: '<path d="M12 3c.8 4.2 2.8 6.2 7 7-4.2.8-6.2 2.8-7 7-.8-4.2-2.8-6.2-7-7 4.2-.8 6.2-2.8 7-7z"/>',
+    arrowR: '<path d="M5 12h13M13 6l6 6-6 6"/>',
+    cloudOff: '<path d="M3 3l18 18M8 7.5a6 6 0 0 1 10.5 3.5A4 4 0 0 1 20 18M17 19H7a4.5 4.5 0 0 1-1-8.9"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.8M12 17v.2"/>',
+  });
   const icon = (n, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ""}</svg>`;
 
   // ---------------------------------------------------------------
@@ -1636,7 +1875,7 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     me: null, profiles: [], by: {}, tasks: [], plans: [], yearVisits: [],
     month: D.monthKey(today), week: D.weekNoOf(today),
     route: "home", param: null, teamMode: "org", adminTab: "users", adminFilter: "all", adminQ: "",
-    openWeeks: {},
+    openWeeks: {}, guideOpen: {},
     accounts: {}, accYear: today.getFullYear(), accFilter: "all", accOwner: "all", accQ: "",
     upTab: "goals", upYear: today.getFullYear(), upMonth: today.getMonth() === 0 ? 12 : today.getMonth(), upSalesYear: today.getMonth() === 0 ? today.getFullYear() - 1 : today.getFullYear(), upParsed: null, upResult: null,
     authTab: "login", reg: null,
@@ -1682,7 +1921,7 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
   // ---------------------------------------------------------------
   const QUAD = {
     estrategica: { l: "Estratégica", c: "green", d: "Proteger y crecer" },
-    estrella: { l: "Estrella", c: "olive", d: "Conquistar" },
+    estrella: { l: "Estrella", c: "sky", d: "Conquistar" },
     cash: { l: "Cash", c: "slate", d: "Retener con eficiencia" },
     operativa: { l: "Operativa", c: "", d: "Atender al mínimo costo" },
   };
@@ -2002,13 +2241,255 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
   }
 
   const monthSwitch = () => `<div class="month-sw"><button data-act="month" data-d="-1" aria-label="Mes anterior">${icon("chevL", "sm")}</button>
-    <span>${D.monthLabel(S.month)}</span><button data-act="month" data-d="1" aria-label="Mes siguiente">${icon("chevR", "sm")}</button></div>`;
+    <span><span class="m-long">${D.monthLabel(S.month)}</span><span class="m-short">${D.MES[D.parse(S.month).getMonth()].slice(0, 3)} ${D.parse(S.month).getFullYear()}</span></span><button data-act="month" data-d="1" aria-label="Mes siguiente">${icon("chevR", "sm")}</button></div>`;
 
   function viewingBanner(subj, route) {
     if (subj.id === S.me.id) return "";
     const back = hasTeam() ? ["#/home", "Equipo"] : ["#/" + route, "Yo"];
     return `<div class="viewing">${avatar(subj)}<div class="grow"><div class="xs">Estás viendo a</div><div class="bold ellipsis">${esc(subj.full_name)} · ${esc(subj.job_title || ROLE[subj.role])}</div></div>
       <a class="btn sm ghost" href="${back[0]}">${icon("chevL", "sm")}${back[1]}</a></div>`;
+  }
+
+  // ---------------------------------------------------------------
+  //  Ilustraciones y guías por pantalla
+  // ---------------------------------------------------------------
+  const svgI = (inner) => `<svg class="illu" viewBox="0 0 120 90" aria-hidden="true">${inner}</svg>`;
+  const ILLU = {
+    agenda: svgI(`<rect class="i1" x="6" y="8" width="108" height="76" rx="14"/>
+      <rect class="i5" x="22" y="18" width="62" height="58" rx="9"/><rect class="i3" x="22" y="18" width="62" height="13" rx="9"/><rect class="i3" x="22" y="25" width="62" height="6"/>
+      <circle class="i2" cx="34" cy="42" r="4"/><circle class="i2" cx="47" cy="42" r="4"/><circle class="i2" cx="60" cy="42" r="4"/><circle class="i2" cx="73" cy="42" r="4"/>
+      <circle class="i2" cx="34" cy="56" r="4"/><circle class="i4" cx="47" cy="56" r="5"/><path class="is w" d="m44.6 56 1.8 1.8 3.2-3.4"/><circle class="i2" cx="60" cy="56" r="4"/><circle class="i2" cx="73" cy="56" r="4"/>
+      <path class="i3" d="M95 30c-7 0-12 5.3-12 11.6C83 50 95 62 95 62s12-12 12-20.4C107 35.3 102 30 95 30z"/><circle class="i5" cx="95" cy="41.5" r="4.4"/>`),
+    team: svgI(`<rect class="i1" x="6" y="8" width="108" height="76" rx="14"/>
+      <rect class="i2" x="20" y="50" width="12" height="22" rx="3"/><rect class="i2" x="36" y="40" width="12" height="32" rx="3"/><rect class="i4" x="52" y="30" width="12" height="42" rx="3"/>
+      <circle class="i3" cx="86" cy="34" r="8"/><path class="i3" d="M72 66c0-9 6.3-15 14-15s14 6 14 15z"/>
+      <circle class="i4" cx="72" cy="44" r="6"/><path class="i4" d="M61 71c0-7 5-11.5 11-11.5S83 64 83 71z"/>`),
+    accounts: svgI(`<rect class="i1" x="6" y="8" width="108" height="76" rx="14"/>
+      <rect class="i3" x="18" y="32" width="54" height="40" rx="7"/><rect class="i5" x="35" y="25" width="20" height="10" rx="3" style="fill:none;stroke:var(--green);stroke-width:3"/><rect class="i2" x="18" y="46" width="54" height="5"/>
+      <circle class="i5" cx="88" cy="42" r="17"/><circle class="i2" cx="88" cy="42" r="12"/><circle class="i5" cx="88" cy="42" r="7"/><circle class="i4" cx="88" cy="42" r="3"/>
+      <path class="is" d="m88 42 14-14"/><path class="i4" d="m100 24 6 1-1 6-4 1-2-4z"/>`),
+    plan: svgI(`<rect class="i1" x="6" y="8" width="108" height="76" rx="14"/>
+      <path class="i5" d="M18 24 40 18l22 6 22-6v50l-22 6-22-6-22 6z"/><path class="i2" d="M40 18v50l22 6V24z"/>
+      <path class="is d" d="M26 60c8-4 10-16 20-16s10 10 20 8 8-16 14-20"/>
+      <path class="i3" d="M96 22c-6 0-10 4.5-10 10 0 7 10 17 10 17s10-10 10-17c0-5.5-4-10-10-10z"/><circle class="i5" cx="96" cy="32" r="3.6"/><circle class="i4" cx="26" cy="60" r="4"/>`),
+    uploads: svgI(`<rect class="i1" x="6" y="8" width="108" height="76" rx="14"/>
+      <rect class="i5" x="24" y="16" width="50" height="62" rx="7"/><rect class="i3" x="24" y="16" width="50" height="11" rx="7"/><rect class="i3" x="24" y="22" width="50" height="5"/>
+      <path class="is l" d="M30 38h38M30 48h38M30 58h38M30 68h24M44 32v40"/>
+      <circle class="i4" cx="88" cy="54" r="16"/><path class="is w" d="M88 62V46m-6 6 6-6 6 6"/>`),
+    mic: svgI(`<circle class="i1" cx="60" cy="45" r="40"/><circle class="i2" cx="60" cy="45" r="28"/>
+      <rect class="i3" x="51" y="22" width="18" height="32" rx="9"/><path class="is" d="M44 44c0 9 7 16 16 16s16-7 16-16M60 60v9m-8 0h16"/>
+      <path class="is s" d="M90 34c4 6 4 16 0 22M98 28c7 10 7 24 0 34M30 34c-4 6-4 16 0 22M22 28c-7 10-7 24 0 34"/>`),
+    ai: svgI(`<circle class="i1" cx="60" cy="45" r="40"/><rect class="i5" x="36" y="24" width="48" height="44" rx="8"/>
+      <path class="is l" d="M44 38h32M44 47h32M44 56h20"/>
+      <path class="i4 tw" d="M88 14c1.5 6 3 7.5 9 9-6 1.5-7.5 3-9 9-1.5-6-3-7.5-9-9 6-1.5 7.5-3 9-9z"/><path class="i3 tw2" d="M30 56c1 4 2 5 6 6-4 1-5 2-6 6-1-4-2-5-6-6 4-1 5-2 6-6z"/>`),
+    oops: svgI(`<circle class="i1" cx="60" cy="45" r="40"/><path class="i5" d="M38 60a12 12 0 0 1 2-24 16 16 0 0 1 31-3 12 12 0 0 1 9 27z"/>
+      <circle class="i4" cx="82" cy="60" r="11" style="fill:var(--brick)"/><path class="is w" d="M82 54v7m0 4v.5"/>`),
+    notes: svgI(`<rect class="i1" x="22" y="10" width="76" height="70" rx="12"/><rect class="i5" x="32" y="18" width="46" height="56" rx="6"/>
+      <path class="is l" d="M39 30h32M39 39h32M39 48h22"/><circle class="i3" cx="80" cy="62" r="13"/><rect class="i5" x="76.5" y="54" width="7" height="11" rx="3.5"/><path class="is w" d="M73.5 62a6.5 6.5 0 0 0 13 0M80 68.5v3"/>`),
+  };
+
+  const GUIDES = {
+    agenda: { illu: "agenda", t: "Tu agenda del mes", steps: [
+      "Arriba ves cuántas visitas te tocan este mes según tus cuentas y cómo va tu venta del año.",
+      "En <b>Por programar</b>, toca <b>Programar</b> para poner cada visita en una semana.",
+      "Después de cada visita márcala como hecha y toca el <b>micrófono</b> para dictar cómo te fue."] },
+    team: { illu: "team", t: "El avance de tu equipo", steps: [
+      "Venta del año contra la meta y visitas del mes, sumadas de todo tu equipo.",
+      "<b>Requieren atención</b> te dice quién va atrasado y por qué.",
+      "Toca a una persona para ver su agenda, sus notas y asignarle actividades."] },
+    accounts: { illu: "accounts", t: "Tus cuentas", steps: [
+      "Cada cuenta trae su mandato, sus metas y cuántas visitas necesita al mes.",
+      "La barra compara la venta acumulada contra la meta del año.",
+      "Toca una cuenta para ver su historial de visitas y programar la siguiente."] },
+    plan: { illu: "plan", t: "Plan del mes", steps: [
+      "La meta del mes y las visitas salen solas de tus cuentas.",
+      "Toca <b>S1 … S5</b> para programar cada visita pendiente en su semana.",
+      "Anota la ubicación principal, la acción corporativa de cada semana y los riesgos."] },
+    uploads: { illu: "uploads", t: "Cargar metas y ventas", steps: [
+      "Descarga la plantilla: ya trae las cuentas y los correos de tu equipo.",
+      "Complétala en Excel. La llave es el <b>correo del vendedor</b>.",
+      "Súbela: la app revisa cada fila y te dice cuáles tienen errores antes de guardar."] },
+  };
+  const guideSeen = (() => { try { return JSON.parse(localStorage.getItem("ruta_guias") || "{}"); } catch (_) { return {}; } })();
+  function guideCard(k) {
+    const g = GUIDES[k];
+    if (!g || (guideSeen[k] && !S.guideOpen[k])) return "";
+    return `<div class="guide">
+      <div class="guide-illu">${ILLU[g.illu]}</div>
+      <div class="grow" style="min-width:0"><div class="guide-t">${g.t}</div>
+        <ol class="guide-steps">${g.steps.map((x) => `<li>${x}</li>`).join("")}</ol>
+        <button class="btn sm" data-act="guide-ok" data-k="${k}">Entendido</button></div></div>`;
+  }
+  const helpBtn = (k) => `<button class="icon-btn help-btn" data-act="guide" data-k="${k}" aria-label="¿Cómo funciona esta pantalla?" data-tip="¿Cómo funciona?">${icon("help")}</button>`;
+
+  // ---------------------------------------------------------------
+  //  Notas de voz: se graba en el teléfono, se convierte a WAV liviano
+  //  (16 kHz, mono) y la IA (Gemini, en el servidor) la ordena.
+  // ---------------------------------------------------------------
+  const VOICE_MAX_S = 120;
+  const voiceSupported = () => !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext));
+
+  // Convierte la grabación (webm, mp4 u ogg, según el navegador) en WAV 16 kHz mono, en base64
+  async function toWav16k(blob) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ac = new AC();
+    let audio;
+    try { audio = await ac.decodeAudioData(await blob.arrayBuffer()); } finally { try { ac.close(); } catch (_) { /* noop */ } }
+    const rate = 16000, len = Math.max(1, Math.ceil(audio.duration * rate));
+    const off = new OfflineAudioContext(1, len, rate);
+    const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
+    const pcm = (await off.startRendering()).getChannelData(0);
+    const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf);
+    const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, "RIFF"); v.setUint32(4, 36 + pcm.length * 2, true); str(8, "WAVE"); str(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true);
+    v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, pcm.length * 2, true);
+    for (let i = 0; i < pcm.length; i++) { const x = Math.max(-1, Math.min(1, pcm[i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+    const bytes = new Uint8Array(buf); let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return { b64: btoa(bin), seconds: audio.duration };
+  }
+
+  // Pantalla de grabación. onSaved(nota | null, {queued}) se llama al terminar.
+  function openRecorder(task, onSaved) {
+    if (!voiceSupported() && API.mode !== "demo") return toast("Este navegador no permite grabar audio. Escribe la nota.", true);
+    const ov = document.createElement("div");
+    ov.className = "rec-ov";
+    ov.innerHTML = `<div class="rec-card" role="dialog" aria-modal="true" aria-label="Dictar nota">
+      <div class="rec-head"><div class="grow" style="min-width:0"><div class="xs muted bold">NOTA DE VOZ</div><div class="bold ellipsis">${esc(task.client || TYPES[task.task_type]?.l || "Actividad")}</div><div class="xs muted ellipsis">${esc(task.title || "")}</div></div>
+        <button class="icon-btn" data-r="cancel" aria-label="Cerrar">${icon("x")}</button></div>
+      <div class="rec-body" id="rec-body"></div></div>`;
+    document.body.append(ov);
+    requestAnimationFrame(() => ov.classList.add("show"));
+    const body = ov.querySelector("#rec-body");
+    let stream = null, mr = null, chunks = [], t0 = 0, timer = null, raf = null, ac = null, closed = false;
+
+    const stopAll = () => {
+      clearInterval(timer); cancelAnimationFrame(raf);
+      try { if (mr && mr.state !== "inactive") mr.stop(); } catch (_) { /* noop */ }
+      stream?.getTracks().forEach((t) => t.stop()); stream = null;
+      try { ac?.close(); } catch (_) { /* noop */ } ac = null;
+    };
+    const close = () => { if (closed) return; closed = true; stopAll(); ov.classList.remove("show"); setTimeout(() => ov.remove(), 200); };
+    const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+    const screen = {
+      intro: () => `<div class="rec-illu">${ILLU.mic}</div>
+        <div class="bold" style="font-size:17px;text-align:center">Cuéntale a la app cómo te fue</div>
+        <div class="small muted" style="text-align:center;margin-top:6px">Habla con naturalidad: con quién hablaste, qué pasó, qué quedó pendiente. La IA lo ordena en un resumen y próximos pasos.</div>
+        <ul class="rec-tips"><li>${icon("check", "sm")}Hasta 2 minutos</li><li>${icon("check", "sm")}Funciona sin señal: se ordena al volver la conexión</li><li>${icon("check", "sm")}No se guarda el audio, solo el texto</li></ul>
+        <button class="btn block lg" data-r="start">${icon("mic", "sm")}Empezar a grabar</button>`,
+      rec: () => `<button class="rec-mic on" data-r="stop" aria-label="Terminar grabación">${icon("mic")}<span class="ring1"></span><span class="ring2"></span></button>
+        <div class="rec-time num" id="rec-time">0:00</div>
+        <div class="rec-level"><i id="rec-level"></i></div>
+        <div class="small muted" style="text-align:center">Grabando… toca el micrófono o "Listo" cuando termines</div>
+        <div class="grid g2m" style="margin-top:18px"><button class="btn ghost" data-r="cancel">Descartar</button><button class="btn" data-r="stop">${icon("check", "sm")}Listo</button></div>`,
+      busy: (txt) => `<div class="rec-illu spin">${ILLU.ai}</div><div class="bold" style="text-align:center">${txt}</div><div class="small muted" style="text-align:center;margin-top:6px">Esto toma unos segundos.</div><div class="spinner" style="margin-top:16px"></div>`,
+      error: (msg) => `<div class="rec-illu">${ILLU.oops}</div><div class="bold" style="text-align:center">No se pudo guardar la nota</div><div class="small" style="text-align:center;margin-top:6px;color:var(--brick)">${esc(msg)}</div>
+        <div class="grid g2m" style="margin-top:18px"><button class="btn ghost" data-r="cancel">Cerrar</button><button class="btn" data-r="again">Grabar otra vez</button></div>`,
+    };
+    const show = (k, arg) => { body.innerHTML = screen[k](arg); };
+    show("intro");
+
+    let simulated = false;
+    async function start() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      } catch (e) {
+        if (API.mode === "demo") return startSimulated();
+        return show("error", /denied|permission|notallowed/i.test(e.name + e.message) ? "La app no tiene permiso para usar el micrófono. Actívalo en la configuración del navegador." : "No se encontró un micrófono.");
+      }
+      chunks = [];
+      const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", ""].find((t) => !t || MediaRecorder.isTypeSupported(t));
+      mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+      mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.start(250);
+      t0 = Date.now(); show("rec");
+      timer = setInterval(() => {
+        const s = (Date.now() - t0) / 1000;
+        const el = $("#rec-time", ov); if (el) el.textContent = fmt(s) + (s > VOICE_MAX_S - 15 ? ` · quedan ${Math.ceil(VOICE_MAX_S - s)} s` : "");
+        if (s >= VOICE_MAX_S) finish();
+      }, 250);
+      // nivel del micrófono para que la persona vea que sí está grabando
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext; ac = new AC();
+        const an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(stream).connect(an);
+        const data = new Uint8Array(an.fftSize);
+        const loop = () => { an.getByteTimeDomainData(data); let m = 0; for (const x of data) m = Math.max(m, Math.abs(x - 128)); const el = $("#rec-level", ov); if (el) el.style.width = Math.min(100, m * 1.6) + "%"; raf = requestAnimationFrame(loop); };
+        loop();
+      } catch (_) { /* sin medidor */ }
+    }
+
+    // Demo sin micrófono (por ejemplo, dentro de una vista previa): se simula la grabación
+    function startSimulated() {
+      simulated = true; t0 = Date.now(); show("rec");
+      timer = setInterval(() => { const el = $("#rec-time", ov); if (el) el.textContent = fmt((Date.now() - t0) / 1000) + " · demo"; const lv = $("#rec-level", ov); if (lv) lv.style.width = (20 + Math.random() * 70) + "%"; }, 200);
+    }
+    async function finish() {
+      if (simulated) {
+        clearInterval(timer); simulated = false; show("busy", "La IA está ordenando tu nota…");
+        try { const r = await API.voiceNote(task.id); close(); onSaved(r.nota || null, r); } catch (e) { show("error", e.message); }
+        return;
+      }
+      if (!mr || mr.state === "inactive") return;
+      const secs = (Date.now() - t0) / 1000;
+      const stopped = new Promise((r) => (mr.onstop = r));
+      clearInterval(timer);
+      mr.stop(); await stopped;
+      const blob = new Blob(chunks, { type: mr.mimeType || "audio/webm" });
+      stopAll();
+      if (secs < 1.5) return show("error", "La grabación fue muy corta. Mantén el micrófono encendido mientras hablas.");
+      show("busy", "Preparando el audio…");
+      try {
+        const { b64, seconds } = await toWav16k(blob);
+        show("busy", navigator.onLine ? "La IA está ordenando tu nota…" : "Guardando en el teléfono…");
+        const r = await API.voiceNote(task.id, b64, "audio/wav", seconds);
+        close();
+        onSaved(r.nota || null, r);
+      } catch (e) { show("error", e.message || "Error inesperado"); }
+    }
+
+    ov.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-r]"); if (!b) { if (e.target === ov && !mr) close(); return; }
+      const r = b.dataset.r;
+      if (r === "cancel") close();
+      if (r === "start") start();
+      if (r === "stop") finish();
+      if (r === "again") { show("intro"); mr = null; }
+    });
+  }
+
+  // Refleja en la lista de actividades las notas de una actividad
+  function syncTaskNotes(t) {
+    const x = S.tasks.find((y) => y.id === t.id); if (x) x.notas = (t.notas || []).slice();
+  }
+  function noteSaved(t, nota, r) {
+    if (nota) { t.notas = [...(t.notas || []).filter((x) => x.id !== nota.id), nota]; syncTaskNotes(t); }
+    if (r && r.queued) toast("Sin señal: la nota quedó guardada en el teléfono y se ordenará al volver la conexión");
+    else toast(nota?.proximos_pasos?.length ? `Nota guardada · ${nota.proximos_pasos.length} próximo${nota.proximos_pasos.length > 1 ? "s" : ""} paso${nota.proximos_pasos.length > 1 ? "s" : ""}` : "Nota guardada");
+  }
+
+  // Bloque de notas dentro de la hoja de la actividad
+  function notesBlock(t, editable) {
+    const notes = (t.notas || []).slice().sort((a, b) => String(b.creada).localeCompare(String(a.creada)));
+    const when = (d) => { try { return new Date(d).toLocaleString("es-CR", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch (_) { return ""; } };
+    return `<div class="notes-box">
+      <div class="row between" style="gap:8px"><div class="bold">${icon("note", "sm")} Notas ${notes.length ? `<span class="count">${notes.length}</span>` : ""}</div>
+        ${editable ? `<div class="row" style="gap:6px"><button class="btn sm ghost" data-act="note-write">${icon("edit", "sm")}Escribir</button><button class="btn sm" data-act="note-voice">${icon("mic", "sm")}Dictar</button></div>` : ""}</div>
+      ${t._draft != null ? `<div style="margin-top:10px"><textarea class="textarea" id="note-draft" style="min-height:70px" placeholder="Escribe la nota…">${esc(t._draft)}</textarea>
+        <div class="row" style="gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn sm ghost" data-act="note-cancel">Cancelar</button><button class="btn sm" data-act="note-save">Guardar nota</button></div></div>` : ""}
+      ${notes.length ? notes.map((n) => `<div class="note ${n.origen === "voz" ? "voice" : ""}">
+          <div class="row between xs muted" style="gap:8px"><span class="row" style="gap:5px">${n.origen === "voz" ? `<span class="ai-tag">${icon("spark", "sm")}IA</span>` : ""}${esc(n.autor || "")} · ${when(n.creada)}</span>
+            ${editable && (n.autor_id === S.me.id || S.me.is_admin) ? `<button class="icon-btn sm" data-act="note-del" data-id="${esc(n.id)}" aria-label="Borrar nota">${icon("trash", "sm")}</button>` : ""}</div>
+          ${n.resumen ? `<div class="note-sum">${esc(n.resumen)}</div>` : `<div class="note-txt">${esc(n.texto)}</div>`}
+          ${(n.proximos_pasos || []).length ? `<div class="note-steps"><div class="xs bold muted">PRÓXIMOS PASOS</div>${n.proximos_pasos.map((p, i) => `<div class="note-step">${icon("arrowR", "sm")}<span class="grow">${esc(p)}</span>${editable ? `<button class="btn sm soft" data-act="note-step" data-id="${esc(n.id)}" data-i="${i}">Agendar</button>` : ""}</div>`).join("")}</div>` : ""}
+          ${(n.riesgos || []).length ? `<div class="row wrap" style="gap:6px;margin-top:8px">${n.riesgos.map((r) => `<span class="chip brick">${icon("alert", "sm")}${esc(r)}</span>`).join("")}</div>` : ""}
+          ${n.resumen && n.texto ? `<details class="note-full"><summary class="xs">Ver lo que dijiste</summary><div class="small">${esc(n.texto)}</div></details>` : ""}
+          ${n.demo ? `<div class="xs muted" style="margin-top:6px">En la demo la IA está simulada.</div>` : ""}
+        </div>`).join("")
+      : t._draft == null ? `<div class="notes-empty">${ILLU.notes}<div class="small muted">${editable ? "Toca <b>Dictar</b> y cuenta cómo te fue: la IA lo convierte en un resumen y próximos pasos." : "Sin notas."}</div></div>` : ""}
+      ${S.netPendingVoice ? `<div class="xs muted" style="margin-top:8px">${icon("cloudOff", "sm")} Hay notas de voz esperando señal para ordenarse.</div>` : ""}
+    </div>`;
   }
 
   // ---------------------------------------------------------------
@@ -2086,8 +2567,9 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
           ${sm.openRisks.length ? `<span class="chip brick">${icon("alert", "sm")}${sm.openRisks.length} riesgo${sm.openRisks.length > 1 ? "s" : ""} abierto${sm.openRisks.length > 1 ? "s" : ""}</span>` : `<span class="chip green">${icon("check", "sm")}Sin riesgos abiertos</span>`}</div>
       </div>`;
 
-    return `<header class="topbar"><div class="grow"><h1>${hello}</h1><div class="sub">${mine ? "Tu agenda y tus cuentas" : esc(subj.job_title || ROLE[subj.role]) + (subj.territory ? " · " + esc(subj.territory) : "")}</div></div>${monthSwitch()}</header>
+    return `<header class="topbar"><div class="grow"><h1>${hello}</h1><div class="sub">${mine ? "Tu agenda y tus cuentas" : esc(subj.job_title || ROLE[subj.role]) + (subj.territory ? " · " + esc(subj.territory) : "")}</div></div>${helpBtn("agenda")}${monthSwitch()}</header>
       ${viewingBanner(subj, "agenda")}
+      ${mine ? guideCard("agenda") : ""}
       ${lockBanner(subj)}
       <div class="cols">
         <div>
@@ -2127,13 +2609,16 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     if (ck != null) chips.push(`<span class="chip ${ck >= 1 ? "green" : ""}">${icon("clip", "sm")}Checklist <span class="mini-bar ${ck >= 1 ? "full" : ""}"><i style="width:${Math.round(ck * 100)}%"></i></span>${pctTxt(ck)}</span>`);
     if (by) chips.push(`<span class="chip slate">Asignada por ${esc(firstName(by.full_name))}</span>`);
     if (t.due_date) chips.push(`<span class="chip">${icon("calendar", "sm")}${D.shortDate(t.due_date)}</span>`);
+    const nn = (t.notas || []).length;
+    if (nn) chips.push(`<span class="chip sky">${icon("note", "sm")}${nn} nota${nn !== 1 ? "s" : ""}</span>`);
     return `<div class="task ${done ? "done" : ""}">
       <button class="check ${done ? "on" : prog ? "half" : ""}" data-act="toggle" data-id="${t.id}" aria-label="${done ? "Marcar pendiente" : "Marcar completada"}" ${editableT ? "" : "disabled"}>${icon(prog && !done ? "minus" : "check", "sm")}</button>
       <div class="t-body" data-act="edit-task" data-id="${t.id}">
         <div class="t-client">${icon(ty.i, "sm")}${esc(t.client || ty.l)}</div>
         <div class="t-title">${esc(t.title)}</div>
         ${chips.length ? `<div class="t-meta">${chips.join("")}</div>` : ""}
-      </div></div>`;
+      </div>
+      ${editableT ? `<button class="mic-btn" data-act="voice-task" data-id="${t.id}" aria-label="Dictar una nota" data-tip="Dictar una nota">${icon("mic", "sm")}</button>` : ""}</div>`;
   }
 
   // ---------------------------------------------------------------
@@ -2187,7 +2672,8 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
         ${S.teamMode === "visits" ? bar(s.visitPct, paceCls(s.visitPace)) : bar(s.pct, paceCls(s.salesPace))}
         <div class="row between xs muted" style="margin-top:4px"><span>${esc(S.by[p.manager_id]?.full_name || "")}</span><span>${S.teamMode === "visits" ? `Venta ${pctTxt(s.pct)}` : s.req ? `${s.done}/${s.req} visitas` : ""}</span></div></div></div>`).join("") || `<div class="empty">Sin vendedores</div>`}</div>`;
 
-    return `<header class="topbar"><div class="grow"><h1>Mi equipo</h1><div class="sub">${subs.length} persona${subs.length !== 1 ? "s" : ""} · ${sellers.length} vendedor${sellers.length !== 1 ? "es" : ""}</div></div>${monthSwitch()}</header>
+    return `<header class="topbar"><div class="grow"><h1>Mi equipo</h1><div class="sub">${subs.length} persona${subs.length !== 1 ? "s" : ""} · ${sellers.length} vendedor${sellers.length !== 1 ? "es" : ""}</div></div>${helpBtn("team")}${monthSwitch()}</header>
+      ${guideCard("team")}
       ${kpis}
       ${attn}
       <div class="row between wrap" style="margin:22px 0 4px;gap:10px"><div class="seg sm" style="width:360px;max-width:100%">
@@ -2299,7 +2785,8 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       : `<div class="empty"><div class="e-ico">${icon("shield")}</div><div class="bold" style="color:var(--ink-2)">Sin riesgos registrados</div><div class="small">Competencia, logística, cambios en el cliente…</div></div>`;
 
     const monthTasks = tasks.filter((t) => t.period === "mensual").sort(sortT);
-    return `<header class="topbar"><div class="grow"><h1>Plan del mes</h1><div class="sub">${mine ? "Hoja de ruta: dónde estarás y a quién visitarás" : esc(subj.full_name)}</div></div>${monthSwitch()}</header>
+    return `<header class="topbar"><div class="grow"><h1>Plan del mes</h1><div class="sub">${mine ? "Hoja de ruta: dónde estarás y a quién visitarás" : esc(subj.full_name)}</div></div>${helpBtn("plan")}${monthSwitch()}</header>
+      ${guideCard("plan")}
       ${picker}
       ${!picker ? viewingBanner(subj, "plan") : ""}
       ${lockBanner(subj)}
@@ -2386,15 +2873,15 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       <span style="min-width:64px">Metas ${y}</span><button data-act="acc-year" data-d="1" aria-label="Año siguiente">${icon("chevR", "sm")}</button></div>`;
 
     if (!accountsOf(ids, y).length) {
-      return `<header class="topbar"><div class="grow"><h1>Cuentas</h1><div class="sub">${subj.id === S.me.id ? "Tus cuentas y lo que hay que lograr en cada una" : esc(subj.full_name)}</div></div>${yearSw}</header>
-        ${viewingBanner(subj, "accounts")}
+      return `<header class="topbar"><div class="grow"><h1>Cuentas</h1><div class="sub">${subj.id === S.me.id ? "Tus cuentas y lo que hay que lograr en cada una" : esc(subj.full_name)}</div></div>${helpBtn("accounts")}${yearSw}</header>
+        ${viewingBanner(subj, "accounts")}${guideCard("accounts")}
         <div class="empty" style="margin-top:12px"><div class="e-ico">${icon("briefcase")}</div><div class="bold" style="color:var(--ink-2)">Aún no hay metas cargadas para ${y}</div>
         <div class="small" style="margin-top:4px">${canUpload() ? "Carga el Excel de metas de tu equipo para que cada vendedor vea sus cuentas." : "Tu jefe cargará las metas de tus cuentas; aparecerán aquí."}</div>
         ${canUpload() ? `<a class="btn soft sm" style="margin-top:12px" href="#/uploads">${icon("upload", "sm")}Cargar metas</a>` : ""}</div>`;
     }
 
-    return `<header class="topbar"><div class="grow"><h1>Cuentas</h1><div class="sub">${subj.id === S.me.id ? (team ? "Tus cuentas y las de tu equipo" : "Tus cuentas y lo que hay que lograr en cada una") : esc(subj.full_name)}</div></div>${yearSw}</header>
-      ${viewingBanner(subj, "accounts")}
+    return `<header class="topbar"><div class="grow"><h1>Cuentas</h1><div class="sub">${subj.id === S.me.id ? (team ? "Tus cuentas y las de tu equipo" : "Tus cuentas y lo que hay que lograr en cada una") : esc(subj.full_name)}</div></div>${helpBtn("accounts")}${yearSw}</header>
+      ${viewingBanner(subj, "accounts")}${guideCard("accounts")}
       <div class="grid g2m g4">
         <div class="kpi"><div class="k-l">${icon("target", "sm")}Meta ${y}</div><div class="k-v num">${moneyK(tot.goal)}</div><div class="k-s">${list.length} cuenta${list.length !== 1 ? "s" : ""}</div></div>
         <div class="kpi"><div class="k-l">${icon("trend", "sm")}Venta ${cutoff ? "a " + D.MES[cutoff - 1] : ""}</div><div class="k-v num">${pctTxt(tot.pct)}</div><div class="k-s num">${moneyK(tot.ytd)} de ${moneyK(tot.goal)}</div>${bar(tot.pct, totPace === "bad" ? "brick" : totPace === "warn" ? "olive" : "")}</div>
@@ -2547,7 +3034,8 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       : `<div class="grid g2m"><label class="field"><span>Año</span><select class="select" id="up-sales-year">${[Y - 1, Y, Y + 1].map((y) => `<option ${S.upSalesYear === y ? "selected" : ""}>${y}</option>`).join("")}</select></label>
          <label class="field" style="margin-top:0"><span>Mes</span><select class="select" id="up-sales-month">${D.MES.map((m, i) => `<option value="${i + 1}" ${S.upMonth === i + 1 ? "selected" : ""}>${m[0].toUpperCase() + m.slice(1)}</option>`).join("")}</select></label></div>
          <div class="small muted" style="margin-top:10px">La plantilla trae una fila por cada cuenta de tu equipo con metas en ${S.upSalesYear}. Llena la columna <b>Venta (USD)</b> con la venta neta de ${D.MES[S.upMonth - 1]}.</div>`;
-    return `<header class="topbar"><div class="grow"><h1>Cargas</h1><div class="sub">Metas por cuenta y ventas mensuales de tu equipo</div></div></header>
+    return `<header class="topbar"><div class="grow"><h1>Cargas</h1><div class="sub">Metas por cuenta y ventas mensuales de tu equipo</div></div>${helpBtn("uploads")}</header>
+      ${guideCard("uploads")}
       <div class="lock-note info">${icon("users", "sm")}<span>${all ? "Como " + (S.me.is_admin ? "administrador" : "director general") + " puedes cargar datos de <b>todos los vendedores</b>." : `Puedes cargar datos de <b>${scope.length} persona${scope.length !== 1 ? "s" : ""}</b> de tu equipo. La llave de cada fila es el correo del vendedor.`}</span></div>
       <div class="seg" style="max-width:420px;margin-bottom:14px">
         <button class="${isGoals ? "on" : ""}" data-act="up-tab" data-t="goals">${icon("target", "sm")} Metas por cuenta</button>
@@ -2771,10 +3259,61 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
 
     return `<header class="topbar"><div class="grow"><h1>Administración</h1><div class="sub">Usuarios, roles y correo</div></div>
       <button class="btn" data-act="new-user">${icon("plus", "sm")}<span>Usuario</span></button></header>
-      <div class="seg" style="max-width:480px"><button class="${S.adminTab === "users" ? "on" : ""}" data-act="admin-tab" data-t="users">${icon("users", "sm")} Usuarios</button>
+      <div class="seg" style="max-width:600px"><button class="${S.adminTab === "users" ? "on" : ""}" data-act="admin-tab" data-t="users">${icon("users", "sm")} Usuarios</button>
         <button class="${S.adminTab === "org" ? "on" : ""}" data-act="admin-tab" data-t="org">${icon("tree", "sm")} Organigrama</button>
-        <button class="${S.adminTab === "mail" ? "on" : ""}" data-act="admin-tab" data-t="mail">${icon("mail", "sm")} Correo</button></div>
-      ${S.adminTab === "users" ? users : S.adminTab === "org" ? org : mailAdmin()}`;
+        <button class="${S.adminTab === "mail" ? "on" : ""}" data-act="admin-tab" data-t="mail">${icon("mail", "sm")} Correo</button>
+        <button class="${S.adminTab === "ia" ? "on" : ""}" data-act="admin-tab" data-t="ia">${icon("spark", "sm")} IA</button></div>
+      ${S.adminTab === "users" ? users : S.adminTab === "org" ? org : S.adminTab === "ia" ? iaAdmin() : mailAdmin()}`;
+  }
+
+  // Consumo de IA: capacidad de hoy por modelo y uso por día, persona y modelo
+  function iaAdmin() {
+    const R = S.ia;
+    if (!R) {
+      API.admin("ia_report", { dias: S.iaDias || 30 }).then((r) => { S.ia = r; if (S.route === "admin") render(); }).catch((e) => { S.ia = { error: e.message }; if (S.route === "admin") render(); });
+      return `<div class="spinner"></div>`;
+    }
+    if (R.error) return `<div class="card" style="margin-top:14px"><div class="error-msg">${esc(R.error)}</div><button class="btn ghost" data-act="ia-refresh" style="margin-top:10px">Reintentar</button></div>`;
+    const T = R.totales || {}, n = (x) => Number(x || 0).toLocaleString("es-CR");
+    const kTok = (x) => (x >= 1e6 ? (x / 1e6).toFixed(1) + " M" : x >= 1e3 ? Math.round(x / 1e3) + " K" : String(x || 0));
+    const tok = (T.tokens_entrada || 0) + (T.tokens_salida || 0);
+    const kpis = `<div class="grid g2m g4" style="margin-top:14px">
+      <div class="kpi"><div class="k-l">${icon("mic", "sm")}Notas de voz</div><div class="k-v num">${n(T.notas)}</div><div class="k-s">${n(T.personas)} persona${T.personas !== 1 ? "s" : ""} · últimos ${R.dias} días</div></div>
+      <div class="kpi"><div class="k-l">${icon("spark", "sm")}Tokens</div><div class="k-v num">${kTok(tok)}</div><div class="k-s">${kTok(T.tokens_entrada)} de entrada · ${kTok(T.tokens_salida)} de salida</div></div>
+      <div class="kpi"><div class="k-l">${icon("clock", "sm")}Audio procesado</div><div class="k-v num">${n(Math.round((T.audio_seg || 0) / 60))} min</div><div class="k-s">${T.ms_prom ? `respuesta promedio ${(T.ms_prom / 1000).toFixed(1)} s` : "sin datos"}</div></div>
+      <div class="kpi"><div class="k-l">${icon("alert", "sm")}Errores</div><div class="k-v num">${n(T.errores)}</div><div class="k-s">${n(T.agotados)} vez${T.agotados !== 1 ? "es" : ""} un modelo se agotó y pasó al siguiente</div></div>
+    </div>`;
+    const cap = `<div class="card"><div class="row between" style="gap:8px"><h3 style="margin:0">${icon("spark", "sm")} Capacidad de IA hoy</h3><button class="icon-btn sm" data-act="ia-refresh" aria-label="Actualizar">${icon("refresh", "sm")}</button></div>
+      <div class="xs muted" style="margin:4px 0 6px">Cupos compartidos entre todos los usuarios. El cupo diario de Google se reinicia a ${esc(R.reinicio)} (hora de Costa Rica). Los modelos se usan en este orden.</div>
+      ${(R.modelos || []).map((m, i) => {
+        const nd = m.bloqueo && /No disponible/i.test(m.bloqueo), full = m.hoy >= m.rpd;
+        const st = nd ? `<span class="status">${icon("minus")}No disponible</span>` : m.bloqueo || full ? `<span class="status bad">${icon("alert")}Agotado${m.hasta ? " hasta " + esc(m.hasta) : ""}</span>` : `<span class="status ok">${icon("check")}Disponible</span>`;
+        return `<div class="ia-model"><div class="row between" style="gap:8px"><span class="bold small ellipsis"><span class="muted">${i + 1}.</span> ${esc(m.modelo)}</span>${st}</div>
+          ${bar(m.rpd ? m.hoy / m.rpd : 0, full || m.bloqueo ? "brick" : m.hoy / m.rpd > 0.8 ? "olive" : "")}
+          <div class="row between xs muted" style="margin-top:4px"><span class="num">${n(m.hoy)} / ${n(m.rpd)} hoy</span><span class="num">${m.minuto} / ${m.rpm} por minuto</span></div></div>`;
+      }).join("") || `<div class="empty">Sin modelos configurados</div>`}</div>`;
+    const days = R.por_dia || [];
+    const chart = `<div class="card"><div class="row between" style="gap:8px"><h3 style="margin:0">Notas por día</h3>
+        <div class="seg sm" style="width:210px;flex:none">${[7, 30, 90].map((d) => `<button class="${R.dias === d ? "on" : ""}" style="white-space:nowrap" data-act="ia-days" data-d="${d}">${d} días</button>`).join("")}</div></div>
+      <div class="ia-chart" style="margin-top:8px">${barChart(days.map((x) => x.notas), days.map((x, i) => (days.length <= 10 || i % Math.ceil(days.length / 6) === 0 ? String(Number(x.dia.slice(8, 10))) : "")), null,
+        days.map((x) => `${D.shortDate(x.dia)}: ${x.notas} nota${x.notas !== 1 ? "s" : ""} · ${kTok(x.tokens)} tokens${x.errores ? ` · ${x.errores} error${x.errores > 1 ? "es" : ""}` : ""}`), { noValues: true, plain: true })}</div></div>`;
+    const people = `<div class="card"><h3>Por persona</h3>${(R.por_persona || []).length ? `<div class="list-card" style="box-shadow:none">${R.por_persona.map((x) => `<div class="user-row" style="cursor:default">
+        <div class="grow" style="min-width:0"><div class="row between" style="gap:8px"><span class="bold small ellipsis">${esc(x.nombre)}</span><span class="bold num">${n(x.notas)}</span></div>
+        <div class="row between xs muted"><span>${kTok(x.tokens)} tokens · ${Math.round((x.audio_seg || 0) / 60)} min${x.errores ? ` · ${x.errores} error${x.errores > 1 ? "es" : ""}` : ""}</span><span>${esc(x.ultima || "")}</span></div></div></div>`).join("")}</div>` : `<div class="empty" style="border:0">Todavía nadie ha dictado notas.</div>`}</div>`;
+    const models = `<div class="card"><h3>Por modelo</h3>${(R.por_modelo || []).length ? (R.por_modelo).map((x) => `<div class="row between small" style="padding:8px 0;border-top:1px solid var(--line);gap:8px"><span class="ellipsis">${esc(x.modelo)}</span>
+        <span class="num muted">${n(x.notas)} nota${x.notas !== 1 ? "s" : ""} · ${kTok(x.tokens)}${x.agotados ? ` · ${x.agotados} agot.` : ""}${x.errores ? ` · ${x.errores} err.` : ""}</span></div>`).join("") : `<div class="empty" style="border:0">Sin llamadas en el periodo.</div>`}</div>`;
+    const EST = { ok: ["ok", "Bien"], error: ["bad", "Error"], agotado: ["warn", "Agotado"], no_disponible: ["", "No disponible"], reservada: ["warn", "En curso"] };
+    const last = `<div class="card"><h3>Últimas llamadas</h3>${(R.ultimas || []).length ? R.ultimas.map((x) => `<div style="padding:8px 0;border-top:1px solid var(--line)">
+        <div class="row between small" style="gap:8px"><span class="bold ellipsis">${esc(x.nombre || "—")}</span><span class="status ${EST[x.estado]?.[0] || ""}">${EST[x.estado]?.[1] || esc(x.estado)}</span></div>
+        <div class="xs muted">${esc(x.cuando)} · ${esc(x.modelo)}${x.tokens ? ` · ${n(x.tokens)} tokens` : ""}${x.audio_seg ? ` · ${Math.round(x.audio_seg)} s de audio` : ""}${x.ms ? ` · ${(x.ms / 1000).toFixed(1)} s` : ""}</div>
+        ${x.error ? `<div class="xs" style="color:var(--brick);margin-top:2px">${esc(x.error)}</div>` : ""}</div>`).join("") : `<div class="empty" style="border:0">Sin llamadas todavía.</div>`}</div>`;
+    const cfg = `<div class="card"><h3>${icon("key", "sm")} Modelos y límites</h3>
+      <div class="xs muted">Un modelo por línea, en el orden en que se usan: <b>modelo, por minuto, por día</b>. Pon primero los de cupo grande (Flash-Lite).</div>
+      <textarea class="textarea" id="ia-models" style="min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:13px;margin-top:8px">${esc((R.modelos || []).map((m) => `${m.modelo}, ${m.rpm}, ${m.rpd}`).join("\n"))}</textarea>
+      <label class="field"><span>Notas de voz por persona al día</span><input class="input num" id="ia-max" type="number" min="1" max="1000" value="${R.max_dia || 40}"></label>
+      <div class="grid g2m" style="margin-top:14px"><button class="btn ghost" data-act="ia-unblock">${icon("refresh", "sm")}Reintentar bloqueados</button><button class="btn" data-act="ia-save">Guardar</button></div></div>`;
+    return `${R.demo ? `<div class="demo-note" style="margin-top:14px">Demo: datos de consumo de ejemplo.</div>` : ""}${kpis}
+      <div class="grid g2" style="margin-top:14px;align-items:start"><div class="stack-col">${cap}${chart}${cfg}</div><div class="stack-col">${people}${models}${last}</div></div>`;
   }
 
   // Configuración del correo (flujo de Power Automate)
@@ -3034,10 +3573,11 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
         ${accSelect()}
         <label class="field"><span>Cliente</span><input class="input" data-bind="client" value="${esc(m.client || "")}" placeholder="Nombre del cliente o cuenta" ${ro}></label>
         <label class="field"><span>Objetivo específico</span><textarea class="textarea" data-bind="title" placeholder="Ej. Obtener orden de compra de la fase 1 antes del 30/09" ${ro}>${esc(m.title || "")}</textarea></label>
-        <label class="field"><span>Notas</span><textarea class="textarea" style="min-height:60px" data-bind="objective" placeholder="Detalle opcional" ${ro}>${esc(m.objective || "")}</textarea></label>
+        <label class="field"><span>Detalle</span><textarea class="textarea" style="min-height:60px" data-bind="objective" placeholder="Detalle opcional (las notas de la visita van abajo)" ${ro}>${esc(m.objective || "")}</textarea></label>
         <label class="field"><span>Fecha (opcional)</span><input class="input" type="date" data-bind="due_date" value="${esc(m.due_date || "")}" ${ro}></label>
         ${!isNew ? `<div class="field"><span>Estado</span><div class="seg">${Object.entries(STATUS).map(([k, l]) => `<button class="${m.status === k ? "on" : ""} ${k === "en_progreso" ? "olive" : ""}" data-act="set" data-k="status" data-v="${k}" ${ro}>${l}</button>`).join("")}</div></div>` : ""}
         ${m.task_type === "visita" ? `<button class="btn soft block" style="margin-top:16px" data-act="checklist">${icon("clip", "sm")}Checklist de preparación de visita · ${pctTxt(checklistPct(m.checklist))}</button>` : ""}
+        ${isNew ? `<div class="notes-box"><div class="row" style="gap:8px">${icon("mic", "sm")}<span class="small muted">Después de crear la actividad podrás dictar notas con el micrófono.</span></div></div>` : notesBlock(m, editable)}
         ${err ? `<div class="error-msg">${esc(err)}</div>` : ""}`;
       },
       foot: () => editable
@@ -3047,6 +3587,26 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       actions: {
         set: (el) => { m[el.dataset.k] = el.dataset.num ? Number(el.dataset.v) : el.dataset.v; SHEET.refresh(); },
         checklist: () => openChecklistSheet(m, (ck, status) => { m.checklist = ck; if (status) m.status = status; openTaskSheetResume(); }),
+        // Notas
+        "note-voice": () => openRecorder(m, (nota, r) => { noteSaved(m, nota, r); SHEET.refresh(); }),
+        "note-write": () => { m._draft = ""; SHEET.refresh(); setTimeout(() => $("#note-draft")?.focus(), 50); },
+        "note-cancel": () => { m._draft = null; SHEET.refresh(); },
+        "note-save": async (el) => {
+          const txt = ($("#note-draft")?.value || "").trim(); if (!txt) return;
+          el.disabled = true;
+          try { const n = await API.addNote(m.id, txt); m.notas = [...(m.notas || []).filter((x) => x.id !== n.id), n]; m._draft = null; syncTaskNotes(m); SHEET.refresh(); toast("Nota guardada"); }
+          catch (e) { el.disabled = false; toast(e.message, true); }
+        },
+        "note-del": async (el) => {
+          if (!(await confirmBox("¿Borrar esta nota?"))) return;
+          try { await API.deleteNote(m.id, el.dataset.id); m.notas = (m.notas || []).filter((x) => x.id !== el.dataset.id); syncTaskNotes(m); SHEET.refresh(); } catch (e) { toast(e.message, true); }
+        },
+        "note-step": (el) => {
+          const n = (m.notas || []).find((x) => x.id === el.dataset.id); const step = n?.proximos_pasos?.[+el.dataset.i]; if (!step) return;
+          closeSheet();
+          const nw = Math.min(D.weeksOfMonth(m.month).length, (m.week_no || S.week) + 1);
+          openTaskSheet(null, { owner_id: m.owner_id, account_id: m.account_id || null, client: m.client || "", task_type: "seguimiento", title: step, month: m.month, period: "semanal", week_no: nw });
+        },
         delete: async () => {
           if (!(await confirmBox("¿Eliminar esta actividad?"))) return;
           try { await API.deleteTask(task.id); S.tasks = S.tasks.filter((t) => t.id !== task.id); closeSheet(); render(); toast("Actividad eliminada"); } catch (e) { toast(e.message, true); }
@@ -3343,6 +3903,17 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     week: (el) => { S.week = Number(el.dataset.no); render(); },
     goto: (el) => go(el.dataset.to),
     "open-person": (el) => go("#/agenda/" + el.dataset.id),
+    guide: (el) => {
+      const k = el.dataset.k, visible = !guideSeen[k] || S.guideOpen[k];
+      if (visible) { guideSeen[k] = 1; S.guideOpen[k] = false; try { localStorage.setItem("ruta_guias", JSON.stringify(guideSeen)); } catch (_) { /* noop */ } }
+      else S.guideOpen[k] = true;
+      render(); if (!visible) window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    "guide-ok": (el) => { guideSeen[el.dataset.k] = 1; S.guideOpen[el.dataset.k] = false; try { localStorage.setItem("ruta_guias", JSON.stringify(guideSeen)); } catch (_) { /* noop */ } render(); },
+    "voice-task": (el) => {
+      const t = S.tasks.find((x) => x.id === el.dataset.id); if (!t) return;
+      openRecorder(t, (nota, r) => { noteSaved(t, nota, r); render(); });
+    },
     "new-task": (el) => openTaskSheet(null, {
       ...(el.dataset.period ? { period: el.dataset.period } : {}),
       ...(el.dataset.week ? { week_no: Number(el.dataset.week) } : {}),
@@ -3417,7 +3988,21 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     "new-risk": () => openRiskSheet(null),
     "edit-risk": (el) => { const r = (planOf(subject().id)?.plan_risks || []).find((x) => x.id === el.dataset.id); r && openRiskSheet(r); },
     "team-mode": (el) => { S.teamMode = el.dataset.m; render(); },
-    "admin-tab": (el) => { S.adminTab = el.dataset.t; if (el.dataset.t === "mail") S.mail = null; render(); },
+    "admin-tab": (el) => { S.adminTab = el.dataset.t; if (el.dataset.t === "mail") S.mail = null; if (el.dataset.t === "ia") S.ia = null; render(); },
+    "ia-refresh": () => { S.ia = null; render(); },
+    "ia-days": (el) => { S.iaDias = Number(el.dataset.d); S.ia = null; render(); },
+    "ia-save": async (el) => {
+      const lines = $("#ia-models").value.split("\n").map((l) => l.trim()).filter(Boolean);
+      const modelos = []; for (const l of lines) { const [modelo, rpm, rpd] = l.split(/[,;\t]+/).map((x) => x.trim()); if (!modelo || !(Number(rpm) > 0) || !(Number(rpd) > 0)) return toast(`Revisa la línea: «${l}». Debe ser: modelo, por minuto, por día`, true); modelos.push({ modelo: modelo.toLowerCase(), rpm: Number(rpm), rpd: Number(rpd) }); }
+      el.disabled = true;
+      try { S.ia = await API.admin("ia_save", { modelos, max_dia: Number($("#ia-max").value) || 40 }); render(); toast("Configuración de IA guardada"); }
+      catch (e) { el.disabled = false; toast(e.message, true); }
+    },
+    "ia-unblock": async (el) => {
+      el.disabled = true;
+      try { S.ia = await API.admin("ia_save", { desbloquear: true }); render(); toast("Los modelos bloqueados se volverán a intentar"); }
+      catch (e) { el.disabled = false; toast(e.message, true); }
+    },
     "mail-refresh": () => { S.mail = null; render(); },
     "mail-save": async (el) => {
       el.disabled = true;
@@ -3580,6 +4165,7 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
   let lastNet = null;
   function renderNet(st) {
     lastNet = st || lastNet;
+    if (lastNet) S.netPendingVoice = lastNet.voicePending || 0;
     const slot = $("#net-slot");
     if (!slot || !lastNet || !S.me) return;
     const n = lastNet.pending, pl = (k) => `${k} cambio${k > 1 ? "s" : ""}`;
