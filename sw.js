@@ -3,7 +3,7 @@
 //  Guarda la app en el teléfono para que abra aunque no haya internet.
 //  Súbelo a GitHub junto a index.html (misma carpeta). No hay que editarlo.
 // =====================================================================
-const CACHE = "ruta-comercial-v7";
+const CACHE = "ruta-comercial-v8";
 const CORE = ["./", "./index.html"];
 
 self.addEventListener("install", (e) => {
