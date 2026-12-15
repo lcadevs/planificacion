@@ -831,6 +831,33 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
 .ai-week { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 10px; background: var(--surface); }
 .ai-week ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.45; } .ai-week li { margin: 3px 0; }
 
+/* ---- Junko (chatbot) ---- */
+#junko-root { position: fixed; z-index: 70; inset: auto 0 0 auto; pointer-events: none; }
+.junko-bubble { pointer-events: auto; position: fixed; right: 18px; bottom: calc(var(--nav-h) + var(--safe-b) + 88px); display: inline-flex; align-items: center; gap: 8px;
+  height: 52px; padding: 0 18px 0 14px; border: 0; border-radius: 26px; color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+  background: linear-gradient(135deg, var(--green), var(--sky)); box-shadow: 0 10px 28px rgba(29, 79, 145, .38); transition: transform .15s; }
+.junko-bubble:hover { transform: translateY(-2px); }
+#junko-root.open .junko-bubble-lbl { display: none; } #junko-root.open .junko-bubble { padding: 0 15px; }
+#junko-root.no-bubble .junko-bubble { display: none; }
+.junko-panel { pointer-events: auto; position: fixed; display: none; flex-direction: column; background: var(--surface); overflow: hidden;
+  left: 0; right: 0; top: 0; bottom: calc(var(--nav-h) + var(--safe-b)); border-radius: 0; box-shadow: none; }
+#junko-root.open .junko-panel { display: flex; }
+.junko-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); flex: none; padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
+.junko-ava { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--green), var(--sky)); flex: none; }
+.junko-body { flex: 1; position: relative; min-height: 0; }
+.junko-frame { width: 100%; height: 100%; border: 0; display: block; background: var(--surface); }
+.junko-off { display: none; position: absolute; inset: 0; place-content: center; justify-items: center; gap: 6px; text-align: center; color: var(--ink-2); }
+#junko-root.offline .junko-off { display: grid; } #junko-root.offline .junko-frame { visibility: hidden; }
+#junko-root.open:not(.page) .junko-bubble { display: none; }
+#junko-root [hidden] { display: none !important; }
+@media (min-width: 900px) {
+  .junko-bubble { right: 18px; }
+  #junko-root:not(.page) .junko-panel { left: auto; top: auto; right: 24px; bottom: 24px; width: 400px; height: min(700px, calc(100vh - 48px));
+    border-radius: 18px; border: 1px solid var(--line); box-shadow: var(--shadow-lg); }
+  #junko-root.page .junko-panel { left: 240px; bottom: 0; }
+}
+.junko-page-ph { min-height: 60vh; }
+
   </style>
 </head>
 <body>
@@ -1479,6 +1506,9 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         needOnline("guardar las metas");
         return call("rc_cuenta_actualizar", { p_id: id, p_cambios: patch });
       },
+      async getJunko() {
+        return cachedRead(() => cache.junko, (d) => (cache.junko = d), () => call("rc_junko"), "del chat");
+      },
       async getCatalogs() {
         return cachedRead(() => cache.cat, (d) => (cache.cat = d), () => call("rc_catalogos"), "de los catálogos");
       },
@@ -1514,6 +1544,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           case "ia_report": return call("rc_admin_ia", { p_dias: p.dias || 30 });
           case "dash_save": return call("rc_admin_dashboard_guardar", { p_d: { id: p.id || null, nombre: p.nombre, url: p.url, roles: p.roles, orden: p.orden ?? null, activo: p.activo !== false } });
           case "dash_delete": return call("rc_admin_dashboard_eliminar", { p_id: p.id });
+          case "junko_save": { const r = await call("rc_admin_junko_guardar", { p_j: p }); cache.junko = r; saveCache(); return r; }
           case "cat_save": { const r = await call("rc_admin_catalogos_guardar", { p_cat: p }); cache.cat = r; saveCache(); return r; }
           case "ia_save": return call("rc_admin_ia_guardar", { p_modelos: p.modelos || null, p_max_dia: p.max_dia || null, p_desbloquear: !!p.desbloquear, p_max_resumen: p.max_resumen || null, p_max_plan: p.max_plan || null });
           case "set_active": return call("rc_admin_activo", { p_id: p.user_id, p_activo: !!p.active });
@@ -1750,6 +1781,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         return clone({ ...a, account_sales: (db.sales || []).filter((x) => x.account_id === a.id).map((x) => ({ month: x.month, amount: x.amount })) });
       },
       async getCatalogs() { return clone(db.cat || DEMO_CAT); },
+      async getJunko() { return clone(db.junko || { url: "https://www.chatbase.com/chatbot-iframe/BT12_R8nT4sqzSiqEA2eo", nombre: "Junko", activo: true, burbuja: true }); },
       async listDashboards() {
         db.dash = db.dash || [
           { id: id(), nombre: "Seguimiento comercial", url: "https://app.powerbi.com/reportEmbed?reportId=demo-1", roles: ["director_general", "director", "gerente"], orden: 1, activo: true },
@@ -1911,6 +1943,10 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           if (ex) Object.assign(ex, { nombre: b.nombre, url: b.url, roles: b.roles, orden: b.orden ?? ex.orden, activo: b.activo !== false });
           else db.dash.push({ id: id(), nombre: b.nombre, url: b.url, roles: b.roles, orden: db.dash.length + 1, activo: b.activo !== false });
           save(); return { ok: true };
+        }
+        if (action === "junko_save") {
+          if (b.url && !/^https:\/\//i.test(b.url)) throw new Error("El enlace del chat debe empezar con https://");
+          db.junko = { url: b.url || "", nombre: (b.nombre || "Junko").slice(0, 30), activo: !!b.activo && !!b.url, burbuja: b.burbuja !== false }; save(); return clone(db.junko);
         }
         if (action === "cat_save") {
           const used = new Set((db.accounts || []).map((a) => a.quadrant).filter(Boolean)), usedT = new Set((db.tasks || []).map((t) => t.task_type));
@@ -2520,7 +2556,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
   }
   async function loadDashboards() { try { S.dash = await API.listDashboards(); } catch (_) { S.dash = S.dash || []; } }
   async function loadCatalogs() { try { applyCatalog(await API.getCatalogs()); } catch (_) { /* se quedan los valores de siempre */ } }
-  async function reloadAll() { S.accounts = {}; await Promise.all([loadProfiles(), loadCatalogs()]); await Promise.all([loadMonth(), loadDashboards()]); }
+  async function reloadAll() { S.accounts = {}; await Promise.all([loadProfiles(), loadCatalogs()]); await Promise.all([loadMonth(), loadDashboards(), loadJunko()]); }
 
   async function setMonth(delta) {
     S.month = D.addMonths(S.month, delta);
@@ -2549,14 +2585,15 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
   function renderLoading() { const v = $("#view"); if (v) v.innerHTML = `<div class="spinner"></div>`; }
 
   function render() {
-    if (!S.me) return renderLogin();
+    if (!S.me) { junkoSync(); return renderLogin(); }
     if (S.me.must_change_password) return renderForcePassword();
     if (S.route === "team") S.route = "home";
     if (S.route === "admin" && !S.me.is_admin) S.route = "home";
     if (S.route === "uploads" && !canUpload()) S.route = "home";
     if (S.route === "goals" && !canUpload()) S.route = "home";
     if (S.route === "seg" && !hasTeam()) S.route = "home";
-    const views = { home: viewHome, agenda: viewAgenda, accounts: viewAccounts, account: viewAccount, plan: viewPlan, goals: viewGoals, seg: viewSeguimiento, bi: viewDashboards, uploads: viewUploads, admin: viewAdmin, profile: viewProfile };
+    if (S.route === "junko" && !junkoOn()) S.route = "home";
+    const views = { home: viewHome, agenda: viewAgenda, accounts: viewAccounts, account: viewAccount, plan: viewPlan, goals: viewGoals, seg: viewSeguimiento, bi: viewDashboards, junko: viewJunko, uploads: viewUploads, admin: viewAdmin, profile: viewProfile };
     const view = (views[S.route] || viewHome)();
     // Vendedor: agenda, cuentas, plan del mes. Jefes: equipo primero.
     const team = hasTeam();
@@ -2564,6 +2601,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       team ? ["home", "users", "Equipo"] : ["home", "calendar", "Agenda"], ...(team ? [["seg", "pulse", "Seguimiento"]] : []), ["accounts", "briefcase", "Cuentas"], ["plan", "map", "Plan del mes"],
       ...(canUpload() ? [["goals", "target", "Metas"]] : []),
       ...((S.dash || []).some((d) => d.activo !== false && d.roles?.includes(S.me.role)) ? [["bi", "chart", "Dashboards Power BI"]] : []),
+      ...(junkoOn() ? [["junko", "chat", esc(junkoName())]] : []),
       ...(canUpload() ? [["uploads", "upload", "Cargas"]] : []),
       ...(team && accountsOf(S.me.id, yearOf(S.month)).length ? [["agenda", "calendar", "Mi agenda"]] : []),
       ...(S.me.is_admin ? [["admin", "shield", "Admin"]] : []),
@@ -2588,6 +2626,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
 
   function afterRender() {
     renderNet();
+    junkoSync();
     const sel = $(".weeks .wk.sel");
     if (sel) sel.scrollIntoView({ block: "nearest", inline: "center" });
   }
@@ -4389,6 +4428,73 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     it[f] = el.type === "checkbox" ? el.checked : el.value;
   }
 
+  // ---------------------------------------------------------------
+  //  Junko (chatbot): sección del menú + burbuja flotante en todas las pantallas.
+  //  El chat vive fuera de la app (en <body>) para no perder la conversación al cambiar de pantalla.
+  // ---------------------------------------------------------------
+  const junkoOn = () => !!(S.me && S.junko && S.junko.activo !== false && S.junko.url);
+  const junkoName = () => (S.junko && S.junko.nombre) || "Junko";
+  async function loadJunko() { try { S.junko = await API.getJunko(); } catch (_) { S.junko = S.junko || null; } }
+  // acepta el enlace o el código <iframe ...> completo que da Chatbase
+  const junkoUrlFrom = (txt) => { const t = String(txt || "").trim(); const m = t.match(/src\s*=\s*["']([^"']+)["']/i); return (m ? m[1] : t).trim(); };
+
+  function junkoSync() {
+    let root = document.getElementById("junko-root");
+    if (!junkoOn()) { if (root) root.remove(); S.junkoOpen = false; return; }
+    if (!root) {
+      root = document.createElement("div"); root.id = "junko-root";
+      root.innerHTML = `<button class="junko-bubble" type="button" aria-label="Abrir chat">${icon("chat")}<span class="junko-bubble-lbl"></span></button>
+        <section class="junko-panel" role="dialog" aria-modal="false">
+          <header class="junko-head"><span class="junko-ava">${icon("spark", "sm")}</span>
+            <div class="grow" style="min-width:0"><div class="bold junko-title"></div><div class="xs muted">Asistente de Legrand Centro América, Ecuador y Caribe</div></div>
+            <button class="icon-btn sm junko-full" type="button" aria-label="Abrir en pantalla completa" title="Abrir como sección">${icon("external", "sm")}</button>
+            <button class="icon-btn sm junko-close" type="button" aria-label="Cerrar chat">${icon("x", "sm")}</button></header>
+          <div class="junko-body"><div class="junko-off">${icon("cloudOff")}<div class="bold">Sin conexión</div><div class="small muted">El chat necesita internet.</div></div>
+            <iframe class="junko-frame" title="Chat" allow="microphone; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+        </section>`;
+      document.body.appendChild(root);
+      root.querySelector(".junko-bubble").addEventListener("click", () => { S.junkoOpen = !S.junkoOpen; junkoSync(); });
+      root.querySelector(".junko-close").addEventListener("click", () => { S.junkoOpen = false; junkoSync(); });
+      root.querySelector(".junko-full").addEventListener("click", () => { S.junkoOpen = false; go("#/junko"); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.junkoOpen && S.route !== "junko") { S.junkoOpen = false; junkoSync(); } });
+    }
+    const page = S.route === "junko";
+    const open = page || !!S.junkoOpen;
+    const frame = root.querySelector(".junko-frame");
+    // el chat se carga la primera vez que se abre (no consume nada si nadie lo usa)
+    if (open && frame.dataset.src !== S.junko.url && navigator.onLine) { frame.src = S.junko.url; frame.dataset.src = S.junko.url; }
+    root.querySelector(".junko-title").textContent = junkoName();
+    root.querySelector(".junko-bubble-lbl").textContent = junkoName();
+    root.querySelector(".junko-bubble").setAttribute("aria-label", (S.junkoOpen ? "Cerrar " : "Abrir ") + junkoName());
+    root.classList.toggle("open", open);
+    root.classList.toggle("page", page);
+    root.classList.toggle("no-bubble", page || S.junko.burbuja === false);
+    root.classList.toggle("offline", !navigator.onLine && !frame.dataset.src);
+    root.querySelector(".junko-close").hidden = page;
+    root.querySelector(".junko-full").hidden = page;
+  }
+  // la sección del menú: el chat de arriba se acomoda sobre esta pantalla
+  function viewJunko() { return `<div class="junko-page-ph" aria-hidden="true"></div>`; }
+
+  // Admin → Junko
+  function junkoAdmin() {
+    const j = S.junkoEdit || (S.junkoEdit = { url: S.junko?.url || "", nombre: S.junko?.nombre || "Junko", activo: S.junko ? S.junko.activo !== false : true, burbuja: S.junko ? S.junko.burbuja !== false : true });
+    return `<div class="grid g2" style="margin-top:14px;align-items:start">
+      <div class="card"><h3>${icon("chat", "sm")} Chat ${esc(j.nombre || "Junko")}</h3>
+        <div class="xs muted" style="margin:-4px 0 6px">El chatbot de Chatbase que ven todos los usuarios: como sección del menú y como burbuja en la esquina de cada pantalla.</div>
+        <label class="field"><span>Nombre en el menú</span><input class="input" id="jk-nombre" value="${esc(j.nombre || "")}" maxlength="30" placeholder="Junko"></label>
+        <label class="field"><span>Enlace del chat</span><textarea class="textarea" id="jk-url" style="min-height:72px" placeholder="https://www.chatbase.com/chatbot-iframe/...">${esc(j.url || "")}</textarea></label>
+        <div class="xs muted" style="margin-top:6px">Puedes pegar el enlace o el código <code>&lt;iframe&gt;</code> completo que da Chatbase: la app toma el enlace sola.</div>
+        <label class="row" style="gap:8px;margin-top:14px"><input type="checkbox" id="jk-activo" ${j.activo ? "checked" : ""}><span class="small">Mostrar <b>${esc(j.nombre || "Junko")}</b> en el menú</span></label>
+        <label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="jk-burbuja" ${j.burbuja ? "checked" : ""}><span class="small">Mostrar la burbuja de chat en todas las pantallas</span></label>
+        <div class="form-actions"><button class="btn ghost" data-act="jk-test">Probar enlace</button><button class="btn" data-act="jk-save">${icon("check", "sm")}Guardar</button></div></div>
+      <div class="card"><h3>Datos útiles</h3><ul class="ai-ul">
+        <li>Lo que la gente escribe en el chat va directo a Chatbase; la app no lo guarda ni lo lee.</li>
+        <li>Las respuestas, el entrenamiento y el consumo del bot se manejan en el panel de Chatbase.</li>
+        <li>Si cambias de bot, pega aquí el enlace nuevo: los usuarios lo ven la próxima vez que abran la app.</li>
+        <li>Para quitarlo, desmarca las dos casillas o borra el enlace.</li></ul></div></div>`;
+  }
+
   // Admin → Dashboards
   function dashAdmin() {
     const list = (S.dash || []).slice().sort((a, b) => a.orden - b.orden);
@@ -4445,13 +4551,14 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
 
     return `<header class="topbar"><div class="grow"><h1>Administración</h1><div class="sub">Usuarios, correo, IA, dashboards y catálogos</div></div>
       <button class="btn" data-act="new-user">${icon("plus", "sm")}<span>Usuario</span></button></header>
-      <div class="seg admin-tabs" style="max-width:900px"><button class="${S.adminTab === "users" ? "on" : ""}" data-act="admin-tab" data-t="users">${icon("users", "sm")} Usuarios</button>
+      <div class="seg admin-tabs" style="max-width:1000px"><button class="${S.adminTab === "users" ? "on" : ""}" data-act="admin-tab" data-t="users">${icon("users", "sm")} Usuarios</button>
         <button class="${S.adminTab === "org" ? "on" : ""}" data-act="admin-tab" data-t="org">${icon("tree", "sm")} Organigrama</button>
         <button class="${S.adminTab === "mail" ? "on" : ""}" data-act="admin-tab" data-t="mail">${icon("mail", "sm")} Correo</button>
         <button class="${S.adminTab === "ia" ? "on" : ""}" data-act="admin-tab" data-t="ia">${icon("spark", "sm")} IA</button>
         <button class="${S.adminTab === "dash" ? "on" : ""}" data-act="admin-tab" data-t="dash">${icon("chart", "sm")} Dashboards</button>
-        <button class="${S.adminTab === "cat" ? "on" : ""}" data-act="admin-tab" data-t="cat">${icon("clip", "sm")} Catálogos</button></div>
-      ${S.adminTab === "users" ? users : S.adminTab === "org" ? org : S.adminTab === "ia" ? iaAdmin() : S.adminTab === "dash" ? dashAdmin() : S.adminTab === "cat" ? catAdmin() : mailAdmin()}`;
+        <button class="${S.adminTab === "cat" ? "on" : ""}" data-act="admin-tab" data-t="cat">${icon("clip", "sm")} Catálogos</button>
+        <button class="${S.adminTab === "junko" ? "on" : ""}" data-act="admin-tab" data-t="junko">${icon("chat", "sm")} ${esc(junkoName())}</button></div>
+      ${S.adminTab === "users" ? users : S.adminTab === "org" ? org : S.adminTab === "ia" ? iaAdmin() : S.adminTab === "dash" ? dashAdmin() : S.adminTab === "cat" ? catAdmin() : S.adminTab === "junko" ? junkoAdmin() : mailAdmin()}`;
   }
 
   // Consumo de IA: capacidad de hoy por modelo y uso por día, persona y modelo
@@ -5259,7 +5366,15 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     "new-risk": () => openRiskSheet(null),
     "edit-risk": (el) => { const r = (planOf(subject().id)?.plan_risks || []).find((x) => x.id === el.dataset.id); r && openRiskSheet(r); },
     "team-mode": (el) => { S.teamMode = el.dataset.m; render(); },
-    "admin-tab": (el) => { S.adminTab = el.dataset.t; if (el.dataset.t === "mail") S.mail = null; if (el.dataset.t === "ia") S.ia = null; render(); },
+    "admin-tab": (el) => { S.adminTab = el.dataset.t; if (el.dataset.t === "mail") S.mail = null; if (el.dataset.t === "ia") S.ia = null; if (el.dataset.t === "junko") S.junkoEdit = null; render(); },
+    "jk-test": () => { const u = junkoUrlFrom($("#jk-url").value); if (!/^https:\/\//i.test(u)) return toast("El enlace debe empezar con https://", true); window.open(u, "_blank", "noopener"); },
+    "jk-save": async (el) => {
+      const j = { url: junkoUrlFrom($("#jk-url").value), nombre: $("#jk-nombre").value.trim() || "Junko", activo: $("#jk-activo").checked, burbuja: $("#jk-burbuja").checked };
+      if (j.url && !/^https:\/\//i.test(j.url)) return toast("El enlace debe empezar con https://", true);
+      el.disabled = true;
+      try { S.junko = await API.admin("junko_save", j); S.junkoEdit = null; render(); toast(`${junkoName()} guardado`); }
+      catch (e) { el.disabled = false; toast(e.message, true); }
+    },
     "ia-refresh": () => { S.ia = null; render(); },
     "ia-days": (el) => { S.iaDias = Number(el.dataset.d); S.ia = null; render(); },
     "ia-save": async (el) => {
@@ -5457,6 +5572,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
   let lastNet = null;
   function renderNet(st) {
     lastNet = st || lastNet;
+    if (st) junkoSync();
     if (lastNet) S.netPendingVoice = lastNet.voicePending || 0;
     const slot = $("#net-slot");
     if (!slot || !lastNet || !S.me) return;
