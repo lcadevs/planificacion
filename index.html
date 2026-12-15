@@ -2591,14 +2591,13 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     if (S.route === "admin" && !S.me.is_admin) S.route = "home";
     if (S.route === "uploads" && !canUpload()) S.route = "home";
     if (S.route === "goals" && !canUpload()) S.route = "home";
-    if (S.route === "seg" && !hasTeam()) S.route = "home";
     if (S.route === "junko" && !junkoOn()) S.route = "home";
     const views = { home: viewHome, agenda: viewAgenda, accounts: viewAccounts, account: viewAccount, plan: viewPlan, goals: viewGoals, seg: viewSeguimiento, bi: viewDashboards, junko: viewJunko, uploads: viewUploads, admin: viewAdmin, profile: viewProfile };
     const view = (views[S.route] || viewHome)();
     // Vendedor: agenda, cuentas, plan del mes. Jefes: equipo primero.
     const team = hasTeam();
     const nav = [
-      team ? ["home", "users", "Equipo"] : ["home", "calendar", "Agenda"], ...(team ? [["seg", "pulse", "Seguimiento"]] : []), ["accounts", "briefcase", "Cuentas"], ["plan", "map", "Plan del mes"],
+      team ? ["home", "users", "Equipo"] : ["home", "calendar", "Agenda"], ["seg", "pulse", team ? "Seguimiento" : "Mi seguimiento"], ["accounts", "briefcase", "Cuentas"], ["plan", "map", "Plan del mes"],
       ...(canUpload() ? [["goals", "target", "Metas"]] : []),
       ...((S.dash || []).some((d) => d.activo !== false && d.roles?.includes(S.me.role)) ? [["bi", "chart", "Dashboards Power BI"]] : []),
       ...(junkoOn() ? [["junko", "chat", esc(junkoName())]] : []),
@@ -2696,6 +2695,10 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       "La meta del mes y las visitas salen solas de tus cuentas.",
       "Toca <b>S1 … S5</b> para programar cada visita pendiente en su semana.",
       "Anota la ubicación principal, la acción corporativa de cada semana y los riesgos."] },
+    segv: { illu: "team", t: "Mi seguimiento", steps: [
+      "Arriba ves cómo vas: venta contra meta (y lo esperado a la fecha), visitas del mes, cuentas prioritarias sin visita, actividades vencidas y riesgos.",
+      "Las gráficas muestran tu venta acumulada contra la meta y tus visitas mes a mes; abajo, las cuentas que más se atrasan.",
+      "<b>Conclusiones IA</b> resume cómo vas y te sugiere qué hacer. Cambia de mes con las flechas."] },
     seg: { illu: "team", t: "Seguimiento del equipo", steps: [
       "Arriba ves cómo va todo tu equipo: venta contra meta, visitas, cuentas clave sin visita, actividades vencidas y riesgos.",
       "Toca una persona de la tabla para bajar a su equipo; con la ruta de arriba vuelves a subir.",
@@ -3834,6 +3837,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
   const teamIdsOf = (p) => [p.id, ...descendants(p.id).map((x) => x.id)];
 
   function segScope() {
+    if (!hasTeam()) return { root: S.me, self: true, name: "Mi seguimiento", ids: [S.me.id], kids: [] };
     const subs = subordinates();
     const rid = S.route === "seg" ? S.param : null;
     const root = rid && S.by[rid] && canSee(rid) && rid !== S.me.id ? S.by[rid] : null;
@@ -3988,10 +3992,11 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           </div><div class="xs muted" style="margin-top:10px">Generado con IA a partir de los datos de esta pantalla. Revísalo antes de tomar decisiones.</div></div>` : "";
 
     const hasData = accs.length || sm.tasks.length;
-    return `<header class="topbar"><div class="grow"><h1>Seguimiento</h1><div class="sub">${esc(sc.name)} · ${sc.ids.length} persona${sc.ids.length !== 1 ? "s" : ""} · ${accs.length} cuentas</div></div>${helpBtn("seg")}${monthSwitch()}</header>
-      ${guideCard("seg")}
-      <div class="row between wrap" style="gap:10px;margin-bottom:12px"><div class="row wrap" style="gap:8px;min-width:0">${segCrumbs(sc.root)}
-        <select class="select" id="seg-person" style="width:auto;min-width:200px" aria-label="Ver a una persona"><option value="">Filtrar por persona…</option>${subordinates().slice().sort((a, b) => a.full_name.localeCompare(b.full_name)).map((p) => `<option value="${p.id}" ${sc.root?.id === p.id ? "selected" : ""}>${esc(p.full_name)} · ${esc(p.job_title || ROLE[p.role])}</option>`).join("")}</select></div>
+    const gk = sc.self ? "segv" : "seg";
+    return `<header class="topbar"><div class="grow"><h1>${sc.self ? "Mi seguimiento" : "Seguimiento"}</h1><div class="sub">${sc.self ? `Cómo vas en ${mes} y en el año · ${accs.length} cuentas` : `${esc(sc.name)} · ${sc.ids.length} persona${sc.ids.length !== 1 ? "s" : ""} · ${accs.length} cuentas`}</div></div>${helpBtn(gk)}${monthSwitch()}</header>
+      ${guideCard(gk)}
+      <div class="row between wrap" style="gap:10px;margin-bottom:12px"><div class="row wrap" style="gap:8px;min-width:0">${sc.self ? "" : segCrumbs(sc.root)}
+        ${sc.self ? "" : `<select class="select" id="seg-person" style="width:auto;min-width:200px" aria-label="Ver a una persona"><option value="">Filtrar por persona…</option>${subordinates().slice().sort((a, b) => a.full_name.localeCompare(b.full_name)).map((p) => `<option value="${p.id}" ${sc.root?.id === p.id ? "selected" : ""}>${esc(p.full_name)} · ${esc(p.job_title || ROLE[p.role])}</option>`).join("")}</select>`}</div>
         <button class="btn sm ai-btn" data-act="seg-ai" ${!hasData || S.segAILoading ? "disabled" : ""}>${icon("spark", "sm")}${ai ? "Actualizar conclusiones" : "Conclusiones IA"}</button></div>
       ${aiCard}
       ${kpis}
@@ -4008,7 +4013,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         <div class="card"><h3>Riesgos abiertos</h3>${riskList}</div>
         <div class="card"><h3>Actividades vencidas</h3>${odList}</div>
       </div>
-      ${leafSeller ? `<div class="row" style="justify-content:center;margin-bottom:24px"><a class="btn ghost" href="#/agenda/${sc.root.id}">${icon("calendar", "sm")}Ver la agenda de ${esc(sc.root.full_name.split(" ")[0])}</a></div>` : ""}`;
+      ${leafSeller ? `<div class="row" style="justify-content:center;margin-bottom:24px"><a class="btn ghost" href="${sc.self ? "#/home" : "#/agenda/" + sc.root.id}">${icon("calendar", "sm")}${sc.self ? "Ir a mi agenda" : "Ver la agenda de " + esc(sc.root.full_name.split(" ")[0])}</a></div>` : ""}`;
   }
   // barra con marca de "esperado"
   const barExp = (pct, exp, cls = "") => `<div class="bar ${cls}" style="position:relative"><i style="width:${Math.round(clamp01(pct) * 100)}%"></i>${exp != null ? `<b class="bar-exp" style="left:${Math.round(clamp01(exp) * 100)}%" title="Esperado ${pctTxt(exp)}"></b>` : ""}</div>`;
@@ -4023,7 +4028,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       riesgos_abiertos: s.openRisks.length, riesgos_altos: s.highRisks.length, cuentas_rezagadas: s.behind.length }; };
     const leaf = sc.root && !sc.kids.length;
     return {
-      alcance: sc.name, mes: D.MES[monthNo(S.month) - 1] + " " + y, venta_cargada_hasta: sm.cutoff ? D.MES[sm.cutoff - 1] : "sin venta cargada",
+      alcance: sc.self ? `${S.me.full_name} (su propio avance, es vendedor)` : sc.name, mes: D.MES[monthNo(S.month) - 1] + " " + y, venta_cargada_hasta: sm.cutoff ? D.MES[sm.cutoff - 1] : "sin venta cargada",
       avance_del_mes_pct: p0(monthElapsed()),
       totales: { personas: sc.ids.length, cuentas: sm.accs.length, venta: r0(sm.ytd), meta: r0(sm.goal), venta_pct: p0(sm.pct), esperado_pct: sm.cutoff ? p0(sm.expected) : null,
         visitas_hechas: sm.done, visitas_que_tocan: sm.req, visitas_programadas: sm.planned, visitas_sin_programar: sm.due, clave_sin_visita: sm.keyDue.length,
