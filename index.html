@@ -714,6 +714,96 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
 .send-btn:hover { background: var(--green-600); }
 .t-head { margin-bottom: 4px; } .sheet .notes-box:first-of-type { margin-top: 10px; }
 
+/* ---- Metas del equipo (tabla editable) ---- */
+.g-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+.g-filters .select, .g-filters .input { min-height: 40px; }
+.g-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); margin-bottom: 90px; }
+.g-tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; }
+.g-tbl th { text-align: left; font-size: 12px; font-weight: 700; color: var(--ink-3); padding: 10px 8px; border-bottom: 1px solid var(--line); background: var(--surface-2); white-space: nowrap; position: sticky; top: 0; }
+.g-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.g-tbl tfoot td { background: var(--surface-2); border-bottom: 0; padding: 10px 8px; }
+.g-tbl tr.dirty td { background: var(--green-50); }
+.g-tbl tr.bad td { background: var(--brick-50); }
+.g-sticky { position: sticky; left: 0; z-index: 1; background: var(--surface); min-width: 210px; max-width: 260px; box-shadow: 1px 0 0 var(--line); }
+.g-tbl th.g-sticky { background: var(--surface-2); z-index: 2; }
+.g-tbl tr.dirty .g-sticky { background: var(--green-50); } .g-tbl tr.bad .g-sticky { background: var(--brick-50); }
+.g-in { width: 112px; min-height: 36px; border: 1px solid transparent; border-radius: 8px; background: transparent; padding: 4px 8px; font: inherit; color: var(--ink); text-align: right; }
+select.g-in { width: 124px; text-align: left; }
+.g-in:hover { border-color: var(--line); background: var(--surface-2); }
+.g-in:focus { outline: none; border-color: var(--green); background: var(--surface); box-shadow: 0 0 0 3px var(--green-100); }
+.g-in.chg { border-color: var(--green); background: var(--surface); font-weight: 700; color: var(--green); }
+.g-bar { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 12px + var(--safe-b)); transform: translate(-50%, 140%); opacity: 0; transition: .2s;
+  background: var(--ink); color: #fff; border-radius: 14px; padding: 10px 12px 10px 16px; display: flex; gap: 14px; align-items: center; box-shadow: var(--shadow-lg); z-index: 30; width: min(560px, calc(100% - 24px)); justify-content: space-between; flex-wrap: wrap; }
+.g-bar.show { transform: translate(-50%, 0); opacity: 1; }
+.g-bar .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
+@media (min-width: 900px) { .g-bar { bottom: 20px; left: calc(50% + 120px); } }
+
+/* ---- Dashboards ---- */
+.dash-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; scrollbar-width: none; }
+.dash-tabs button { flex: none; display: inline-flex; gap: 6px; align-items: center; border: 0; background: transparent; padding: 9px 14px; border-radius: 9px; font: inherit; font-weight: 600; color: var(--ink-2); white-space: nowrap; min-height: 40px; }
+.dash-tabs button.on { background: var(--green); color: #fff; }
+.dash-frame { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); box-shadow: var(--shadow); height: calc(100vh - 210px); min-height: 460px; }
+.dash-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.dash-demo { border: 1px dashed var(--line); border-radius: var(--radius); padding: 40px 20px; text-align: center; display: grid; gap: 8px; justify-items: center; background: var(--surface); }
+.dash-demo .illu { width: 160px; }
+.admin-tabs { overflow-x: auto; } .admin-tabs button { white-space: nowrap; }
+body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b)); }
+@media (min-width: 900px) { body:has(.g-bar.show) .toast { bottom: 96px; } }
+.g-in { width: 100px; } select.g-in { width: 118px; }
+
+/* ---- Seguimiento ---- */
+.crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; min-width: 0; }
+.crumb { border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-3); padding: 6px 8px; border-radius: 8px; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; min-height: 36px; }
+.crumb:hover { background: var(--surface-2); color: var(--ink); }
+.crumb.on { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.crumb-sep { color: var(--ink-3); display: inline-flex; }
+.ai-btn { background: linear-gradient(135deg, var(--green), var(--sky)); border: 0; }
+.seg-kpis { margin-bottom: 4px; }
+.seg-kpis .kpi.k-warn .k-v { color: var(--olive); } .seg-kpis .kpi.k-bad .k-v { color: var(--brick); }
+.seg-tbl-wrap { margin-bottom: 18px; }
+.seg-tbl td { padding: 10px 8px; }
+.seg-row { cursor: pointer; } .seg-row:hover td { background: var(--surface-2); } .seg-row:hover .g-sticky { background: var(--surface-2); }
+.avatar.sm { width: 32px; height: 32px; border-radius: 10px; font-size: 12px; flex: none; }
+.t-warn { color: var(--olive); font-weight: 700; } .t-bad { color: var(--brick); font-weight: 700; }
+.xs-chip { font-size: 11px; padding: 1px 6px; margin-left: 4px; }
+.seg-charts { margin-top: 14px; align-items: stretch; }
+.seg-charts .card h3 { margin: 0 0 8px; font-size: 15px; }
+.seg-chart { width: 100%; height: auto; display: block; }
+.seg-chart .grid-l { stroke: var(--line); stroke-width: 1; }
+.seg-chart .ax { font-size: 11px; fill: var(--ink-3); font-family: inherit; } .seg-chart .ax.cur { fill: var(--ink); font-weight: 700; } .seg-chart .ax.val { font-size: 10px; font-weight: 700; fill: var(--ink-2); }
+.seg-chart .l-meta { fill: none; stroke: var(--slate); stroke-width: 2; stroke-dasharray: 5 5; opacity: .7; }
+.seg-chart .l-real { fill: none; stroke: var(--green); stroke-width: 3; stroke-linejoin: round; } .seg-chart .l-real.bad { stroke: var(--brick); }
+.seg-chart .a-real { fill: var(--green); opacity: .08; }
+.seg-chart .d-real { fill: var(--surface); stroke: var(--green); stroke-width: 2; }
+.seg-chart .b-req { fill: var(--green-50); stroke: var(--green-100); stroke-dasharray: 3 3; }
+.seg-chart .b-done { fill: var(--green); } .seg-chart .b-done.warn { fill: var(--olive); } .seg-chart .b-done.bad { fill: var(--brick); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); margin-top: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; }
+.lg-real { background: var(--green); } .lg-meta { background: repeating-linear-gradient(90deg, var(--slate) 0 4px, transparent 4px 7px); }
+.lg-done { background: var(--green); height: 10px !important; } .lg-req { background: var(--green-50); border: 1px dashed var(--green-100); height: 10px !important; }
+.q-row { display: grid; grid-template-columns: minmax(120px, 1fr) 1fr 1fr; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.q-row:last-child { border-bottom: 0; }
+.q-name { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; } .q-name .xs { grid-column: 2; }
+.bar-exp { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); border-radius: 1px; opacity: .55; }
+.t-ico { width: 30px; height: 30px; border-radius: 9px; background: var(--surface-2); display: grid; place-items: center; color: var(--ink-2); flex: none; }
+.ai-card { margin-bottom: 14px; border: 1px solid var(--green-100); background: linear-gradient(180deg, var(--green-50), var(--surface) 70%); }
+.ai-card > .row svg, .ai-card .row > svg { color: var(--green); }
+.ai-head { font-size: 17px; font-weight: 700; margin: 12px 0 6px; line-height: 1.35; }
+.ai-cols { margin-top: 6px; }
+.ai-t { display: flex; gap: 6px; align-items: center; font-weight: 700; font-size: 13px; color: var(--green); margin-bottom: 4px; }
+.ai-t.bad { color: var(--brick); } .ai-t.ok { color: var(--ink-2); }
+.ai-cols ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.45; } .ai-cols li { margin: 4px 0; }
+.ai-skel { display: grid; gap: 8px; margin-top: 14px; } .ai-skel i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--line), var(--surface-2), var(--line)); background-size: 200% 100%; animation: sk 1.2s linear infinite; }
+@keyframes sk { to { background-position: -200% 0; } }
+@media (max-width: 700px) { .q-row { grid-template-columns: 1fr 1fr; } .q-name { grid-column: 1 / -1; } }
+.grid > .card + .card { margin-top: 0; }
+.seg-kpis { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .seg-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 640px) { .seg-charts.grid.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.seg-charts > * { min-width: 0; }
+.lg-real.bad { background: var(--brick); }
+
   </style>
 </head>
 <body>
@@ -1312,6 +1402,28 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
         await mutate({ type: "note_delete", task_id: taskId, nota_id: notaId }, null);
         if (taskIndex[taskId]) taskIndex[taskId].notas = (taskIndex[taskId].notas || []).filter((n) => n.id !== notaId);
       },
+      // Conclusiones IA del tablero de Seguimiento (misma función de Supabase, tipo "resumen"). Reintenta solo si la IA está ocupada.
+      async aiSummary(datos) {
+        needOnline("pedir conclusiones a la IA");
+        let last;
+        for (let i = 0; i < 3; i++) {
+          let res;
+          try { res = await sb.functions.invoke("ruta-voz", { body: { tipo: "resumen", token, datos } }); }
+          catch (e) { last = new Error("No se pudo conectar. Revisa tu conexión."); await new Promise((r) => setTimeout(r, 4000)); continue; }
+          const { data, error } = res;
+          if (!error) return data.resumen;
+          let msg = error.message, st = 0, retry = false;
+          if (error.name === "FunctionsFetchError" || error.name === "FunctionsRelayError") { last = new Error("No se pudo conectar. Revisa tu conexión."); await new Promise((r) => setTimeout(r, 4000)); continue; }
+          try { st = error.context.status; const b = await error.context.json(); msg = b.error || msg; retry = !!b.reintentable; } catch (_) { /* noop */ }
+          if (st === 404) msg = "La función de IA (ruta-voz) no está instalada o no está actualizada en Supabase. Avísale al administrador.";
+          if (st === 400 && /Faltan datos de la nota/.test(msg)) msg = "La función ruta-voz de Supabase es una versión anterior. El administrador debe pegar la versión nueva.";
+          if (st === 401) { const er = new Error(msg); er.auth = true; throw er; }
+          last = new Error(msg);
+          if (!retry) throw last;
+          await new Promise((r) => setTimeout(r, 8000 * (i + 1)));
+        }
+        throw last || new Error("La IA no respondió. Intenta en un momento.");
+      },
       // Nota de voz: la IA la ordena en el servidor. Sin señal, queda guardada en el teléfono y se procesa después.
       async voiceNote(taskId, audio, mime, segundos) {
         const item = { id: newId(), uid, task_id: taskId, audio, mime, segundos: segundos ? Math.round(segundos * 10) / 10 : null, creada: new Date().toISOString() };
@@ -1333,6 +1445,17 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       async uploadGoals(year, rows) {
         needOnline("cargar metas");
         return call("rc_cargar_metas", { p_anio: year, p_filas: rows });
+      },
+      async updateAccount(id, patch) {
+        needOnline("guardar las metas");
+        return call("rc_cuenta_actualizar", { p_id: id, p_cambios: patch });
+      },
+      async listDashboards() {
+        return cachedRead(() => cache.dash, (d) => (cache.dash = d), () => call("rc_dashboards"), "de los dashboards");
+      },
+      async uploadActivities(rows) {
+        needOnline("cargar actividades");
+        return call("rc_cargar_actividades", { p_filas: rows });
       },
       async uploadSales(rows) {
         needOnline("cargar ventas");
@@ -1357,7 +1480,9 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
           case "mail_save": return call("rc_admin_correo_guardar", { p_url: p.url || null, p_app_url: p.app_url || null });
           case "mail_test": return call("rc_admin_correo_probar");
           case "ia_report": return call("rc_admin_ia", { p_dias: p.dias || 30 });
-          case "ia_save": return call("rc_admin_ia_guardar", { p_modelos: p.modelos || null, p_max_dia: p.max_dia || null, p_desbloquear: !!p.desbloquear });
+          case "dash_save": return call("rc_admin_dashboard_guardar", { p_d: { id: p.id || null, nombre: p.nombre, url: p.url, roles: p.roles, orden: p.orden ?? null, activo: p.activo !== false } });
+          case "dash_delete": return call("rc_admin_dashboard_eliminar", { p_id: p.id });
+          case "ia_save": return call("rc_admin_ia_guardar", { p_modelos: p.modelos || null, p_max_dia: p.max_dia || null, p_desbloquear: !!p.desbloquear, p_max_resumen: p.max_resumen || null });
           case "set_active": return call("rc_admin_activo", { p_id: p.user_id, p_activo: !!p.active });
           case "delete": return call("rc_admin_eliminar", { p_id: p.user_id });
         }
@@ -1395,7 +1520,7 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       const tot = por_dia.reduce((a, x) => ({ notas: a.notas + x.notas, tokens: a.tokens + x.tokens, errores: a.errores + x.errores }), { notas: 0, tokens: 0, errores: 0 });
       const por_persona = sellers.map((p) => { const n = Math.round(tot.notas * (0.05 + r() * 0.2)); return { nombre: p.full_name, notas: n, tokens: n * 2600, audio_seg: n * 48, errores: r() < 0.3 ? 1 : 0, ultima: "14/12 10:2" + Math.floor(r() * 9) }; }).sort((a, b) => b.notas - a.notas);
       const hoyN = por_dia[por_dia.length - 1].notas;
-      return { demo: true, reinicio: "las 2:00 a. m.", max_dia: 40, dias,
+      return { demo: true, reinicio: "las 2:00 a. m.", max_dia: 40, max_resumen: 15, dias,
         modelos: [{ modelo: "gemini-3.5-flash-lite", rpm: 15, rpd: 500, hoy: hoyN, minuto: 1, bloqueo: null, hasta: null },
           { modelo: "gemini-3.1-flash-lite", rpm: 15, rpd: 500, hoy: 2, minuto: 0, bloqueo: null, hasta: null },
           { modelo: "gemini-flash-lite-latest", rpm: 15, rpd: 500, hoy: 0, minuto: 0, bloqueo: null, hasta: null },
@@ -1481,6 +1606,32 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       },
       async deleteNote(taskId, notaId) { const t = db.tasks.find((x) => x.id === taskId); if (t) { t.notas = (t.notas || []).filter((n) => n.id !== notaId); save(); } },
       // En la demo la IA está simulada: devuelve una nota de ejemplo
+      async aiSummary(d) {
+        await new Promise((r) => setTimeout(r, 1600));
+        const T = d.totales || {}, k = (v) => (v >= 1e6 ? "$" + (v / 1e6).toFixed(1) + "M" : "$" + Math.round((v || 0) / 1000) + "k");
+        const per = (d.por_persona || []).slice();
+        const worstV = per.filter((p) => p.visitas_que_tocan).sort((a, b) => a.visitas_hechas / a.visitas_que_tocan - b.visitas_hechas / b.visitas_que_tocan)[0];
+        const bestS = per.filter((p) => p.venta_pct != null).sort((a, b) => b.venta_pct - a.venta_pct)[0];
+        const gapTxt = T.esperado_pct != null && T.venta_pct != null ? (T.venta_pct >= T.esperado_pct ? `${T.venta_pct - T.esperado_pct} puntos arriba` : `${T.esperado_pct - T.venta_pct} puntos abajo`) : null;
+        const hall = [
+          `Venta: ${k(T.venta)} de ${k(T.meta)} (${T.venta_pct ?? "—"}%)${gapTxt ? `, ${gapTxt} de lo esperado a ${d.venta_cargada_hasta}` : ""}.`,
+          T.visitas_que_tocan ? `Visitas de ${d.mes}: ${T.visitas_hechas} de ${T.visitas_que_tocan} hechas y ${T.visitas_sin_programar} todavía sin programar, con el ${d.avance_del_mes_pct}% del mes transcurrido.` : null,
+          bestS ? `${bestS.nombre} lidera la venta con ${bestS.venta_pct}% de su meta.` : null,
+          worstV && worstV.visitas_que_tocan ? `${worstV.nombre} es quien más atraso tiene en visitas: ${worstV.visitas_hechas}/${worstV.visitas_que_tocan}.` : null,
+        ].filter(Boolean);
+        const alert = [
+          ...(d.cuentas_clave_sin_visita || []).slice(0, 2).map((c) => `${c.cuenta} (${c.cuadrante}, ${c.vendedor}) no tiene visita programada este mes.`),
+          ...(d.riesgos || []).filter((r) => r.impacto === "alto").slice(0, 1).map((r) => `Riesgo alto de ${r.vendedor}: ${r.riesgo}`),
+          ...(d.cuentas_rezagadas || []).slice(0, 1).map((c) => `${c.cuenta} va al ${c.venta_pct}% de su meta contra ${c.esperado_pct}% esperado.`),
+        ];
+        const acc = [
+          T.visitas_sin_programar ? `Pedir que programen esta semana las ${T.visitas_sin_programar} visitas pendientes, empezando por las cuentas clave.` : null,
+          worstV ? `Revisar la agenda con ${worstV.nombre} en la reunión semanal.` : null,
+          (d.cuentas_rezagadas || []).length ? `Definir un plan de recuperación para las ${Math.min(3, d.cuentas_rezagadas.length)} cuentas más rezagadas.` : null,
+          T.actividades_vencidas ? `Cerrar o reprogramar las ${T.actividades_vencidas} actividades vencidas.` : null,
+        ].filter(Boolean).slice(0, 4);
+        return { titular: `(Demo) ${d.alcance}: venta al ${T.venta_pct ?? "—"}% de la meta y ${T.visitas_hechas}/${T.visitas_que_tocan} visitas en ${d.mes}.`, hallazgos: hall, alertas: alert, acciones: acc.length ? acc : ["Mantener el ritmo actual."] };
+      },
       async voiceNote(taskId) {
         const t = db.tasks.find((x) => x.id === taskId); if (!t) throw new Error("La actividad no existe");
         await new Promise((r) => setTimeout(r, 1400));
@@ -1517,6 +1668,44 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
             return { row: i + 1, ok: true, action: ex ? "actualizada" : "nueva" };
           } catch (e) { return { row: i + 1, ok: false, error: e.message }; }
         }).map((x) => (save(), x));
+      },
+      async updateAccount(aid, patch) {
+        const a = (db.accounts || []).find((x) => x.id === aid); if (!a) throw new Error("La cuenta no existe");
+        const m = me(); if (!(m.is_admin || m.role === "director_general" || isUnder(a.owner_id, m.id))) throw new Error("Esta cuenta no es de tu equipo");
+        for (const [k, v] of Object.entries(patch)) {
+          if (["base_sales", "goal_sales", "floor_sales", "visits_per_month"].includes(k)) a[k] = v === "" ? null : Number(v);
+          else if (k === "quadrant") a[k] = v || null;
+          else if (k === "client_code" && db.accounts.some((x) => x.id !== a.id && x.year === a.year && x.client_code === v)) throw new Error(`Ya existe otra cuenta con ese código en ${a.year}`);
+          else a[k] = v === "" ? null : v;
+        }
+        save();
+        return clone({ ...a, account_sales: (db.sales || []).filter((x) => x.account_id === a.id).map((x) => ({ month: x.month, amount: x.amount })) });
+      },
+      async listDashboards() {
+        db.dash = db.dash || [
+          { id: id(), nombre: "Seguimiento comercial", url: "https://app.powerbi.com/reportEmbed?reportId=demo-1", roles: ["director_general", "director", "gerente"], orden: 1, activo: true },
+          { id: id(), nombre: "Venta por cuenta", url: "https://app.powerbi.com/reportEmbed?reportId=demo-2", roles: ["director_general", "director", "gerente", "vendedor"], orden: 2, activo: true },
+        ];
+        const m = me(); return clone(db.dash.filter((d) => m.is_admin || (d.activo && d.roles.includes(m.role))).sort((a, b) => a.orden - b.orden));
+      },
+      async uploadActivities(rows) {
+        const m = me(); const canUp = (t) => m.is_admin || m.role === "director_general" || isUnder(t, m.id);
+        const out = rows.map((r, i) => {
+          try {
+            const owner = db.profiles.find((p) => p.email === r.email && p.active);
+            if (!owner) throw new Error(`No existe un usuario activo con el correo ${r.email}`);
+            if (!canUp(owner.id)) throw new Error(`${r.email} no está en tu equipo`);
+            const month = `${r.year}-${String(r.month).padStart(2, "0")}-01`;
+            let acc = null;
+            if (r.client_code) { acc = (db.accounts || []).find((a) => a.year === Number(r.year) && a.client_code === r.client_code && a.owner_id === owner.id); if (!acc) throw new Error(`La cuenta ${r.client_code} no está asignada a ese vendedor`); }
+            const wk = r.week_no ? Number(r.week_no) : null;
+            if (db.tasks.some((t) => t.owner_id === owner.id && t.month === month && (t.account_id || null) === (acc?.id || null) && (t.week_no || null) === wk && t.task_type === r.task_type && t.title.toLowerCase() === r.title.toLowerCase())) return { row: i + 1, ok: true, action: "existente" };
+            db.tasks.push({ id: id(), owner_id: owner.id, created_by: m.id, account_id: acc?.id || null, period: wk ? "semanal" : "mensual", month, week_no: wk, task_type: r.task_type,
+              client: acc?.name || "", title: r.title, objective: r.objective || "", due_date: r.due_date || null, status: "pendiente", checklist: {}, notas: [], created_at: new Date().toISOString(), updated_at: new Date().toISOString(), completed_at: null });
+            return { row: i + 1, ok: true, action: "nueva" };
+          } catch (e) { return { row: i + 1, ok: false, error: e.message }; }
+        });
+        save(); return out;
       },
       async uploadSales(rows) {
         const canUp = (t) => { const m = me(); return m.is_admin || m.role === "director_general" || isUnder(t, m.id); };
@@ -1645,6 +1834,16 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
         if (action === "mail_save") return this.admin("mail_status");
         if (action === "mail_test") return { ok: true, para: me().email };
         if (action === "ia_report" || action === "ia_save") return demoIA(b && b.dias);
+        if (action === "dash_save") {
+          if (!/^https:\/\/(app\.powerbi\.com|app\.fabric\.microsoft\.com)\//i.test(b.url || "")) throw new Error("El enlace debe ser de Power BI (empieza con https://app.powerbi.com/)");
+          if (!(b.roles || []).length) throw new Error("Elige al menos un rol que pueda verlo");
+          db.dash = db.dash || [];
+          const ex = db.dash.find((d) => d.id === b.id);
+          if (ex) Object.assign(ex, { nombre: b.nombre, url: b.url, roles: b.roles, orden: b.orden ?? ex.orden, activo: b.activo !== false });
+          else db.dash.push({ id: id(), nombre: b.nombre, url: b.url, roles: b.roles, orden: db.dash.length + 1, activo: b.activo !== false });
+          save(); return { ok: true };
+        }
+        if (action === "dash_delete") { db.dash = (db.dash || []).filter((d) => d.id !== b.id); save(); return { ok: true }; }
         if (action === "set_active") {
           if (b.user_id === uid && !b.active) throw new Error("No puedes desactivarte a ti mismo");
           P(b.user_id).active = !!b.active; save(); return { ok: true };
@@ -1894,6 +2093,10 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     cloudOff: '<path d="M3 3l18 18M8 7.5a6 6 0 0 1 10.5 3.5A4 4 0 0 1 20 18M17 19H7a4.5 4.5 0 0 1-1-8.9"/>',
     chat: '<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',
     send: '<path d="M4 12 20 4l-6 16-3-7-7-1z"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z"/>',
+    pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.8M12 17v.2"/>',
   });
@@ -2204,7 +2407,8 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     catch (e) { S.accounts[year] = S.accounts[year] || []; }
     return S.accounts[year];
   }
-  async function reloadAll() { S.accounts = {}; await loadProfiles(); await loadMonth(); }
+  async function loadDashboards() { try { S.dash = await API.listDashboards(); } catch (_) { S.dash = S.dash || []; } }
+  async function reloadAll() { S.accounts = {}; await loadProfiles(); await Promise.all([loadMonth(), loadDashboards()]); }
 
   async function setMonth(delta) {
     S.month = D.addMonths(S.month, delta);
@@ -2238,12 +2442,16 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     if (S.route === "team") S.route = "home";
     if (S.route === "admin" && !S.me.is_admin) S.route = "home";
     if (S.route === "uploads" && !canUpload()) S.route = "home";
-    const views = { home: viewHome, agenda: viewAgenda, accounts: viewAccounts, account: viewAccount, plan: viewPlan, uploads: viewUploads, admin: viewAdmin, profile: viewProfile };
+    if (S.route === "goals" && !canUpload()) S.route = "home";
+    if (S.route === "seg" && !hasTeam()) S.route = "home";
+    const views = { home: viewHome, agenda: viewAgenda, accounts: viewAccounts, account: viewAccount, plan: viewPlan, goals: viewGoals, seg: viewSeguimiento, bi: viewDashboards, uploads: viewUploads, admin: viewAdmin, profile: viewProfile };
     const view = (views[S.route] || viewHome)();
     // Vendedor: agenda, cuentas, plan del mes. Jefes: equipo primero.
     const team = hasTeam();
     const nav = [
-      team ? ["home", "users", "Equipo"] : ["home", "calendar", "Agenda"], ["accounts", "briefcase", "Cuentas"], ["plan", "map", "Plan del mes"],
+      team ? ["home", "users", "Equipo"] : ["home", "calendar", "Agenda"], ...(team ? [["seg", "pulse", "Seguimiento"]] : []), ["accounts", "briefcase", "Cuentas"], ["plan", "map", "Plan del mes"],
+      ...(canUpload() ? [["goals", "target", "Metas"]] : []),
+      ...((S.dash || []).some((d) => d.activo !== false && d.roles?.includes(S.me.role)) ? [["bi", "chart", "Dashboards Power BI"]] : []),
       ...(canUpload() ? [["uploads", "upload", "Cargas"]] : []),
       ...(team && accountsOf(S.me.id, yearOf(S.month)).length ? [["agenda", "calendar", "Mi agenda"]] : []),
       ...(S.me.is_admin ? [["admin", "shield", "Admin"]] : []),
@@ -2256,7 +2464,7 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     app().innerHTML = `<div class="shell">
       <nav class="nav" aria-label="Principal">
         <div class="brand"><div class="brand-mark">${icon("route")}</div><div>${esc(CFG.APP_NAME || "Ruta Comercial")}<div class="xs muted" style="font-weight:600">Método Legrand</div></div></div>
-        ${nav.map(([r, i, l], idx) => `<a href="#/${r}" class="${activeR === r ? "active" : ""} ${extra.length && idx >= 4 ? "nav-extra" : ""}"><span class="pill">${icon(i)}<span class="lbl-inline">${l}</span></span><span class="lbl-stack">${l === "Plan del mes" ? "Plan" : l === "Mi agenda" ? "Agenda" : l}</span></a>`).join("")}
+        ${nav.map(([r, i, l], idx) => `<a href="#/${r}" class="${activeR === r ? "active" : ""} ${extra.length && idx >= 4 ? "nav-extra" : ""}"><span class="pill">${icon(i)}<span class="lbl-inline">${l}</span></span><span class="lbl-stack">${l === "Plan del mes" ? "Plan" : l === "Mi agenda" ? "Agenda" : l === "Dashboards Power BI" ? "Power BI" : l}</span></a>`).join("")}
         ${extra.length ? `<a href="#" class="nav-more ${extra.some(([r]) => r === activeR) ? "active" : ""}" data-act="nav-more"><span class="pill">${icon("more")}</span><span class="lbl-stack">Más</span></a>` : ""}
         <div class="nav-foot"><div class="row">${avatar(S.me)}<div class="grow"><div class="bold small ellipsis">${esc(S.me.full_name)}</div><div class="xs muted">${ROLE[S.me.role]}${S.me.is_admin ? " · Admin" : ""}</div></div></div>
         ${API.mode === "demo" ? `<div class="chip olive" style="margin-top:10px">Modo demo</div>` : ""}</div>
@@ -2337,8 +2545,16 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       "La meta del mes y las visitas salen solas de tus cuentas.",
       "Toca <b>S1 … S5</b> para programar cada visita pendiente en su semana.",
       "Anota la ubicación principal, la acción corporativa de cada semana y los riesgos."] },
-    uploads: { illu: "uploads", t: "Cargar metas y ventas", steps: [
-      "Descarga la plantilla: ya trae las cuentas y los correos de tu equipo.",
+    seg: { illu: "team", t: "Seguimiento del equipo", steps: [
+      "Arriba ves cómo va todo tu equipo: venta contra meta, visitas, cuentas clave sin visita, actividades vencidas y riesgos.",
+      "Toca una persona de la tabla para bajar a su equipo; con la ruta de arriba vuelves a subir.",
+      "<b>Conclusiones IA</b> resume lo que estás viendo y sugiere acciones. Cambia de mes con las flechas."] },
+    goals: { illu: "accounts", t: "Metas del equipo", steps: [
+      "Filtra por persona, cuadrante o nombre para ver las cuentas que quieres ajustar.",
+      "Cambia los montos, el cuadrante o las visitas directo en la tabla. Las celdas cambiadas se marcan en azul.",
+      "Toca <b>Guardar cambios</b> abajo. Con el lápiz editas el mandato, las metas por categoría o el vendedor."] },
+    uploads: { illu: "uploads", t: "Cargar metas, actividades y ventas", steps: [
+      "Elige qué cargar: <b>metas</b> por cuenta, <b>actividades</b> que debe hacer cada vendedor (por cuenta, semana o día) o <b>ventas</b> del mes. Descarga su plantilla.",
       "Complétala en Excel. La llave es el <b>correo del vendedor</b>.",
       "Súbela: la app revisa cada fila y te dice cuáles tienen errores antes de guardar."] },
   };
@@ -3054,11 +3270,32 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     ["Venta (USD)", "amount", true, "Venta neta del mes. Si la celda queda vacía, la fila se ignora.", 85000, ["venta", "venta usd", "monto", "venta neta"]],
   ];
 
+  const ACT_COLS = [
+    ["Correo vendedor", "email", true, "Correo con el que la persona se registró. Es a quien se le asigna la actividad.", "ana.perez@legrand.com", ["correo", "email", "vendedor", "responsable"]],
+    ["Código cliente", "client_code", false, "Código de la cuenta (debe estar asignada a ese vendedor en las metas del año). Vacío si no es de una cuenta.", "100335", ["codigo", "cuenta", "codigo de cliente", "cliente id"]],
+    ["Año", "year", true, "Año de la actividad.", 2027, ["ano", "anio"]],
+    ["Mes", "month", true, "Número de mes (1 a 12) o su nombre.", 1, []],
+    ["Semana", "week", false, "Semana del mes (1 a 5). Si la dejas vacía y no pones fecha, la actividad queda para todo el mes.", 2, ["sem", "semana del mes"]],
+    ["Fecha", "date", false, "Día en que debe hacerse (dd/mm/aaaa). Si la pones, la semana se calcula sola.", "", ["dia", "fecha limite", "fecha límite"]],
+    ["Tipo", "type", true, "Visita, Capacitación, Llamada, Seguimiento, Acción u Otro.", "Visita", ["tipo de actividad"]],
+    ["Qué debe hacer", "title", true, "La actividad, corta y concreta.", "Presentar propuesta de planimetría para 10 PDV", ["actividad", "tarea", "que debe hacer", "titulo"]],
+    ["Detalle", "objective", false, "Objetivo o instrucciones para el vendedor.", "Llevar casos de éxito y muestras de Matix-Go", ["objetivo", "instrucciones", "notas"]],
+  ];
+  const TYPE_FROM = (t) => { const n = normH(t); if (!n) return "visita"; if (n.startsWith("visit")) return "visita"; if (n.startsWith("capac")) return "capacitacion"; if (n.startsWith("llam")) return "llamada";
+    if (n.startsWith("segui")) return "seguimiento"; if (n.startsWith("acci") || n.startsWith("tarea")) return "accion"; if (n.startsWith("otr")) return "otro"; return null; };
+  // Fecha de Excel (número de serie o texto dd/mm/aaaa) a "aaaa-mm-dd"
+  const excelDate = (v) => {
+    if (v === "" || v == null) return null;
+    if (typeof v === "number") { const d = new Date(Math.round((v - 25569) * 86400000)); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`; }
+    const m = String(v).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/) ; if (m) { const y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]); return `${y}-${String(m[2]).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`; }
+    const iso = String(v).trim().match(/^(\d{4})-(\d{2})-(\d{2})/); return iso ? `${iso[1]}-${iso[2]}-${iso[3]}` : "invalida";
+  };
+
   const uploadScope = () => S.profiles.filter((p) => p.active && canUploadFor(p.id) && (p.id !== S.me.id || p.role === "vendedor"));
 
   function viewUploads() {
     const scope = uploadScope();
-    const isGoals = S.upTab === "goals";
+    const isGoals = S.upTab === "goals", isActs = S.upTab === "acts";
     const parsed = S.upParsed && S.upParsed.kind === S.upTab ? S.upParsed : null;
     const result = S.upResult && S.upResult.kind === S.upTab ? S.upResult : null;
     const Y = today.getFullYear();
@@ -3068,13 +3305,16 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
          <div class="small muted" style="margin-top:10px">La plantilla trae las cuentas que ya tiene tu equipo para ${S.upYear} (si hay) para que solo las ajustes, una hoja con los correos de tu equipo y otra con instrucciones.</div>`
       : `<div class="grid g2m"><label class="field"><span>Año</span><select class="select" id="up-sales-year">${[Y - 1, Y, Y + 1].map((y) => `<option ${S.upSalesYear === y ? "selected" : ""}>${y}</option>`).join("")}</select></label>
          <label class="field" style="margin-top:0"><span>Mes</span><select class="select" id="up-sales-month">${D.MES.map((m, i) => `<option value="${i + 1}" ${S.upMonth === i + 1 ? "selected" : ""}>${m[0].toUpperCase() + m.slice(1)}</option>`).join("")}</select></label></div>
-         <div class="small muted" style="margin-top:10px">La plantilla trae una fila por cada cuenta de tu equipo con metas en ${S.upSalesYear}. Llena la columna <b>Venta (USD)</b> con la venta neta de ${D.MES[S.upMonth - 1]}.</div>`;
-    return `<header class="topbar"><div class="grow"><h1>Cargas</h1><div class="sub">Metas por cuenta y ventas mensuales de tu equipo</div></div>${helpBtn("uploads")}</header>
+         <div class="small muted" style="margin-top:10px">${isActs
+           ? `La plantilla trae ejemplos para ${D.MES[S.upMonth - 1]} ${S.upSalesYear}, una hoja con las <b>cuentas de cada vendedor</b> (códigos válidos) y otra con los correos de tu equipo. Una fila por actividad: a quién, de qué cuenta, qué semana o día y qué debe hacer.`
+           : `La plantilla trae una fila por cada cuenta de tu equipo con metas en ${S.upSalesYear}. Llena la columna <b>Venta (USD)</b> con la venta neta de ${D.MES[S.upMonth - 1]}.`}</div>`;
+    return `<header class="topbar"><div class="grow"><h1>Cargas</h1><div class="sub">Metas por cuenta, actividades y ventas de tu equipo</div></div>${helpBtn("uploads")}</header>
       ${guideCard("uploads")}
       <div class="lock-note info">${icon("users", "sm")}<span>${all ? "Como " + (S.me.is_admin ? "administrador" : "director general") + " puedes cargar datos de <b>todos los vendedores</b>." : `Puedes cargar datos de <b>${scope.length} persona${scope.length !== 1 ? "s" : ""}</b> de tu equipo. La llave de cada fila es el correo del vendedor.`}</span></div>
-      <div class="seg" style="max-width:420px;margin-bottom:14px">
-        <button class="${isGoals ? "on" : ""}" data-act="up-tab" data-t="goals">${icon("target", "sm")} Metas por cuenta</button>
-        <button class="${!isGoals ? "on" : ""}" data-act="up-tab" data-t="sales">${icon("trend", "sm")} Ventas mensuales</button></div>
+      <div class="seg" style="max-width:560px;margin-bottom:14px">
+        <button class="${isGoals ? "on" : ""}" data-act="up-tab" data-t="goals">${icon("target", "sm")} Metas</button>
+        <button class="${isActs ? "on" : ""}" data-act="up-tab" data-t="acts">${icon("calendar", "sm")} Actividades</button>
+        <button class="${S.upTab === "sales" ? "on" : ""}" data-act="up-tab" data-t="sales">${icon("trend", "sm")} Ventas</button></div>
       <div class="cols">
         <div>
           <div class="card"><h3><span class="step-n">1</span>Descarga la plantilla</h3>${step1}
@@ -3090,9 +3330,11 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
 
   function uploadPreviewHtml(p) {
     const ok = p.rows.filter((r) => !r.errors.length), bad = p.rows.filter((r) => r.errors.length);
-    const head = p.kind === "goals" ? ["Fila", "Vendedor", "Cuenta", "Cuadrante", "Meta"] : ["Fila", "Cuenta", "Mes", "Venta"];
+    const head = p.kind === "goals" ? ["Fila", "Vendedor", "Cuenta", "Cuadrante", "Meta"] : p.kind === "acts" ? ["Fila", "Vendedor", "Actividad", "Cuándo"] : ["Fila", "Cuenta", "Mes", "Venta"];
     const errLine = (r) => (r.errors.length ? `<div class="xs" style="color:var(--brick);margin-top:4px;font-weight:600">${icon("alert", "sm")} ${esc(r.errors.join(" · "))}</div>` : "");
-    const cells = (r) => p.kind === "goals"
+    const cells = (r) => p.kind === "acts"
+      ? [r.excelRow, `<div style="max-width:150px;overflow-wrap:anywhere">${esc(S.by[r.ownerId]?.full_name || r.data.email || "—")}</div>`, `<div style="min-width:180px"></div><div class="xs muted">${esc((TYPES[r.type]?.l || "") + (r.accName ? " · " + r.accName : ""))}</div>${esc(r.data.title || "—")}${errLine(r)}`, esc(r.whenTxt || "—")]
+      : p.kind === "goals"
       ? [r.excelRow, esc(S.by[r.ownerId]?.full_name || r.data.email || "—"), `${esc(r.data.name || "—")}<div class="xs muted">${esc(r.data.client_code || "")}</div>${errLine(r)}`, r.quad ? QUAD[r.quad]?.l || "—" : "—", r.data.goal_sales !== "" && r.data.goal_sales != null && r.num.goal_sales != null ? moneyK(r.num.goal_sales) : "—"]
       : [r.excelRow, `${esc(r.accName || r.data.name || "—")}<div class="xs muted">${esc(r.data.client_code || "")}</div>${errLine(r)}`, r.monthTxt || "—", r.amountNum != null ? money(r.amountNum) : "—"];
     return `<div class="card"><h3><span class="step-n">3</span>Revisa y carga</h3>
@@ -3110,11 +3352,12 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
   function uploadResultHtml(r) {
     return `<div class="card"><h3>${icon(r.failed.length ? "alert" : "check", "sm")} Carga terminada</h3>
       <div class="row wrap" style="gap:8px">
-        ${r.kind === "goals" ? `<span class="status ok">${icon("plus")}${r.created} nueva${r.created !== 1 ? "s" : ""}</span><span class="status ok">${icon("refresh")}${r.updated} actualizada${r.updated !== 1 ? "s" : ""}</span>`
+        ${r.kind === "acts" ? `<span class="status ok">${icon("plus")}${r.created} actividad${r.created !== 1 ? "es" : ""} asignada${r.created !== 1 ? "s" : ""}</span>${r.updated ? `<span class="status">${icon("check")}${r.updated} ya existía${r.updated !== 1 ? "n" : ""}</span>` : ""}`
+          : r.kind === "goals" ? `<span class="status ok">${icon("plus")}${r.created} nueva${r.created !== 1 ? "s" : ""}</span><span class="status ok">${icon("refresh")}${r.updated} actualizada${r.updated !== 1 ? "s" : ""}</span>`
           : `<span class="status ok">${icon("check")}${r.saved} venta${r.saved !== 1 ? "s" : ""} guardada${r.saved !== 1 ? "s" : ""}</span>`}
         ${r.failed.length ? `<span class="status bad">${icon("alert")}${r.failed.length} rechazada${r.failed.length !== 1 ? "s" : ""}</span>` : ""}</div>
       ${r.failed.length ? `<div class="list-card" style="margin-top:12px">${r.failed.map((f) => `<div class="user-row" style="cursor:default"><span class="bold xs" style="width:52px">Fila ${f.excelRow}</span><span class="grow xs" style="color:var(--brick)">${esc(f.error)}</span></div>`).join("")}</div>` : ""}
-      <div class="form-actions"><button class="btn ghost" data-act="up-clear">Cargar otro archivo</button><a class="btn" href="#/accounts">${icon("briefcase", "sm")}Ver cuentas</a></div></div>`;
+      <div class="form-actions"><button class="btn ghost" data-act="up-clear">Cargar otro archivo</button>${r.kind === "acts" ? `<a class="btn" href="#/plan">${icon("map", "sm")}Ver plan del mes</a>` : `<a class="btn" href="#/accounts">${icon("briefcase", "sm")}Ver cuentas</a>`}</div></div>`;
   }
 
   async function downloadTemplate() {
@@ -3141,6 +3384,34 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       XLSX.utils.aoa_to_sheet && XLSX.utils.sheet_add_aoa(ins, [[], ["Cuadrantes válidos: Estratégica, Estrella, Cash, Operativa."], ["Cada fila es una cuenta de un vendedor para el año " + y + ". Si el código de cliente ya existe en " + y + ", la fila actualiza esa cuenta."], [existing.length ? "La hoja Metas ya trae las cuentas actuales de tu equipo: ajústalas, agrega filas o borra las de ejemplo." : "La fila de la hoja Metas es un ejemplo: reemplázala por las cuentas reales."]], { origin: -1 });
       XLSX.utils.book_append_sheet(wb, ins, "Instrucciones");
       XLSX.writeFile(wb, `Plantilla_metas_${y}.xlsx`);
+    } else if (S.upTab === "acts") {
+      const y = S.upSalesYear, mo = S.upMonth;
+      await loadAccounts(y);
+      const sellers = scope.filter((p) => p.role === "vendedor" || accList(y).some((a) => a.owner_id === p.id));
+      const accs = accList(y).filter((a) => sellers.some((p) => p.id === a.owner_id)).sort((a, b) => (S.by[a.owner_id]?.full_name || "").localeCompare(S.by[b.owner_id]?.full_name || "") || a.name.localeCompare(b.name));
+      const ex1 = accs[0], ex2 = accs.find((a) => a.owner_id !== ex1?.owner_id) || accs[1];
+      const em = (a) => S.by[a?.owner_id]?.email || sellers[0]?.email || ACT_COLS[0][4];
+      const rows = [
+        [em(ex1), ex1?.client_code || "", y, mo, 2, "", "Visita", ex1 ? `Revisión de avance con ${ex1.name}` : ACT_COLS[7][4], "Llevar el avance de venta del año y la propuesta del trimestre"],
+        [em(ex1), ex1?.client_code || "", y, mo, "", `15/${String(mo).padStart(2, "0")}/${y}`, "Capacitación", "Capacitación técnica al equipo de ventas del cliente", ""],
+        [em(ex2 || ex1), ex2?.client_code || "", y, mo, "", "", "Acción", "Actualizar el Account Plan de la cuenta", "Para todo el mes"],
+      ];
+      const ws = XLSX.utils.aoa_to_sheet([ACT_COLS.map((c) => c[0]), ...rows]);
+      ws["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 7 }, { wch: 6 }, { wch: 8 }, { wch: 12 }, { wch: 14 }, { wch: 48 }, { wch: 44 }];
+      XLSX.utils.book_append_sheet(wb, ws, "Actividades");
+      const cs = XLSX.utils.aoa_to_sheet([["Correo vendedor", "Vendedor", "Código cliente", "Cuenta", "Cuadrante", "Visitas por mes"],
+        ...accs.map((a) => [S.by[a.owner_id]?.email || "", S.by[a.owner_id]?.full_name || "", a.client_code, a.name, QUAD[a.quadrant]?.l || "", a.visits_per_month ?? ""])]);
+      cs["!cols"] = [{ wch: 32 }, { wch: 26 }, { wch: 14 }, { wch: 40 }, { wch: 12 }, { wch: 14 }];
+      XLSX.utils.book_append_sheet(wb, cs, "Cuentas");
+      XLSX.utils.book_append_sheet(wb, team, "Mi equipo");
+      const ins = instr(ACT_COLS); ins["!cols"] = [{ wch: 18 }, { wch: 13 }, { wch: 70 }, { wch: 40 }];
+      XLSX.utils.sheet_add_aoa(ins, [[], ["Una fila por actividad. Cada actividad le aparece al vendedor en su agenda como «Asignada por» quien la cargó."],
+        ["Cuándo: pon la Semana (1 a 5) o la Fecha. Si dejas las dos vacías, la actividad queda «durante el mes»."],
+        ["La hoja Cuentas muestra qué códigos de cliente tiene cada vendedor en " + y + "."],
+        ["Si subes el mismo archivo dos veces, las actividades repetidas no se duplican."], ["Las filas de ejemplo de la hoja Actividades se pueden borrar o reemplazar."]], { origin: -1 });
+      XLSX.utils.book_append_sheet(wb, ins, "Instrucciones");
+      if (!sellers.length) toast("No tienes vendedores en tu equipo", true);
+      XLSX.writeFile(wb, `Actividades_${y}_${String(mo).padStart(2, "0")}.xlsx`);
     } else {
       const y = S.upSalesYear, mo = S.upMonth;
       await loadAccounts(y);
@@ -3162,10 +3433,10 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
   async function parseUpload(file) {
     let XLSX;
     try { XLSX = await loadXLSX(); } catch (e) { return toast(e.message, true); }
-    const kind = S.upTab, cols = kind === "goals" ? GOAL_COLS : SALES_COLS;
+    const kind = S.upTab, cols = kind === "goals" ? GOAL_COLS : kind === "acts" ? ACT_COLS : SALES_COLS;
     let wb;
     try { wb = XLSX.read(await file.arrayBuffer(), { type: "array" }); } catch (_) { return toast("No se pudo leer el archivo. ¿Es un Excel válido?", true); }
-    const sheetName = wb.SheetNames.find((n) => normH(n) === (kind === "goals" ? "metas" : "ventas")) || wb.SheetNames[0];
+    const sheetName = wb.SheetNames.find((n) => normH(n) === (kind === "goals" ? "metas" : kind === "acts" ? "actividades" : "ventas")) || wb.SheetNames[0];
     const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: true, defval: "" });
     const findField = (h) => { const n = normH(h); const c = cols.find((c) => normH(c[0]) === n || c[5].some((al) => normH(al) === n)); return c ? c[1] : null; };
     let hi = aoa.findIndex((row) => row.filter((h) => findField(h)).length >= 2);
@@ -3183,7 +3454,36 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       const data = {};
       map.forEach((f, j) => { if (f) data[f] = typeof raw[j] === "string" ? raw[j].trim() : raw[j]; });
       const r = { excelRow: i + 1, data, errors: [], num: {} };
-      if (kind === "goals") {
+      if (kind === "acts") {
+        const owner = S.profiles.find((p) => p.email === String(data.email || "").trim().toLowerCase());
+        if (!String(data.email || "").trim()) r.errors.push("Falta correo del vendedor");
+        else if (!owner) r.errors.push("El correo no es de tu equipo o no está registrado");
+        else if (!owner.active) r.errors.push("La persona está inactiva");
+        else if (!canUploadFor(owner.id)) r.errors.push("No está en tu equipo");
+        r.ownerId = owner?.id;
+        let y = Number(data.year), mo = Number(data.month);
+        if (!mo && data.month) { const idx = D.MES.findIndex((m) => normH(m) === normH(data.month) || normH(m).slice(0, 3) === normH(data.month).slice(0, 3)); mo = idx + 1; }
+        const due = excelDate(data.date);
+        if (due === "invalida") r.errors.push("Fecha inválida (usa dd/mm/aaaa)");
+        else if (due) { const [dy, dm] = due.split("-").map(Number); if (!y) y = dy; if (!mo) mo = dm; if (dy !== y || dm !== mo) r.errors.push("La fecha no es de ese mes"); }
+        if (!y || !(mo >= 1 && mo <= 12)) r.errors.push("Año o mes inválido");
+        const mk = y && mo >= 1 && mo <= 12 ? `${y}-${String(mo).padStart(2, "0")}-01` : null;
+        let wk = data.week === "" || data.week == null ? null : Number(data.week);
+        if (due && due !== "invalida" && mk) wk = D.weekNoOf(D.parse(due));
+        if (wk != null && mk && !(wk >= 1 && wk <= D.weeksOfMonth(mk).length)) r.errors.push(`Semana inválida (el mes tiene ${D.weeksOfMonth(mk).length})`);
+        r.type = TYPE_FROM(data.type); if (!r.type) r.errors.push("Tipo inválido");
+        if (!String(data.title || "").trim()) r.errors.push("Falta qué debe hacer");
+        data.client_code = String(data.client_code ?? "").trim();
+        if (data.client_code && y) {
+          await loadAccounts(y);
+          const acc = accList(y).find((a) => String(a.client_code) === data.client_code && a.owner_id === owner?.id);
+          if (!acc) r.errors.push(`La cuenta ${data.client_code} no es de ese vendedor en ${y}`); else r.accName = acc.name;
+        }
+        r.year = y; r.month = mo; r.week = wk; r.due = due && due !== "invalida" ? due : null;
+        r.whenTxt = mk ? (r.due ? D.shortDate(r.due) : wk ? `Semana ${wk} · ${D.MES[mo - 1]}` : `Todo ${D.MES[mo - 1]}`) : "";
+        const key = `${owner?.id}|${data.client_code}|${y}|${mo}|${wk}|${r.type}|${normH(data.title)}`;
+        if (seen[key]) r.errors.push(`Repetida (también en la fila ${seen[key]})`); else seen[key] = r.excelRow;
+      } else if (kind === "goals") {
         ["email", "client_code", "name"].forEach((k) => { if (!String(data[k] ?? "").trim()) r.errors.push(`Falta ${GOAL_COLS.find((c) => c[1] === k)[0].toLowerCase()}`); });
         data.client_code = String(data.client_code ?? "").trim();
         const owner = S.profiles.find((p) => p.email === String(data.email || "").trim().toLowerCase());
@@ -3247,11 +3547,14 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
               attention: d.attention ?? "", mandate: d.mandate ?? "", goal_product: d.goal_product ?? "", goal_segment: d.goal_segment ?? "", goal_geo: d.goal_geo ?? "", goal_service: d.goal_service ?? "", notes: d.notes ?? "" }; })
           : chunk.map((r) => ({ client_code: r.data.client_code, year: r.year, month: r.month, amount: r.amountNum }));
         // los textos se envían como texto (la base de datos convierte los números)
-        const res = p.kind === "goals" ? await API.uploadGoals(p.year, payload.map((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v === null || v === undefined ? "" : String(v)])))) : await API.uploadSales(payload);
+        const res = p.kind === "acts"
+          ? await API.uploadActivities(chunk.map((r) => ({ email: String(r.data.email).trim().toLowerCase(), client_code: r.data.client_code || "", year: String(r.year), month: String(r.month),
+              week_no: r.week ? String(r.week) : "", due_date: r.due || "", task_type: r.type, title: String(r.data.title).trim(), objective: String(r.data.objective ?? "").trim() })))
+          : p.kind === "goals" ? await API.uploadGoals(p.year, payload.map((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v === null || v === undefined ? "" : String(v)])))) : await API.uploadSales(payload);
         res.forEach((x, j) => {
           const src = chunk[j];
           if (!x.ok) failed.push({ excelRow: src.excelRow, error: x.error });
-          else if (p.kind === "goals") (x.action === "nueva" ? created++ : updated++);
+          else if (p.kind === "goals" || p.kind === "acts") (x.action === "nueva" ? created++ : updated++);
           else saved++;
         });
       }
@@ -3259,9 +3562,444 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     S.upResult = { kind: p.kind, failed, created, updated, saved };
     S.upParsed = null;
     S.accounts = {};
-    await loadAccounts(Number(S.month.slice(0, 4)));
+    if (p.kind === "acts") await loadMonth(); else await loadAccounts(Number(S.month.slice(0, 4)));
     render();
     toast(failed.length ? `Carga terminada con ${failed.length} fila${failed.length > 1 ? "s" : ""} rechazada${failed.length > 1 ? "s" : ""}` : "Carga terminada");
+  }
+
+  // ---------------------------------------------------------------
+  //  VISTA: Seguimiento (tablero jerárquico para jefes + conclusiones IA)
+  // ---------------------------------------------------------------
+  // Fecha límite de una actividad: su fecha, o el fin de su semana, o el fin del mes
+  function taskDeadline(t) {
+    if (t.due_date) return D.parse(t.due_date);
+    const s = D.parse(t.month);
+    if (t.period === "semanal" && t.week_no) { const w = D.weeksOfMonth(t.month).find((x) => x.no === t.week_no); if (w) return w.end; }
+    return new Date(s.getFullYear(), s.getMonth() + 1, 0);
+  }
+  const todayStart = () => new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const isOverdue = (t) => !isDone(t) && taskDeadline(t) < todayStart();
+
+  // Métricas de un grupo de personas (amplía summary con vencidas y riesgos)
+  function segStats(ids) {
+    const s = summary(ids);
+    const overdue = s.tasks.filter(isOverdue);
+    const highRisks = s.openRisks.filter((r) => r.impact === "alto");
+    const keyDue = s.dueAccs.filter((a) => a.quadrant === "estrategica" || a.quadrant === "estrella");
+    return { ...s, overdue, highRisks, keyDue };
+  }
+  const teamIdsOf = (p) => [p.id, ...descendants(p.id).map((x) => x.id)];
+
+  function segScope() {
+    const subs = subordinates();
+    const rid = S.route === "seg" ? S.param : null;
+    const root = rid && S.by[rid] && canSee(rid) && rid !== S.me.id ? S.by[rid] : null;
+    if (!root) {
+      const set = new Set(subs.map((p) => p.id));
+      const kids = subs.filter((p) => !p.manager_id || p.manager_id === S.me.id || !set.has(p.manager_id));
+      const ids = subs.map((p) => p.id);
+      return { root: null, name: "Mi equipo", ids, kids };
+    }
+    const ids = teamIdsOf(root);
+    return { root, name: root.full_name, ids, kids: S.profiles.filter((p) => p.active && p.manager_id === root.id) };
+  }
+  function segCrumbs(root) {
+    const chain = [];
+    for (let p = root; p && p.id !== S.me.id && canSee(p.id); p = S.by[p.manager_id]) { chain.unshift(p); if (chain.length > 8) break; }
+    return `<nav class="crumbs" aria-label="Nivel del equipo"><button class="crumb ${!root ? "on" : ""}" data-act="seg-root" data-id="">${icon("users", "sm")}Mi equipo</button>
+      ${chain.map((p) => `<span class="crumb-sep">${icon("chevR", "sm")}</span><button class="crumb ${p.id === root?.id ? "on" : ""}" data-act="seg-root" data-id="${p.id}">${esc(p.full_name)}</button>`).join("")}</nav>`;
+  }
+
+  // ---- gráficos SVG sencillos ----
+  const MES3 = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+  function chartSales(accs, y) {
+    const goal = accs.reduce((s, a) => s + (Number(a.goal_sales) || 0), 0);
+    const monthly = new Array(12).fill(0); accs.forEach((a) => monthlySales(a).forEach((v, i) => (monthly[i] += v)));
+    const cutoff = salesCutoff(y);
+    if (!goal && !cutoff) return `<div class="empty small" style="border:0">Sin metas ni ventas cargadas para ${y}</div>`;
+    const W = 520, H = 210, pl = 44, pr = 12, pt = 14, pb = 26;
+    let acc = 0; const cum = monthly.map((v) => (acc += v));
+    const max = Math.max(goal, ...cum) * 1.08 || 1;
+    const x = (i) => pl + (i + 0.5) * ((W - pl - pr) / 12), yv = (v) => H - pb - (v / max) * (H - pt - pb);
+    const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * max);
+    const meta = Array.from({ length: 12 }, (_, i) => `${x(i)},${yv((goal * (i + 1)) / 12)}`).join(" ");
+    const real = cum.slice(0, cutoff).map((v, i) => `${x(i)},${yv(v)}`).join(" ");
+    const area = cutoff ? `M${x(0)},${yv(0)} L${cum.slice(0, cutoff).map((v, i) => `${x(i)},${yv(v)}`).join(" L")} L${x(cutoff - 1)},${yv(0)} Z` : "";
+    const last = cutoff ? cum[cutoff - 1] : 0, exp = (goal * cutoff) / 12;
+    return `<svg viewBox="0 0 ${W} ${H}" class="seg-chart" role="img" aria-label="Venta acumulada contra meta">
+      ${ticks.map((t) => `<line x1="${pl}" x2="${W - pr}" y1="${yv(t)}" y2="${yv(t)}" class="grid-l"/><text x="${pl - 6}" y="${yv(t) + 4}" text-anchor="end" class="ax">${moneyK(t)}</text>`).join("")}
+      ${MES3.map((m, i) => `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" class="ax ${i + 1 === monthNo(S.month) ? "cur" : ""}">${m}</text>`).join("")}
+      ${goal ? `<polyline points="${meta}" class="l-meta"/>` : ""}
+      ${area ? `<path d="${area}" class="a-real"/>` : ""}
+      ${real ? `<polyline points="${real}" class="l-real ${exp && last < exp * 0.9 ? "bad" : ""}"/>` : ""}
+      ${cum.slice(0, cutoff).map((v, i) => `<circle cx="${x(i)}" cy="${yv(v)}" r="3.5" class="d-real"><title>${MES3[i]}: ${moneyK(v)} acumulado${goal ? " · meta " + moneyK((goal * (i + 1)) / 12) : ""}</title></circle>`).join("")}
+    </svg>
+    <div class="legend"><span><i class="lg-real ${exp && last < exp * 0.9 ? "bad" : ""}"></i>Venta acumulada${exp && last < exp * 0.9 ? " (rezagada)" : ""}</span>${goal ? `<span><i class="lg-meta"></i>Meta lineal (${moneyK(goal)} al año)</span>` : ""}${cutoff ? `<span class="muted">Venta cargada hasta ${D.MES[cutoff - 1]}</span>` : ""}</div>`;
+  }
+  function chartVisits(accs, y) {
+    const cur = yearOf(S.month) === y ? monthNo(S.month) : 12;
+    const data = Array.from({ length: cur }, (_, i) => {
+      const key = `${y}-${String(i + 1).padStart(2, "0")}-01`;
+      let req = 0, done = 0;
+      accs.forEach((a) => { const r = cadReq(a.visits_per_month, i + 1); req += r; done += Math.min(r, visitsOf(a.id, key).filter(isDone).length); });
+      return { req, done };
+    });
+    if (!data.some((d) => d.req)) return `<div class="empty small" style="border:0">Las cuentas no tienen cadencia de visitas</div>`;
+    const W = 520, H = 210, pl = 30, pr = 12, pt = 14, pb = 26;
+    const max = Math.max(...data.map((d) => Math.max(d.req, d.done))) * 1.12 || 1;
+    const bw = (W - pl - pr) / 12, x = (i) => pl + i * bw, yv = (v) => H - pb - (v / max) * (H - pt - pb);
+    const step = Math.max(1, Math.ceil(max / 4));
+    const ticks = []; for (let t = 0; t <= max; t += step) ticks.push(t);
+    return `<svg viewBox="0 0 ${W} ${H}" class="seg-chart" role="img" aria-label="Visitas hechas contra las que tocan por mes">
+      ${ticks.map((t) => `<line x1="${pl}" x2="${W - pr}" y1="${yv(t)}" y2="${yv(t)}" class="grid-l"/><text x="${pl - 6}" y="${yv(t) + 4}" text-anchor="end" class="ax">${t}</text>`).join("")}
+      ${MES3.map((m, i) => `<text x="${x(i) + bw / 2}" y="${H - 8}" text-anchor="middle" class="ax ${i + 1 === cur ? "cur" : ""}">${m}</text>`).join("")}
+      ${data.map((d, i) => { const w = Math.min(26, bw * 0.6), bx = x(i) + (bw - w) / 2, p = d.req ? d.done / d.req : 1;
+        const cls = i + 1 === cur && yearOf(S.month) === y ? "" : p >= 0.9 ? "" : p >= 0.7 ? "warn" : "bad";
+        return `<rect x="${bx}" y="${yv(d.req)}" width="${w}" height="${Math.max(0, yv(0) - yv(d.req))}" rx="4" class="b-req"/>
+          <rect x="${bx}" y="${yv(d.done)}" width="${w}" height="${Math.max(0, yv(0) - yv(d.done))}" rx="4" class="b-done ${cls}"><title>${MES3[i]}: ${d.done} de ${d.req} visitas</title></rect>
+          ${d.req ? `<text x="${bx + w / 2}" y="${yv(d.req) - 5}" text-anchor="middle" class="ax val">${Math.round(p * 100)}%</text>` : ""}`; }).join("")}
+    </svg>
+    <div class="legend"><span><i class="lg-done"></i>Hechas (azul al día · ámbar atención · rojo rezagado)</span><span><i class="lg-req"></i>Las que tocan según la cadencia</span></div>`;
+  }
+  function quadBlock(accs) {
+    const rows = QORDER.map((k) => {
+      const list = accs.filter((a) => a.quadrant === k);
+      let req = 0, done = 0; list.forEach((a) => { const m = accMonth(a); req += m.req; done += Math.min(m.done, m.req); });
+      const t = accTotals(list);
+      return { k, n: list.length, req, done, pct: t.pct };
+    }).filter((r) => r.n);
+    if (!rows.length) return `<div class="empty small" style="border:0">Sin cuentas</div>`;
+    const el = monthElapsed();
+    return rows.map((r) => `<div class="q-row">
+      <div class="q-name"><span class="q-dot q-${r.k}"></span><b>${QUAD[r.k].l}</b><span class="xs muted">${r.n} cuenta${r.n !== 1 ? "s" : ""}</span></div>
+      <div class="q-bars"><div class="row between xs"><span class="muted">Visitas del mes</span><b class="num">${r.req ? `${r.done}/${r.req}` : "—"}</b></div>${bar(r.req ? r.done / r.req : null, paceCls(r.req ? pace(r.done / r.req, el) : null))}</div>
+      <div class="q-bars"><div class="row between xs"><span class="muted">Venta vs meta</span><b class="num">${pctTxt(r.pct)}</b></div>${bar(r.pct)}</div></div>`).join("");
+  }
+
+  function viewSeguimiento() {
+    const sc = segScope();
+    const y = yearOf(S.month), mes = D.MES[D.parse(S.month).getMonth()];
+    const sm = segStats(sc.ids);
+    const accs = sm.accs;
+    const leafSeller = sc.root && !sc.kids.length;
+    // filas de la tabla: personas (con su equipo) o, si es un vendedor, sus cuentas
+    const rows = leafSeller ? [] : sc.kids.map((p) => ({ p, s: segStats(teamIdsOf(p)), n: descendants(p.id).length }))
+      .sort((a, b) => (WORST[b.s.status] || 0) - (WORST[a.s.status] || 0) || (a.s.pct ?? 2) - (b.s.pct ?? 2));
+    const expTxt = sm.cutoff ? `esperado ${pctTxt(sm.expected)} a ${D.MES[sm.cutoff - 1]}` : "sin venta cargada";
+    const kpi = (ico, l, v, sub, extra = "", cls = "") => `<div class="kpi ${cls}"><div class="k-l">${icon(ico, "sm")}${l}</div><div class="k-v num">${v}</div><div class="k-s">${sub}</div>${extra}</div>`;
+    const kpis = `<div class="seg-kpis">
+      ${kpi("trend", `Venta ${y}`, pctTxt(sm.pct), `${moneyK(sm.ytd)} de ${moneyK(sm.goal)} · ${expTxt}`, bar(sm.pct, paceCls(sm.salesPace)))}
+      ${kpi("pin", `Visitas de ${mes}`, sm.req ? `${sm.done}<span class="muted" style="font-size:15px">/${sm.req}</span>` : "—", sm.req ? `${sm.planned} programadas · <b>${sm.due}</b> sin programar` : "según la cadencia", bar(sm.visitPct, paceCls(sm.visitPace)))}
+      ${kpi("star", "Clave sin visita", sm.keyDue.length, "cuentas estratégicas o estrella sin visita programada este mes", "", sm.keyDue.length ? "k-warn" : "")}
+      ${kpi("briefcase", "Cuentas rezagadas", `${sm.behind.length}<span class="muted" style="font-size:15px">/${accs.length}</span>`, "venta muy por debajo de lo esperado", "", sm.behind.length ? "k-bad" : "")}
+      ${kpi("clock", "Actividades vencidas", sm.overdue.length, `de ${sm.tasks.length} actividades de ${mes}`, "", sm.overdue.length ? "k-warn" : "")}
+      ${kpi("alert", "Riesgos abiertos", sm.openRisks.length, sm.highRisks.length ? `<b>${sm.highRisks.length}</b> de impacto alto` : "ninguno de impacto alto", "", sm.highRisks.length ? "k-bad" : "")}
+    </div>`;
+
+    const table = leafSeller ? "" : `<div class="section-title"><span>Por ${sc.root ? "equipo de " + esc(sc.root.full_name.split(" ")[0]) : "persona"}</span><span class="count">${rows.length}</span></div>
+      <div class="g-wrap seg-tbl-wrap"><table class="g-tbl seg-tbl"><thead><tr><th class="g-sticky">Persona</th><th>Estado</th><th>Venta vs meta</th><th>Visitas del mes</th><th>Sin programar</th><th>Vencidas</th><th>Riesgos</th><th>Rezagadas</th><th></th></tr></thead><tbody>
+      ${rows.map(({ p, s, n }) => `<tr class="seg-row" data-act="seg-root" data-id="${p.id}" tabindex="0">
+        <td class="g-sticky"><div class="row" style="gap:10px">${avatar(p, "sm")}<div style="min-width:0"><div class="bold small ellipsis">${esc(p.full_name)}</div><div class="xs muted ellipsis">${esc(p.job_title || ROLE[p.role])}${n ? ` · equipo de ${n}` : ""}</div></div></div></td>
+        <td>${s.accs.length ? statusPill(s.status) : `<span class="xs muted">Sin cuentas</span>`}</td>
+        <td style="min-width:150px">${s.goal ? `<div class="row between xs"><b class="num">${pctTxt(s.pct)}</b><span class="muted num">${moneyK(s.ytd)}/${moneyK(s.goal)}</span></div>${barExp(s.pct, s.cutoff ? s.expected : null, paceCls(s.salesPace))}` : "—"}</td>
+        <td style="min-width:120px">${s.req ? `<div class="row between xs"><b class="num">${s.done}/${s.req}</b><span class="muted">${pctTxt(s.visitPct)}</span></div>${bar(s.visitPct, paceCls(s.visitPace))}` : "—"}</td>
+        <td class="num ${s.due ? "bold" : "muted"}">${s.due}${s.keyDue.length ? ` <span class="chip olive xs-chip" data-tip="Estratégicas o estrella">${s.keyDue.length} clave</span>` : ""}</td>
+        <td class="num ${s.overdue.length ? "t-warn" : "muted"}">${s.overdue.length}</td>
+        <td class="num ${s.highRisks.length ? "t-bad" : s.openRisks.length ? "" : "muted"}">${s.openRisks.length}${s.highRisks.length ? ` <span class="chip brick xs-chip">${s.highRisks.length} alto</span>` : ""}</td>
+        <td class="num ${s.behind.length ? "t-bad" : "muted"}">${s.behind.length}</td>
+        <td>${icon("chevR", "sm")}</td></tr>`).join("") || `<tr><td colspan="9" class="muted small" style="padding:16px">Sin personas en este nivel</td></tr>`}
+      </tbody></table></div>`;
+
+    // cuentas rezagadas (mayor brecha contra lo esperado)
+    const gapOf = (a) => { const st = accStats(a); return { st, gap: st.goal * st.expected - st.ytd }; };
+    const lag = accs.map((a) => ({ a, ...gapOf(a) })).filter((x) => x.st.pace === "bad" || x.st.pace === "warn").sort((p, q) => q.gap - p.gap).slice(0, 8);
+    const lagList = lag.length ? lag.map(({ a, st, gap }) => `<div class="due-row" data-act="open-account" data-id="${a.id}" style="cursor:pointer">
+        <div class="grow" style="min-width:0"><div class="small bold ellipsis">${esc(a.name)}</div><div class="xs muted ellipsis">${esc(S.by[a.owner_id]?.full_name || "")} · ${QUAD[a.quadrant]?.l || "Sin cuadrante"}</div>${barExp(st.pct, st.expected, paceCls(st.pace))}</div>
+        <div style="text-align:right;flex:none"><div class="bold num small">${pctTxt(st.pct)}</div><div class="xs t-bad num">−${moneyK(gap)}</div></div></div>`).join("")
+      : `<div class="empty small" style="border:0">${sm.cutoff ? "Ninguna cuenta va rezagada" : "Aún no hay venta cargada"}</div>`;
+    // riesgos abiertos
+    const IMP = { alto: 0, medio: 1, bajo: 2 };
+    const risks = sc.ids.map(planOf).filter(Boolean).flatMap((p) => (p.plan_risks || []).filter((r) => !r.resolved).map((r) => ({ r, owner: p.owner_id })))
+      .sort((p, q) => IMP[p.r.impact] - IMP[q.r.impact]).slice(0, 8);
+    const riskList = risks.length ? risks.map(({ r, owner }) => `<div class="due-row" data-act="goto" data-to="#/plan/${owner}" style="cursor:pointer">
+        <span class="chip ${r.impact === "alto" ? "brick" : r.impact === "medio" ? "olive" : ""}" style="flex:none">${r.impact}</span>
+        <div class="grow" style="min-width:0"><div class="small ellipsis">${esc(r.description)}</div><div class="xs muted">${esc(S.by[owner]?.full_name || "")}${r.due_date ? " · " + D.shortDate(r.due_date) : ""}</div></div></div>`).join("")
+      : `<div class="empty small" style="border:0">Sin riesgos abiertos en ${mes}</div>`;
+    // vencidas
+    const od = sm.overdue.slice().sort((p, q) => taskDeadline(p) - taskDeadline(q)).slice(0, 8);
+    const odList = od.length ? od.map((t) => `<div class="due-row" data-act="edit-task" data-id="${t.id}" style="cursor:pointer">
+        <span class="t-ico">${icon(TYPES[t.task_type]?.i || "check", "sm")}</span>
+        <div class="grow" style="min-width:0"><div class="small ellipsis">${esc(t.title)}</div><div class="xs muted">${esc(S.by[t.owner_id]?.full_name || "")} · venció ${D.shortDate(D.iso(taskDeadline(t)))}</div></div></div>`).join("")
+      : `<div class="empty small" style="border:0">No hay actividades vencidas</div>`;
+
+    const aiKey = `${sc.root?.id || "yo"}|${S.month}`;
+    const ai = (S.segAI || {})[aiKey];
+    const aiCard = S.segAILoading === aiKey ? `<div class="card ai-card"><div class="row" style="gap:10px">${icon("spark")}<b>Analizando lo que ves en pantalla…</b></div><div class="ai-skel"><i></i><i></i><i style="width:60%"></i></div></div>`
+      : ai ? `<div class="card ai-card"><div class="row between" style="gap:8px"><div class="row" style="gap:8px">${icon("spark")}<b>Conclusiones IA</b><span class="xs muted">${esc(sc.name)} · ${mes} · ${ai.at}</span></div>
+          <button class="icon-btn sm" data-act="seg-ai-close" aria-label="Cerrar conclusiones">${icon("x", "sm")}</button></div>
+          <div class="ai-head">${esc(ai.r.titular)}</div>
+          <div class="grid g3 ai-cols">
+            <div><div class="ai-t">${icon("trend", "sm")}Hallazgos</div><ul>${ai.r.hallazgos.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+            <div><div class="ai-t bad">${icon("alert", "sm")}Alertas</div>${ai.r.alertas.length ? `<ul>${ai.r.alertas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<div class="small muted">Nada urgente.</div>`}</div>
+            <div><div class="ai-t ok">${icon("check", "sm")}Acciones sugeridas</div><ul>${ai.r.acciones.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+          </div><div class="xs muted" style="margin-top:10px">Generado con IA a partir de los datos de esta pantalla. Revísalo antes de tomar decisiones.</div></div>` : "";
+
+    const hasData = accs.length || sm.tasks.length;
+    return `<header class="topbar"><div class="grow"><h1>Seguimiento</h1><div class="sub">${esc(sc.name)} · ${sc.ids.length} persona${sc.ids.length !== 1 ? "s" : ""} · ${accs.length} cuentas</div></div>${helpBtn("seg")}${monthSwitch()}</header>
+      ${guideCard("seg")}
+      <div class="row between wrap" style="gap:10px;margin-bottom:12px">${segCrumbs(sc.root)}
+        <button class="btn sm ai-btn" data-act="seg-ai" ${!hasData || S.segAILoading ? "disabled" : ""}>${icon("spark", "sm")}${ai ? "Actualizar conclusiones" : "Conclusiones IA"}</button></div>
+      ${aiCard}
+      ${kpis}
+      ${table}
+      <div class="grid g2 seg-charts">
+        <div class="card"><h3>Venta acumulada vs meta ${y}</h3>${chartSales(accs, y)}</div>
+        <div class="card"><h3>Visitas por mes</h3>${chartVisits(accs, y)}</div>
+      </div>
+      <div class="grid g2 seg-charts">
+        <div class="card"><h3>Por cuadrante · ${mes}</h3>${quadBlock(accs)}</div>
+        <div class="card"><h3>Cuentas más rezagadas</h3><div class="xs muted" style="margin:-4px 0 6px">Ordenadas por lo que les falta para ir al ritmo esperado</div>${lagList}</div>
+      </div>
+      <div class="grid g2 seg-charts" style="margin-bottom:24px">
+        <div class="card"><h3>Riesgos abiertos</h3>${riskList}</div>
+        <div class="card"><h3>Actividades vencidas</h3>${odList}</div>
+      </div>
+      ${leafSeller ? `<div class="row" style="justify-content:center;margin-bottom:24px"><a class="btn ghost" href="#/agenda/${sc.root.id}">${icon("calendar", "sm")}Ver la agenda de ${esc(sc.root.full_name.split(" ")[0])}</a></div>` : ""}`;
+  }
+  // barra con marca de "esperado"
+  const barExp = (pct, exp, cls = "") => `<div class="bar ${cls}" style="position:relative"><i style="width:${Math.round(clamp01(pct) * 100)}%"></i>${exp != null ? `<b class="bar-exp" style="left:${Math.round(clamp01(exp) * 100)}%" title="Esperado ${pctTxt(exp)}"></b>` : ""}</div>`;
+
+  // Datos que se mandan a la IA: exactamente lo que se ve en pantalla, resumido
+  function segAIData() {
+    const sc = segScope(); const sm = segStats(sc.ids); const y = yearOf(S.month);
+    const r0 = (v) => (v == null ? null : Math.round(v)), p0 = (v) => (v == null || !isFinite(v) ? null : Math.round(v * 100));
+    const persona = (p) => { const s = segStats(teamIdsOf(p)); return { nombre: p.full_name, rol: ROLE[p.role], cargo: p.job_title || null, personas_a_cargo: descendants(p.id).length,
+      estado: s.status ? PACE[s.status].l : "sin datos", venta: r0(s.ytd), meta: r0(s.goal), venta_pct: p0(s.pct), esperado_pct: s.cutoff ? p0(s.expected) : null,
+      visitas_hechas: s.done, visitas_que_tocan: s.req, visitas_sin_programar: s.due, clave_sin_visita: s.keyDue.length, actividades_vencidas: s.overdue.length,
+      riesgos_abiertos: s.openRisks.length, riesgos_altos: s.highRisks.length, cuentas_rezagadas: s.behind.length }; };
+    const leaf = sc.root && !sc.kids.length;
+    return {
+      alcance: sc.name, mes: D.MES[monthNo(S.month) - 1] + " " + y, venta_cargada_hasta: sm.cutoff ? D.MES[sm.cutoff - 1] : "sin venta cargada",
+      avance_del_mes_pct: p0(monthElapsed()),
+      totales: { personas: sc.ids.length, cuentas: sm.accs.length, venta: r0(sm.ytd), meta: r0(sm.goal), venta_pct: p0(sm.pct), esperado_pct: sm.cutoff ? p0(sm.expected) : null,
+        visitas_hechas: sm.done, visitas_que_tocan: sm.req, visitas_programadas: sm.planned, visitas_sin_programar: sm.due, clave_sin_visita: sm.keyDue.length,
+        actividades: sm.tasks.length, actividades_vencidas: sm.overdue.length, riesgos_abiertos: sm.openRisks.length, riesgos_altos: sm.highRisks.length, cuentas_rezagadas: sm.behind.length },
+      por_persona: leaf ? [] : sc.kids.slice(0, 40).map(persona),
+      por_cuadrante: QORDER.map((k) => { const l = sm.accs.filter((a) => a.quadrant === k); let req = 0, done = 0; l.forEach((a) => { const m = accMonth(a); req += m.req; done += Math.min(m.done, m.req); });
+        const t = accTotals(l); return { cuadrante: QUAD[k].l, cuentas: l.length, venta_pct: p0(t.pct), visitas_hechas: done, visitas_que_tocan: req }; }).filter((x) => x.cuentas),
+      cuentas_rezagadas: sm.accs.map((a) => ({ a, st: accStats(a) })).filter((x) => x.st.pace === "bad" || x.st.pace === "warn")
+        .sort((p, q) => (q.st.goal * q.st.expected - q.st.ytd) - (p.st.goal * p.st.expected - p.st.ytd)).slice(0, 15)
+        .map(({ a, st }) => ({ cuenta: a.name, vendedor: S.by[a.owner_id]?.full_name, cuadrante: QUAD[a.quadrant]?.l || null, venta: r0(st.ytd), meta: r0(st.goal), venta_pct: p0(st.pct), esperado_pct: p0(st.expected), visitas_mes: `${st.visitsDone}/${st.visitsReq}` })),
+      cuentas_clave_sin_visita: sm.keyDue.slice(0, 15).map((a) => ({ cuenta: a.name, vendedor: S.by[a.owner_id]?.full_name, cuadrante: QUAD[a.quadrant]?.l })),
+      riesgos: sc.ids.map(planOf).filter(Boolean).flatMap((p) => (p.plan_risks || []).filter((r) => !r.resolved).map((r) => ({ riesgo: r.description, impacto: r.impact, mitigacion: r.mitigation || null, vendedor: S.by[p.owner_id]?.full_name, fecha: r.due_date || null }))).slice(0, 20),
+      actividades_vencidas: sm.overdue.slice(0, 15).map((t) => ({ actividad: t.title, tipo: TYPES[t.task_type]?.l || t.task_type, vendedor: S.by[t.owner_id]?.full_name, vencio: D.iso(taskDeadline(t)) })),
+    };
+  }
+  async function segAI() {
+    const sc = segScope(); const key = `${sc.root?.id || "yo"}|${S.month}`;
+    if (!navigator.onLine) return toast("Las conclusiones con IA necesitan internet", true);
+    S.segAILoading = key; render();
+    try {
+      const r = await API.aiSummary(segAIData());
+      S.segAI = S.segAI || {}; S.segAI[key] = { r, at: new Date().toLocaleTimeString("es-CR", { hour: "numeric", minute: "2-digit" }) };
+    } catch (e) { toast(e.message, true); }
+    S.segAILoading = null; if (S.route === "seg") render();
+  }
+
+  // ---------------------------------------------------------------
+  //  VISTA: Metas del equipo (tabla editable para jefes)
+  // ---------------------------------------------------------------
+  const G_NUM = ["base_sales", "goal_sales", "floor_sales", "visits_per_month"];
+  const gEdits = () => (S.gEdits = S.gEdits || {});
+  const gVal = (a, f) => (gEdits()[a.id] && f in gEdits()[a.id] ? gEdits()[a.id][f] : a[f]);
+  const gDirty = () => Object.keys(gEdits()).filter((id) => Object.keys(gEdits()[id]).length).length;
+
+  function viewGoals() {
+    const Y = today.getFullYear();
+    const y = S.gYear || Y;
+    if (!S.accounts[y]) { loadAccounts(y).then(() => { if (S.route === "goals") render(); }); return `<div class="spinner"></div>`; }
+    const team = uploadScope().filter((p) => p.role === "vendedor" || accList(y).some((a) => a.owner_id === p.id)).sort((a, b) => a.full_name.localeCompare(b.full_name));
+    const teamIds = new Set(team.map((p) => p.id));
+    const all = accList(y).filter((a) => teamIds.has(a.owner_id) || canUploadFor(a.owner_id));
+    const q = normH(S.gQ || "");
+    const list = all.filter((a) => (!S.gOwner || a.owner_id === S.gOwner) && (!S.gQuad || (a.quadrant || "") === S.gQuad)
+      && (!q || normH(a.name).includes(q) || normH(a.client_code).includes(q) || normH(S.by[a.owner_id]?.full_name || "").includes(q)))
+      .sort((a, b) => (S.by[a.owner_id]?.full_name || "").localeCompare(S.by[b.owner_id]?.full_name || "") || QORDER.indexOf(a.quadrant) - QORDER.indexOf(b.quadrant) || (Number(b.goal_sales) || 0) - (Number(a.goal_sales) || 0));
+    const sum = (f) => list.reduce((s, a) => s + (Number(gVal(a, f)) || 0), 0);
+    const dirty = gDirty();
+    const errs = S.gErrors || {};
+    const num = (a, f, step) => `<input class="g-in num ${gEdits()[a.id] && f in gEdits()[a.id] ? "chg" : ""}" data-g="${f}" data-id="${a.id}" inputmode="decimal" value="${gVal(a, f) ?? ""}" ${step ? `step="${step}"` : ""} aria-label="${f}">`;
+    const rows = list.map((a) => {
+      const st = accStats(a);
+      const ed = gEdits()[a.id] && Object.keys(gEdits()[a.id]).length;
+      return `<tr class="${ed ? "dirty" : ""} ${errs[a.id] ? "bad" : ""}">
+        <td class="g-sticky"><div class="bold small ellipsis" style="max-width:220px" title="${esc(a.name)}">${esc(gVal(a, "name"))}</div>
+          <div class="xs muted">${esc(a.client_code)} · ${esc(S.by[gVal(a, "owner_id")]?.full_name || "—")}</div>${errs[a.id] ? `<div class="xs" style="color:var(--brick);font-weight:600">${esc(errs[a.id])}</div>` : ""}</td>
+        <td><select class="g-in" data-g="quadrant" data-id="${a.id}" aria-label="Cuadrante"><option value="">—</option>${QORDER.map((k) => `<option value="${k}" ${gVal(a, "quadrant") === k ? "selected" : ""}>${QUAD[k].l}</option>`).join("")}</select></td>
+        <td>${num(a, "base_sales")}</td><td>${num(a, "goal_sales")}</td><td>${num(a, "floor_sales")}</td><td>${num(a, "visits_per_month", "0.5")}</td>
+        <td style="min-width:120px"><div class="row between xs"><span class="num">${moneyK(st.ytd)}</span><b class="num">${pctTxt(st.pct)}</b></div>${bar(st.pct, paceCls(st.pace))}</td>
+        <td><button class="icon-btn sm" data-act="g-detail" data-id="${a.id}" aria-label="Más datos de la cuenta" data-tip="Mandato, metas por categoría y vendedor">${icon("edit", "sm")}</button></td>
+      </tr>`;
+    }).join("");
+    const filters = `<div class="g-filters">
+      <div class="chips" style="flex:none">${[Y - 1, Y, Y + 1].map((yy) => `<button class="chip-btn ${y === yy ? "on" : ""}" data-act="g-year" data-y="${yy}">${yy}</button>`).join("")}</div>
+      <select class="select" id="g-owner" style="width:auto;min-width:190px"><option value="">Todo el equipo (${team.length})</option>${team.map((p) => `<option value="${p.id}" ${S.gOwner === p.id ? "selected" : ""}>${esc(p.full_name)} (${all.filter((a) => a.owner_id === p.id).length})</option>`).join("")}</select>
+      <select class="select" id="g-quad" style="width:auto"><option value="">Todos los cuadrantes</option>${QORDER.map((k) => `<option value="${k}" ${S.gQuad === k ? "selected" : ""}>${QUAD[k].l}</option>`).join("")}</select>
+      <input class="input" id="g-q" placeholder="Buscar cuenta o código" value="${esc(S.gQ || "")}" style="flex:1;min-width:170px">
+    </div>`;
+    return `<header class="topbar"><div class="grow"><h1>Metas del equipo</h1><div class="sub">Revisa y ajusta las metas de cada cuenta de ${y}</div></div>${helpBtn("goals")}
+        <button class="btn sm" data-act="g-new">${icon("plus", "sm")}Cuenta</button></header>
+      ${guideCard("goals")}
+      ${filters}
+      <div class="grid g2m g4" style="margin:12px 0">
+        <div class="kpi"><div class="k-l">${icon("briefcase", "sm")}Cuentas</div><div class="k-v num">${list.length}</div><div class="k-s">${S.gOwner ? esc(S.by[S.gOwner]?.full_name || "") : "de todo el equipo"}</div></div>
+        <div class="kpi"><div class="k-l">${icon("target", "sm")}Meta ${y}</div><div class="k-v num">${moneyK(sum("goal_sales"))}</div><div class="k-s">piso ${moneyK(sum("floor_sales"))}</div></div>
+        <div class="kpi"><div class="k-l">${icon("trend", "sm")}Crecimiento</div><div class="k-v num">${sum("base_sales") ? pctTxt(sum("goal_sales") / sum("base_sales") - 1) : "—"}</div><div class="k-s">meta contra venta base ${moneyK(sum("base_sales"))}</div></div>
+        <div class="kpi"><div class="k-l">${icon("pin", "sm")}Visitas al mes</div><div class="k-v num">${Math.round(sum("visits_per_month") * 10) / 10}</div><div class="k-s">según la cadencia de las cuentas</div></div>
+      </div>
+      ${list.length ? `<div class="g-wrap"><table class="g-tbl"><thead><tr><th class="g-sticky">Cuenta</th><th>Cuadrante</th><th>Venta base</th><th>Meta venta</th><th>Piso</th><th>Visitas/mes</th><th>Avance ${y}</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><td class="g-sticky bold">Total (${list.length})</td><td></td><td class="num bold">${moneyK(sum("base_sales"))}</td><td class="num bold">${moneyK(sum("goal_sales"))}</td><td class="num bold">${moneyK(sum("floor_sales"))}</td><td class="num bold">${Math.round(sum("visits_per_month") * 10) / 10}</td><td></td><td></td></tr></tfoot></table></div>`
+      : `<div class="empty"><div class="e-ico">${icon("target")}</div><div class="bold" style="color:var(--ink-2)">${all.length ? "Ninguna cuenta coincide con el filtro" : `Tu equipo no tiene metas cargadas para ${y}`}</div>
+          <div class="small">Agrega cuentas aquí con <b>+ Cuenta</b> o cárgalas por Excel en <a href="#/uploads">Cargas</a>.</div></div>`}
+      <div class="g-bar ${dirty ? "show" : ""}" id="g-bar"><span class="bold" id="g-count">${dirty} cuenta${dirty !== 1 ? "s" : ""} con cambios sin guardar</span>
+        <div class="row" style="gap:8px"><button class="btn ghost sm" data-act="g-discard">Descartar</button><button class="btn sm" data-act="g-save">${icon("check", "sm")}Guardar cambios</button></div></div>`;
+  }
+
+  function gOnInput(el) {
+    const id = el.dataset.id, f = el.dataset.g;
+    const a = Object.values(S.accounts).flat().find((x) => x.id === id); if (!a) return;
+    let v = el.value;
+    if (G_NUM.includes(f)) v = v.trim() === "" ? null : Number(String(v).replace(/[^0-9.\-]/g, ""));
+    const e = gEdits(); e[id] = e[id] || {};
+    const orig = a[f] == null || a[f] === "" ? null : G_NUM.includes(f) ? Number(a[f]) : a[f];
+    if ((v ?? null) === orig || (v === "" && orig == null)) delete e[id][f]; else e[id][f] = v;
+    el.classList.toggle("chg", f in e[id]);
+    el.closest("tr")?.classList.toggle("dirty", Object.keys(e[id]).length > 0);
+    const n = gDirty(), bar_ = $("#g-bar"), c = $("#g-count");
+    if (bar_) bar_.classList.toggle("show", n > 0);
+    if (c) c.textContent = `${n} cuenta${n !== 1 ? "s" : ""} con cambios sin guardar`;
+  }
+
+  async function gSave(btn) {
+    const e = gEdits(), ids = Object.keys(e).filter((id) => Object.keys(e[id]).length);
+    if (!ids.length) return;
+    btn.disabled = true; btn.innerHTML = `${icon("refresh", "sm")}Guardando…`;
+    S.gErrors = {};
+    let ok = 0;
+    for (const id of ids) {
+      const patch = {}; Object.entries(e[id]).forEach(([k, v]) => (patch[k] = v == null ? "" : String(v)));
+      try {
+        const row = await API.updateAccount(id, patch);
+        Object.values(S.accounts).forEach((list) => { const i = list.findIndex((x) => x.id === id); if (i >= 0) list[i] = { ...list[i], ...row }; });
+        delete e[id]; ok++;
+      } catch (err) { S.gErrors[id] = err.message; }
+    }
+    render();
+    const bad = Object.keys(S.gErrors).length;
+    toast(bad ? `${ok} guardada${ok !== 1 ? "s" : ""}, ${bad} con error (revisa las filas en rojo)` : `Metas guardadas (${ok} cuenta${ok !== 1 ? "s" : ""})`, !!bad);
+  }
+
+  // Hoja con los datos largos de la cuenta (mandato, metas por categoría, vendedor)
+  function openGoalDetail(a) {
+    const isNew = !a;
+    const y = S.gYear || today.getFullYear();
+    const team = uploadScope().sort((x, z) => x.full_name.localeCompare(z.full_name));
+    const m = isNew ? { owner_id: S.gOwner || team.find((p) => p.role === "vendedor")?.id || "", client_code: "", name: "", quadrant: "", base_sales: "", goal_sales: "", floor_sales: "", visits_per_month: "",
+        attention: "", mandate: "", goal_product: "", goal_segment: "", goal_geo: "", goal_service: "", notes: "", country: "", business_unit: "" }
+      : Object.fromEntries(["owner_id", "client_code", "name", "quadrant", "base_sales", "goal_sales", "floor_sales", "visits_per_month", "attention", "mandate", "goal_product", "goal_segment", "goal_geo", "goal_service", "notes", "country", "business_unit"].map((k) => [k, gVal(a, k) ?? ""]));
+    let err = "";
+    const ta = (k, l, ph = "") => `<label class="field"><span>${l}</span><textarea class="textarea" style="min-height:64px" data-bind="${k}" placeholder="${ph}">${esc(m[k] || "")}</textarea></label>`;
+    const inp = (k, l, extra = "") => `<label class="field" style="margin-top:0"><span>${l}</span><input class="input" data-bind="${k}" value="${esc(m[k] ?? "")}" ${extra}></label>`;
+    openSheet({
+      title: () => (isNew ? `Nueva cuenta ${y}` : esc(a.name)),
+      model: m,
+      body: () => `<div class="stack">
+        <label class="field"><span>Vendedor</span><select class="select" data-bind="owner_id">${team.map((p) => `<option value="${p.id}" ${m.owner_id === p.id ? "selected" : ""}>${esc(p.full_name)}</option>`).join("")}</select></label>
+        <div class="grid g2">${inp("client_code", "Código cliente")}${inp("name", "Nombre de la cuenta")}</div>
+        <div class="grid g2">${inp("country", "País")}${inp("business_unit", "Unidad de negocio")}</div>
+        <div class="grid g2"><label class="field" style="margin-top:0"><span>Cuadrante</span><select class="select" data-bind="quadrant"><option value="">—</option>${QORDER.map((k) => `<option value="${k}" ${m.quadrant === k ? "selected" : ""}>${QUAD[k].l}</option>`).join("")}</select></label>
+          <label class="field" style="margin-top:0"><span>Atención</span><select class="select" data-bind="attention">${["", "Presencial", "Mixta", "Remota"].map((x) => `<option ${m.attention === x ? "selected" : ""} value="${x}">${x || "—"}</option>`).join("")}</select></label></div>
+        <div class="grid g2">${inp("base_sales", "Venta base (USD)", 'inputmode="decimal"')}${inp("goal_sales", "Meta venta (USD)", 'inputmode="decimal"')}</div>
+        <div class="grid g2">${inp("floor_sales", "Piso mínimo (USD)", 'inputmode="decimal"')}${inp("visits_per_month", "Visitas por mes", 'inputmode="decimal"')}</div>
+        ${ta("mandate", "Mandato", "Qué debe lograr el vendedor con esta cuenta")}
+        ${ta("goal_product", "Meta producto")}${ta("goal_segment", "Meta segmento")}${ta("goal_geo", "Meta geográfica")}${ta("goal_service", "Meta servicio")}
+        ${ta("notes", "Notas")}
+        ${err ? `<div class="error-msg">${esc(err)}</div>` : ""}</div>`,
+      foot: () => `${!isNew ? `<button class="btn ghost danger" data-act="del">${icon("trash", "sm")}Eliminar</button>` : `<button class="btn ghost" data-act="close">Cancelar</button>`}<button class="btn" data-act="save">${isNew ? "Crear cuenta" : "Guardar"}</button>`,
+      actions: {
+        save: async (el) => {
+          el.disabled = true; err = "";
+          try {
+            if (isNew) {
+              const owner = S.by[m.owner_id];
+              if (!owner) throw new Error("Elige el vendedor");
+              const r = await API.uploadGoals(y, [Object.fromEntries(Object.entries({ ...m, email: owner.email }).filter(([k]) => k !== "owner_id").map(([k, v]) => [k, v == null ? "" : String(v)]))]);
+              if (!r[0]?.ok) throw new Error(r[0]?.error || "No se pudo crear la cuenta");
+              if (r[0].action !== "nueva") toast("Ese código ya existía: se actualizó la cuenta");
+              await loadAccounts(y, true);
+            } else {
+              const patch = {}; Object.entries(m).forEach(([k, v]) => { const o = a[k] == null ? "" : String(a[k]); if (String(v ?? "") !== o) patch[k] = v == null ? "" : String(v); });
+              if (Object.keys(patch).length) {
+                const row = await API.updateAccount(a.id, patch);
+                Object.values(S.accounts).forEach((list) => { const i = list.findIndex((x) => x.id === a.id); if (i >= 0) list[i] = { ...list[i], ...row }; });
+              }
+              delete gEdits()[a.id];
+            }
+            closeSheet(); render(); toast(isNew ? "Cuenta creada" : "Cuenta guardada");
+          } catch (e) { err = e.message; el.disabled = false; SHEET.refresh(); }
+        },
+        del: async () => {
+          if (!(await confirmBox(`¿Eliminar la cuenta ${a.name} de ${y}? Se borran también sus ventas cargadas.`))) return;
+          try { await API.deleteAccount(a.id); await loadAccounts(y, true); delete gEdits()[a.id]; closeSheet(); render(); toast("Cuenta eliminada"); } catch (e) { toast(e.message, true); }
+        },
+        close: () => closeSheet(),
+      },
+    });
+  }
+
+  // ---------------------------------------------------------------
+  //  VISTA: Dashboards de Power BI (una pestaña por dashboard)
+  // ---------------------------------------------------------------
+  function viewDashboards() {
+    const list = (S.dash || []).filter((d) => d.activo !== false && d.roles?.includes(S.me.role));
+    const cur = list.find((d) => d.id === S.dashSel) || list[0];
+    if (!list.length) return `<header class="topbar"><div class="grow"><h1>Dashboards Power BI</h1><div class="sub">Informes de Power BI</div></div></header>
+      <div class="empty"><div class="e-ico">${icon("chart")}</div><div class="bold" style="color:var(--ink-2)">Todavía no hay dashboards para tu rol</div>
+      <div class="small">${S.me.is_admin ? `Agrégalos en <a href="#/admin" data-act="goto-dash-admin">Admin → Dashboards</a>.` : "El administrador los agregará aquí."}</div></div>`;
+    const offline = !navigator.onLine;
+    return `<header class="topbar"><div class="grow"><h1>Dashboards Power BI</h1><div class="sub">Inicia sesión con tu cuenta de la empresa si te lo pide</div></div>
+        <a class="btn sm ghost" href="${esc(cur.url)}" target="_blank" rel="noopener">${icon("external", "sm")}Abrir en Power BI</a></header>
+      <div class="dash-tabs" role="tablist">${list.map((d) => `<button role="tab" aria-selected="${d.id === cur.id}" class="${d.id === cur.id ? "on" : ""}" data-act="dash-tab" data-id="${d.id}">${icon("chart", "sm")}${esc(d.nombre)}</button>`).join("")}</div>
+      ${offline ? `<div class="empty">${icon("cloudOff")}<div class="bold" style="margin-top:8px">Sin conexión</div><div class="small">Los dashboards necesitan internet.</div></div>`
+        : API.mode === "demo" ? `<div class="dash-demo">${ILLU.team}<div class="bold">${esc(cur.nombre)}</div><div class="small muted">En la app real aquí se muestra el informe de Power BI. En la demo no se puede abrir.</div></div>`
+        : `<div class="dash-frame"><iframe src="${esc(cur.url)}" title="${esc(cur.nombre)}" allowfullscreen loading="lazy"></iframe></div>`}`;
+  }
+
+  // Admin → Dashboards
+  function dashAdmin() {
+    const list = (S.dash || []).slice().sort((a, b) => a.orden - b.orden);
+    const ROLES = [["director_general", "Director general"], ["director", "Director"], ["gerente", "Gerente"], ["vendedor", "Vendedor"]];
+    const d = S.dashEdit;
+    const form = d ? `<div class="card"><h3>${d.id ? "Editar dashboard" : "Nuevo dashboard"}</h3>
+        <label class="field"><span>Nombre (es el título de la pestaña)</span><input class="input" id="dash-nombre" value="${esc(d.nombre || "")}" placeholder="Ej. Seguimiento comercial"></label>
+        <label class="field"><span>Enlace de Power BI</span><input class="input" id="dash-url" value="${esc(d.url || "")}" placeholder="https://app.powerbi.com/reportEmbed?reportId=…&autoAuth=true&ctid=…"></label>
+        <div class="xs muted" style="margin-top:6px">En Power BI: abre el informe → <b>Archivo → Insertar informe → Sitio web o portal</b> y copia el primer enlace. Así cada persona entra con su cuenta y se respeta la seguridad del informe.</div>
+        <div class="field"><span>Lo pueden ver</span><div class="chips">${ROLES.map(([k, l]) => `<button class="chip-btn ${(d.roles || []).includes(k) ? "on" : ""}" data-act="dash-role" data-r="${k}">${l}</button>`).join("")}</div></div>
+        <label class="row" style="gap:8px;margin-top:12px"><input type="checkbox" id="dash-activo" ${d.activo !== false ? "checked" : ""}><span class="small">Visible en el menú</span></label>
+        <div class="form-actions"><button class="btn ghost" data-act="dash-cancel">Cancelar</button><button class="btn" data-act="dash-save">Guardar</button></div></div>` : "";
+    return `<div class="grid g2" style="margin-top:14px;align-items:start">
+      <div class="card"><div class="row between" style="gap:8px"><h3 style="margin:0">${icon("chart", "sm")} Dashboards de Power BI</h3><button class="btn sm" data-act="dash-new">${icon("plus", "sm")}Dashboard</button></div>
+        <div class="xs muted" style="margin:4px 0 8px">Aparecen como pestañas en el menú <b>Dashboards Power BI</b>, en este orden, solo para los roles elegidos.</div>
+        ${list.length ? list.map((x, i) => `<div class="user-row" style="cursor:default">
+          <div class="grow" style="min-width:0"><div class="bold small ellipsis">${esc(x.nombre)} ${x.activo === false ? `<span class="chip">Oculto</span>` : ""}</div>
+            <div class="xs muted ellipsis">${esc(x.roles.map((r) => ROLES.find((z) => z[0] === r)?.[1] || r).join(", "))}</div></div>
+          <button class="icon-btn sm" data-act="dash-move" data-id="${x.id}" data-d="-1" aria-label="Subir" ${i === 0 ? "disabled" : ""}>${icon("chevL", "sm")}</button>
+          <button class="icon-btn sm" data-act="dash-move" data-id="${x.id}" data-d="1" aria-label="Bajar" ${i === list.length - 1 ? "disabled" : ""}>${icon("chevR", "sm")}</button>
+          <button class="icon-btn sm" data-act="dash-edit" data-id="${x.id}" aria-label="Editar">${icon("edit", "sm")}</button>
+          <button class="icon-btn sm" data-act="dash-del" data-id="${x.id}" aria-label="Eliminar">${icon("trash", "sm")}</button></div>`).join("")
+        : `<div class="empty" style="border:0">Todavía no hay dashboards.</div>`}</div>
+      <div>${form}</div></div>`;
   }
 
   // ---------------------------------------------------------------
@@ -3292,13 +4030,14 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     };
     const org = `<div class="card tree" style="margin-top:14px;overflow-x:auto"><ul>${roots.map(tree).join("")}</ul></div>`;
 
-    return `<header class="topbar"><div class="grow"><h1>Administración</h1><div class="sub">Usuarios, roles y correo</div></div>
+    return `<header class="topbar"><div class="grow"><h1>Administración</h1><div class="sub">Usuarios, correo, IA y dashboards</div></div>
       <button class="btn" data-act="new-user">${icon("plus", "sm")}<span>Usuario</span></button></header>
-      <div class="seg" style="max-width:600px"><button class="${S.adminTab === "users" ? "on" : ""}" data-act="admin-tab" data-t="users">${icon("users", "sm")} Usuarios</button>
+      <div class="seg admin-tabs" style="max-width:760px"><button class="${S.adminTab === "users" ? "on" : ""}" data-act="admin-tab" data-t="users">${icon("users", "sm")} Usuarios</button>
         <button class="${S.adminTab === "org" ? "on" : ""}" data-act="admin-tab" data-t="org">${icon("tree", "sm")} Organigrama</button>
         <button class="${S.adminTab === "mail" ? "on" : ""}" data-act="admin-tab" data-t="mail">${icon("mail", "sm")} Correo</button>
-        <button class="${S.adminTab === "ia" ? "on" : ""}" data-act="admin-tab" data-t="ia">${icon("spark", "sm")} IA</button></div>
-      ${S.adminTab === "users" ? users : S.adminTab === "org" ? org : S.adminTab === "ia" ? iaAdmin() : mailAdmin()}`;
+        <button class="${S.adminTab === "ia" ? "on" : ""}" data-act="admin-tab" data-t="ia">${icon("spark", "sm")} IA</button>
+        <button class="${S.adminTab === "dash" ? "on" : ""}" data-act="admin-tab" data-t="dash">${icon("chart", "sm")} Dashboards</button></div>
+      ${S.adminTab === "users" ? users : S.adminTab === "org" ? org : S.adminTab === "ia" ? iaAdmin() : S.adminTab === "dash" ? dashAdmin() : mailAdmin()}`;
   }
 
   // Consumo de IA: capacidad de hoy por modelo y uso por día, persona y modelo
@@ -3313,7 +4052,7 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     const kTok = (x) => (x >= 1e6 ? (x / 1e6).toFixed(1) + " M" : x >= 1e3 ? Math.round(x / 1e3) + " K" : String(x || 0));
     const tok = (T.tokens_entrada || 0) + (T.tokens_salida || 0);
     const kpis = `<div class="grid g2m g4" style="margin-top:14px">
-      <div class="kpi"><div class="k-l">${icon("mic", "sm")}Comentarios dictados</div><div class="k-v num">${n(T.notas)}</div><div class="k-s">${n(T.personas)} persona${T.personas !== 1 ? "s" : ""} · últimos ${R.dias} días</div></div>
+      <div class="kpi"><div class="k-l">${icon("mic", "sm")}Comentarios dictados</div><div class="k-v num">${n(T.notas)}</div><div class="k-s">${n(T.personas)} persona${T.personas !== 1 ? "s" : ""} · últimos ${R.dias} días${T.resumenes ? ` · ${n(T.resumenes)} conclusiones de Seguimiento` : ""}</div></div>
       <div class="kpi"><div class="k-l">${icon("spark", "sm")}Tokens</div><div class="k-v num">${kTok(tok)}</div><div class="k-s">${kTok(T.tokens_entrada)} de entrada · ${kTok(T.tokens_salida)} de salida</div></div>
       <div class="kpi"><div class="k-l">${icon("clock", "sm")}Audio procesado</div><div class="k-v num">${n(Math.round((T.audio_seg || 0) / 60))} min</div><div class="k-s">${T.ms_prom ? `respuesta promedio ${(T.ms_prom / 1000).toFixed(1)} s` : "sin datos"}</div></div>
       <div class="kpi"><div class="k-l">${icon("alert", "sm")}Errores</div><div class="k-v num">${n(T.errores)}</div><div class="k-s">${n(T.agotados)} vez${T.agotados !== 1 ? "es" : ""} un modelo se agotó y pasó al siguiente</div></div>
@@ -3345,7 +4084,8 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     const cfg = `<div class="card"><h3>${icon("key", "sm")} Modelos y límites</h3>
       <div class="xs muted">Un modelo por línea, en el orden en que se usan: <b>modelo, por minuto, por día</b>. Pon primero los de cupo grande (Flash-Lite).</div>
       <textarea class="textarea" id="ia-models" style="min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:13px;margin-top:8px">${esc((R.modelos || []).map((m) => `${m.modelo}, ${m.rpm}, ${m.rpd}`).join("\n"))}</textarea>
-      <label class="field"><span>Comentarios dictados por persona al día</span><input class="input num" id="ia-max" type="number" min="1" max="1000" value="${R.max_dia || 40}"></label>
+      <div class="grid g2"><label class="field"><span>Comentarios dictados por persona al día</span><input class="input num" id="ia-max" type="number" min="1" max="1000" value="${R.max_dia || 40}"></label>
+      <label class="field"><span>Conclusiones de Seguimiento por persona al día</span><input class="input num" id="ia-max-res" type="number" min="1" max="1000" value="${R.max_resumen || 15}"></label></div>
       <div class="grid g2m" style="margin-top:14px"><button class="btn ghost" data-act="ia-unblock">${icon("refresh", "sm")}Reintentar bloqueados</button><button class="btn" data-act="ia-save">Guardar</button></div></div>`;
     return `${R.demo ? `<div class="demo-note" style="margin-top:14px">Demo: datos de consumo de ejemplo.</div>` : ""}${kpis}
       <div class="grid g2" style="margin-top:14px;align-items:start"><div class="stack-col">${cap}${chart}${cfg}</div><div class="stack-col">${people}${models}${last}</div></div>`;
@@ -3931,6 +4671,43 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     week: (el) => { S.week = Number(el.dataset.no); render(); },
     goto: (el) => go(el.dataset.to),
     "open-person": (el) => go("#/agenda/" + el.dataset.id),
+    "seg-root": (el) => go("#/seg" + (el.dataset.id ? "/" + el.dataset.id : "")),
+    "seg-ai": () => segAI(),
+    "seg-ai-close": () => { const sc = segScope(); delete (S.segAI || {})[`${sc.root?.id || "yo"}|${S.month}`]; render(); },
+    // Metas del equipo
+    "g-year": async (el) => {
+      if (gDirty() && !(await confirmBox("Tienes cambios sin guardar. ¿Cambiar de año y descartarlos?", "Descartar"))) return;
+      S.gYear = Number(el.dataset.y); S.gEdits = {}; S.gErrors = {}; render();
+    },
+    "g-save": (el) => gSave(el),
+    "g-discard": () => { S.gEdits = {}; S.gErrors = {}; render(); },
+    "g-detail": (el) => { const a = accList(S.gYear || today.getFullYear()).find((x) => x.id === el.dataset.id); if (a) openGoalDetail(a); },
+    "g-new": () => openGoalDetail(null),
+    // Dashboards
+    "dash-tab": (el) => { S.dashSel = el.dataset.id; render(); },
+    "goto-dash-admin": () => { S.adminTab = "dash"; go("#/admin"); },
+    "dash-new": () => { S.dashEdit = { nombre: "", url: "", roles: ["director_general", "director", "gerente"], activo: true }; render(); },
+    "dash-edit": (el) => { const d = (S.dash || []).find((x) => x.id === el.dataset.id); if (d) { S.dashEdit = { ...d, roles: [...d.roles] }; render(); } },
+    "dash-cancel": () => { S.dashEdit = null; render(); },
+    "dash-role": (el) => { const d = S.dashEdit; d.nombre = $("#dash-nombre").value; d.url = $("#dash-url").value; d.activo = $("#dash-activo").checked;
+      const r = el.dataset.r; d.roles = d.roles.includes(r) ? d.roles.filter((x) => x !== r) : [...d.roles, r]; render(); },
+    "dash-save": async (el) => {
+      const d = { ...S.dashEdit, nombre: $("#dash-nombre").value.trim(), url: $("#dash-url").value.trim(), activo: $("#dash-activo").checked };
+      el.disabled = true;
+      try { await API.admin("dash_save", d); S.dashEdit = null; await loadDashboards(); render(); toast("Dashboard guardado"); }
+      catch (e) { el.disabled = false; toast(e.message, true); }
+    },
+    "dash-del": async (el) => {
+      const d = (S.dash || []).find((x) => x.id === el.dataset.id);
+      if (!(await confirmBox(`¿Eliminar el dashboard «${d?.nombre}» del menú? El informe en Power BI no se borra.`))) return;
+      try { await API.admin("dash_delete", { id: el.dataset.id }); await loadDashboards(); render(); } catch (e) { toast(e.message, true); }
+    },
+    "dash-move": async (el) => {
+      const list = (S.dash || []).slice().sort((a, b) => a.orden - b.orden), i = list.findIndex((x) => x.id === el.dataset.id), j = i + Number(el.dataset.d);
+      if (i < 0 || j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+      try { for (let k = 0; k < list.length; k++) if (list[k].orden !== k + 1) await API.admin("dash_save", { ...list[k], orden: k + 1 }); await loadDashboards(); render(); } catch (e) { toast(e.message, true); }
+    },
     guide: (el) => {
       const k = el.dataset.k, visible = !guideSeen[k] || S.guideOpen[k];
       if (visible) { guideSeen[k] = 1; S.guideOpen[k] = false; try { localStorage.setItem("ruta_guias", JSON.stringify(guideSeen)); } catch (_) { /* noop */ } }
@@ -3987,7 +4764,13 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       try { await API.deleteAccount(a.id); S.accounts[a.year] = (S.accounts[a.year] || []).filter((x) => x.id !== a.id); S.tasks.forEach((t) => { if (t.account_id === a.id) t.account_id = null; }); go("#/accounts"); toast("Cuenta eliminada"); }
       catch (e) { toast(e.message, true); }
     },
-    "up-tab": (el) => { S.upTab = el.dataset.t; render(); },
+    "up-tab": (el) => {
+      S.upTab = el.dataset.t;
+      // actividades: por defecto el mes actual; ventas: el mes anterior (el último cerrado)
+      if (S.upTab === "acts") { S.upMonth = today.getMonth() + 1; S.upSalesYear = today.getFullYear(); }
+      if (S.upTab === "sales") { const pm = new Date(today.getFullYear(), today.getMonth() - 1, 1); S.upMonth = pm.getMonth() + 1; S.upSalesYear = pm.getFullYear(); }
+      render();
+    },
     "up-year": (el) => { S.upYear = Number(el.dataset.y); if (S.upParsed?.kind === "goals") S.upParsed = null; render(); },
     "up-template": () => downloadTemplate(),
     "up-clear": () => { S.upParsed = null; S.upResult = null; render(); },
@@ -4023,7 +4806,7 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       const lines = $("#ia-models").value.split("\n").map((l) => l.trim()).filter(Boolean);
       const modelos = []; for (const l of lines) { const [modelo, rpm, rpd] = l.split(/[,;\t]+/).map((x) => x.trim()); if (!modelo || !(Number(rpm) > 0) || !(Number(rpd) > 0)) return toast(`Revisa la línea: «${l}». Debe ser: modelo, por minuto, por día`, true); modelos.push({ modelo: modelo.toLowerCase(), rpm: Number(rpm), rpd: Number(rpd) }); }
       el.disabled = true;
-      try { S.ia = await API.admin("ia_save", { modelos, max_dia: Number($("#ia-max").value) || 40 }); render(); toast("Configuración de IA guardada"); }
+      try { S.ia = await API.admin("ia_save", { modelos, max_dia: Number($("#ia-max").value) || 40, max_resumen: Number($("#ia-max-res").value) || 15 }); render(); toast("Configuración de IA guardada"); }
       catch (e) { el.disabled = false; toast(e.message, true); }
     },
     "ia-unblock": async (el) => {
@@ -4081,6 +4864,11 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       S.adminQ = el.value; const pos = el.selectionStart; render();
       const n = $("#admin-q"); if (n) { n.focus(); n.setSelectionRange(pos, pos); }
     }
+    if (el.dataset && el.dataset.g && el.tagName === "INPUT") gOnInput(el);
+    if (el.id === "g-q") {
+      S.gQ = el.value; const pos = el.selectionStart; render();
+      const n = $("#g-q"); if (n) { n.focus(); n.setSelectionRange(pos, pos); }
+    }
   });
   document.addEventListener("change", (e) => {
     const el = e.target;
@@ -4090,6 +4878,9 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       return;
     }
     if (el.id === "acc-owner") { S.accOwner = el.value; render(); return; }
+    if (el.dataset && el.dataset.g && el.tagName === "SELECT") { gOnInput(el); return; }
+    if (el.id === "g-owner") { S.gOwner = el.value; render(); return; }
+    if (el.id === "g-quad") { S.gQuad = el.value; render(); return; }
     if (el.id === "plan-person") { go(el.value === S.me.id ? "#/plan" : "#/plan/" + el.value); return; }
     if (el.id === "up-file" && el.files && el.files[0]) { parseUpload(el.files[0]); el.value = ""; return; }
     if (el.id === "up-sales-year") { S.upSalesYear = Number(el.value); S.upParsed = null; render(); return; }
