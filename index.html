@@ -817,7 +817,8 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     // fetch con tiempo límite: en redes inestables una petición colgada cuenta como "sin conexión"
     const fetchT = (url, opts = {}) => {
       const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), 15000);
+      // las notas de voz pueden tardar (la IA espera turno si está ocupada): más margen para las funciones
+      const t = setTimeout(() => ctl.abort(), /\/functions\/v1\//.test(String(url)) ? 150000 : 15000);
       if (opts.signal) opts.signal.addEventListener("abort", () => ctl.abort());
       return fetch(url, { ...opts, signal: ctl.signal }).finally(() => clearTimeout(t));
     };
@@ -1038,6 +1039,8 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       put(x) { return this.tx("readwrite", (st) => st.put(x)); },
       del(id) { return this.tx("readwrite", (st) => st.delete(id)); },
     };
+    // Reintento automático en segundo plano de los comentarios dictados que quedaron en espera
+    setInterval(() => { if (voicePending && navigator.onLine && token) syncVoice().then((n) => { if (n) syncedCbs.forEach((cb) => cb(n)); }); }, 30000);
     async function countVoice() {
       try { voicePending = (await VQ.all()).filter((x) => x.uid === uid).length; } catch (_) { voicePending = 0; }
       emit();
@@ -1049,10 +1052,11 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       const { data, error } = res;
       if (error) {
         if (error.name === "FunctionsFetchError" || error.name === "FunctionsRelayError") { const er = new Error("Sin conexión"); er.raw = "failed to fetch"; throw er; }
-        let msg = error.message, st = 0;
-        try { st = error.context.status; const b = await error.context.json(); msg = b.error || msg; } catch (_) { /* noop */ }
-        if (st === 404) msg = "La función de notas de voz (ruta-voz) no está instalada en Supabase. Avísale al administrador.";
+        let msg = error.message, st = 0, retry = null;
+        try { st = error.context.status; const b = await error.context.json(); msg = b.error || msg; if (typeof b.reintentable === "boolean") retry = b.reintentable; } catch (_) { /* noop */ }
+        if (st === 404 && retry === null) msg = "La función de comentarios dictados (ruta-voz) no está instalada en Supabase. Avísale al administrador.";
         const er = new Error(msg); er.code = "VOZ_" + st; if (st === 401) er.auth = true;
+        er.retry = retry !== null ? retry : st === 429 || st >= 500;   // ocupado o falla pasajera: se reintenta solo
         throw er;
       }
       return data.nota;
@@ -1070,11 +1074,20 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
     async function syncVoiceRun() {
       let items; try { items = (await VQ.all()).filter((x) => x.uid === uid); } catch (_) { return 0; }
       let n = 0;
+      const now = Date.now();
       for (const it of items) {
+        if (it.proximo && it.proximo > now) continue;          // todavía no le toca reintentar
         try { const nota = await sendVoice(it); noteLocal(it.task_id, nota); await VQ.del(it.id); n++; }
         catch (e) {
           if (isNet(e)) break;
           if (e.auth) { authNeeded = true; break; }
+          // ocupado o falla pasajera: se espera cada vez un poco más (30 s, 1, 2, 5, 10, 15 min…) y se reintenta solo
+          if (e.retry && Date.now() - new Date(it.creada).getTime() < 3 * 86400000) {
+            it.intentos = (it.intentos || 0) + 1;
+            it.proximo = Date.now() + [30, 60, 120, 300, 600, 900][Math.min(it.intentos - 1, 5)] * 1000;
+            it.ultimoError = e.message;
+            await VQ.put(it); continue;
+          }
           failed.push({ type: "voz", label: `Nota de voz (${new Date(it.creada).toLocaleString("es-CR", { dateStyle: "short", timeStyle: "short" })})`, msg: e.message, at: it.creada });
           await VQ.del(it.id); saveQueue(); n++;
         }
@@ -1309,6 +1322,7 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
         catch (e) {
           if (isNet(e)) { offlineMode = true; return queue(); }
           if (e.auth) { authNeeded = true; emit(); return queue(); }
+          if (e.retry) { item.intentos = 1; item.proximo = Date.now() + 30000; item.ultimoError = e.message; const r = await queue(); return { ...r, ocupado: true }; }
           throw e;
         }
       },
@@ -2461,10 +2475,14 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       try {
         const { b64, seconds } = await toWav16k(blob);
         show("busy", navigator.onLine ? "Escribiendo tu comentario…" : "Guardando en el teléfono…");
-        const r = await API.voiceNote(task.id, b64, "audio/wav", seconds);
-        close();
+        // si la IA tarda (espera turno), no se deja a la persona esperando: se sigue en segundo plano
+        const slow = setTimeout(() => { close(); toast("La IA está ocupada: sigo con tu comentario en segundo plano"); }, 25000);
+        let r;
+        try { r = await API.voiceNote(task.id, b64, "audio/wav", seconds); } finally { clearTimeout(slow); }
+        const wasClosed = closed; close();
         onSaved(r.nota || null, r);
-      } catch (e) { show("error", e.message || "Error inesperado"); }
+        if (wasClosed) render();
+      } catch (e) { if (closed) toast(e.message || "No se pudo guardar el comentario", true); else show("error", e.message || "Error inesperado"); }
     }
 
     ov.addEventListener("click", (e) => {
@@ -2483,7 +2501,8 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
   }
   function noteSaved(t, nota, r) {
     if (nota) { t.notas = [...(t.notas || []).filter((x) => x.id !== nota.id), nota]; syncTaskNotes(t); }
-    toast(r && r.queued ? "Sin señal: el comentario quedó guardado en el teléfono y se transcribe al volver la conexión" : "Comentario guardado");
+    toast(r && r.ocupado ? "La IA está ocupada: tu comentario quedó guardado y se transcribe solo en unos minutos"
+      : r && r.queued ? "Sin señal: el comentario quedó guardado en el teléfono y se transcribe al volver la conexión" : "Comentario guardado");
   }
   const scrollThread = () => setTimeout(() => { const th = document.querySelector(".sheet .thread"); if (th) th.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 60);
 
@@ -2504,7 +2523,7 @@ i.lg.miss { background: var(--brick-50); border: 1px solid var(--brick); } i.lg.
       ${editable ? `<div class="composer"><textarea class="textarea" id="note-draft" data-bind="_draft" rows="1" placeholder="Escribe un comentario…">${esc(t._draft || "")}</textarea>
         <button class="mic-btn lg" data-act="note-voice" aria-label="Dictar comentario" data-tip="Dictar">${icon("mic", "sm")}</button>
         <button class="send-btn" data-act="note-save" aria-label="Enviar comentario">${icon("send", "sm")}</button></div>` : ""}
-      ${S.netPendingVoice ? `<div class="xs muted" style="margin-top:8px">${icon("cloudOff", "sm")} Hay comentarios dictados esperando señal para transcribirse.</div>` : ""}
+      ${S.netPendingVoice ? `<div class="xs muted" style="margin-top:8px">${icon("clock", "sm")} ${S.netPendingVoice === 1 ? "Hay 1 comentario dictado en espera" : `Hay ${S.netPendingVoice} comentarios dictados en espera`}: se transcriben solos en cuanto haya señal o se libere la IA.</div>` : ""}
     </div>`;
   }
 
