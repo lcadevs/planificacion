@@ -804,6 +804,33 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
 .seg-charts > * { min-width: 0; }
 .lg-real.bad { background: var(--brick); }
 
+/* ---- Metas: pestañas y tabla de actividades ---- */
+.goal-tabs { max-width: 440px; margin: 4px 0 14px; }
+.a-tbl .g-in { text-align: left; }
+.a-tbl .g-in.wide { width: 190px; } .a-tbl .g-in.txt { width: 240px; } .a-tbl .g-in.date { width: 150px; }
+.a-tbl select.g-in { width: 130px; } .a-tbl select.g-in.wide { width: 190px; }
+.g-tbl tr.new td { background: var(--green-50); }
+.g-tbl tr.deleted td { opacity: .45; text-decoration: line-through; }
+.g-tbl tr.deleted td:last-child { opacity: 1; text-decoration: none; }
+.icon-btn.on { background: var(--brick-50); color: var(--brick); }
+/* ---- Admin: catálogos ---- */
+.cat-row { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.cat-row.off .cat-fields > input { opacity: .55; }
+.cat-fields { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0; align-items: center; }
+.cat-fields .input { flex: 1 1 160px; min-height: 38px; }
+.cat-fields .select { width: auto; min-height: 38px; }
+.cat-chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.cat-btns { display: flex; gap: 4px; flex: none; }
+.chip-x { border: 0; background: transparent; padding: 0 0 0 4px; display: inline-flex; color: inherit; cursor: pointer; }
+/* ---- Ayúdame a entender mi plan ---- */
+.ai-strip { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  border: 1px solid var(--green-100); border-radius: 14px; padding: 12px 14px; margin: 4px 0 14px; background: linear-gradient(90deg, var(--green-50), var(--surface)); }
+.ai-strip:hover { border-color: var(--green); }
+.ai-strip-ico { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--green), var(--sky)); flex: none; }
+.ai-ol, .ai-ul { margin: 4px 0 0; padding-left: 22px; font-size: 14px; line-height: 1.5; } .ai-ol li, .ai-ul li { margin: 5px 0; }
+.ai-week { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 10px; background: var(--surface); }
+.ai-week ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.45; } .ai-week li { margin: 3px 0; }
+
   </style>
 </head>
 <body>
@@ -1135,6 +1162,27 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       try { voicePending = (await VQ.all()).filter((x) => x.uid === uid).length; } catch (_) { voicePending = 0; }
       emit();
     }
+    // Llamadas de IA de texto (conclusiones y plan explicado) a la función ruta-voz; reintenta si la IA está ocupada
+    async function aiInvoke(extra) {
+        let last;
+        for (let i = 0; i < 3; i++) {
+          let res;
+          try { res = await sb.functions.invoke("ruta-voz", { body: { ...extra, token } }); }
+          catch (e) { last = new Error("No se pudo conectar. Revisa tu conexión."); await new Promise((r) => setTimeout(r, 4000)); continue; }
+          const { data, error } = res;
+          if (!error) return data;
+          let msg = error.message, st = 0, retry = false;
+          if (error.name === "FunctionsFetchError" || error.name === "FunctionsRelayError") { last = new Error("No se pudo conectar. Revisa tu conexión."); await new Promise((r) => setTimeout(r, 4000)); continue; }
+          try { st = error.context.status; const b = await error.context.json(); msg = b.error || msg; retry = !!b.reintentable; } catch (_) { /* noop */ }
+          if (st === 404) msg = "La función de IA (ruta-voz) no está instalada o no está actualizada en Supabase. Avísale al administrador.";
+          if (st === 400 && /Faltan datos de la nota/.test(msg)) msg = "La función ruta-voz de Supabase es una versión anterior. El administrador debe pegar la versión nueva.";
+          if (st === 401) { const er = new Error(msg); er.auth = true; throw er; }
+          last = new Error(msg);
+          if (!retry) throw last;
+          await new Promise((r) => setTimeout(r, 8000 * (i + 1)));
+        }
+        throw last || new Error("La IA no respondió. Intenta en un momento.");
+    }
     async function sendVoice(item) {
       let res;
       try { res = await sb.functions.invoke("ruta-voz", { body: { token, tarea_id: item.task_id, audio: item.audio, mime: item.mime, segundos: item.segundos || null, nota_id: item.id, creada: item.creada } }); }
@@ -1403,27 +1451,8 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         if (taskIndex[taskId]) taskIndex[taskId].notas = (taskIndex[taskId].notas || []).filter((n) => n.id !== notaId);
       },
       // Conclusiones IA del tablero de Seguimiento (misma función de Supabase, tipo "resumen"). Reintenta solo si la IA está ocupada.
-      async aiSummary(datos) {
-        needOnline("pedir conclusiones a la IA");
-        let last;
-        for (let i = 0; i < 3; i++) {
-          let res;
-          try { res = await sb.functions.invoke("ruta-voz", { body: { tipo: "resumen", token, datos } }); }
-          catch (e) { last = new Error("No se pudo conectar. Revisa tu conexión."); await new Promise((r) => setTimeout(r, 4000)); continue; }
-          const { data, error } = res;
-          if (!error) return data.resumen;
-          let msg = error.message, st = 0, retry = false;
-          if (error.name === "FunctionsFetchError" || error.name === "FunctionsRelayError") { last = new Error("No se pudo conectar. Revisa tu conexión."); await new Promise((r) => setTimeout(r, 4000)); continue; }
-          try { st = error.context.status; const b = await error.context.json(); msg = b.error || msg; retry = !!b.reintentable; } catch (_) { /* noop */ }
-          if (st === 404) msg = "La función de IA (ruta-voz) no está instalada o no está actualizada en Supabase. Avísale al administrador.";
-          if (st === 400 && /Faltan datos de la nota/.test(msg)) msg = "La función ruta-voz de Supabase es una versión anterior. El administrador debe pegar la versión nueva.";
-          if (st === 401) { const er = new Error(msg); er.auth = true; throw er; }
-          last = new Error(msg);
-          if (!retry) throw last;
-          await new Promise((r) => setTimeout(r, 8000 * (i + 1)));
-        }
-        throw last || new Error("La IA no respondió. Intenta en un momento.");
-      },
+      async aiSummary(datos) { needOnline("pedir conclusiones a la IA"); return (await aiInvoke({ tipo: "resumen", datos })).resumen; },
+      async aiPlan(datos, persona_id, alcance) { needOnline("pedir la explicación a la IA"); return (await aiInvoke({ tipo: "plan", datos, persona_id, alcance })).plan; },
       // Nota de voz: la IA la ordena en el servidor. Sin señal, queda guardada en el teléfono y se procesa después.
       async voiceNote(taskId, audio, mime, segundos) {
         const item = { id: newId(), uid, task_id: taskId, audio, mime, segundos: segundos ? Math.round(segundos * 10) / 10 : null, creada: new Date().toISOString() };
@@ -1449,6 +1478,9 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       async updateAccount(id, patch) {
         needOnline("guardar las metas");
         return call("rc_cuenta_actualizar", { p_id: id, p_cambios: patch });
+      },
+      async getCatalogs() {
+        return cachedRead(() => cache.cat, (d) => (cache.cat = d), () => call("rc_catalogos"), "de los catálogos");
       },
       async listDashboards() {
         return cachedRead(() => cache.dash, (d) => (cache.dash = d), () => call("rc_dashboards"), "de los dashboards");
@@ -1482,7 +1514,8 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           case "ia_report": return call("rc_admin_ia", { p_dias: p.dias || 30 });
           case "dash_save": return call("rc_admin_dashboard_guardar", { p_d: { id: p.id || null, nombre: p.nombre, url: p.url, roles: p.roles, orden: p.orden ?? null, activo: p.activo !== false } });
           case "dash_delete": return call("rc_admin_dashboard_eliminar", { p_id: p.id });
-          case "ia_save": return call("rc_admin_ia_guardar", { p_modelos: p.modelos || null, p_max_dia: p.max_dia || null, p_desbloquear: !!p.desbloquear, p_max_resumen: p.max_resumen || null });
+          case "cat_save": { const r = await call("rc_admin_catalogos_guardar", { p_cat: p }); cache.cat = r; saveCache(); return r; }
+          case "ia_save": return call("rc_admin_ia_guardar", { p_modelos: p.modelos || null, p_max_dia: p.max_dia || null, p_desbloquear: !!p.desbloquear, p_max_resumen: p.max_resumen || null, p_max_plan: p.max_plan || null });
           case "set_active": return call("rc_admin_activo", { p_id: p.user_id, p_activo: !!p.active });
           case "delete": return call("rc_admin_eliminar", { p_id: p.user_id });
         }
@@ -1495,6 +1528,15 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
   // -------------------------------------------------------------------
   //  DEMO (localStorage, con las mismas reglas de seguridad)
   // -------------------------------------------------------------------
+  const DEMO_CAT = { cuadrantes: [
+      { id: "estrategica", nombre: "Estratégica", descripcion: "Proteger y crecer", color: "azul", prioritaria: true, activo: true },
+      { id: "estrella", nombre: "Estrella", descripcion: "Conquistar", color: "celeste", prioritaria: true, activo: true },
+      { id: "cash", nombre: "Cash", descripcion: "Retener con eficiencia", color: "gris", prioritaria: false, activo: true },
+      { id: "operativa", nombre: "Operativa", descripcion: "Atender al mínimo costo", color: "neutro", prioritaria: false, activo: true }],
+    tipos: [{ id: "visita", nombre: "Visita", icono: "pin", activo: true, sistema: true }, { id: "capacitacion", nombre: "Capacitación", icono: "cap", activo: true },
+      { id: "llamada", nombre: "Llamada", icono: "phone", activo: true }, { id: "seguimiento", nombre: "Seguimiento", icono: "refresh", activo: true },
+      { id: "accion", nombre: "Acción", icono: "flag", activo: true }, { id: "otro", nombre: "Otro", icono: "dot", activo: true }],
+    atencion: ["Presencial", "Mixta", "Remota"] };
   function DemoApi() {
     const KEY = "rutacomercial_demo_v1";
     let db = null, uid = null, pendingReg = null;
@@ -1520,14 +1562,16 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       const tot = por_dia.reduce((a, x) => ({ notas: a.notas + x.notas, tokens: a.tokens + x.tokens, errores: a.errores + x.errores }), { notas: 0, tokens: 0, errores: 0 });
       const por_persona = sellers.map((p) => { const n = Math.round(tot.notas * (0.05 + r() * 0.2)); return { nombre: p.full_name, notas: n, tokens: n * 2600, audio_seg: n * 48, errores: r() < 0.3 ? 1 : 0, ultima: "14/12 10:2" + Math.floor(r() * 9) }; }).sort((a, b) => b.notas - a.notas);
       const hoyN = por_dia[por_dia.length - 1].notas;
-      return { demo: true, reinicio: "las 2:00 a. m.", max_dia: 40, max_resumen: 15, dias,
+      return { demo: true, reinicio: "las 2:00 a. m.", max_dia: 40, max_resumen: 15, max_plan: 10, dias,
         modelos: [{ modelo: "gemini-3.5-flash-lite", rpm: 15, rpd: 500, hoy: hoyN, minuto: 1, bloqueo: null, hasta: null },
           { modelo: "gemini-3.1-flash-lite", rpm: 15, rpd: 500, hoy: 2, minuto: 0, bloqueo: null, hasta: null },
-          { modelo: "gemini-flash-lite-latest", rpm: 15, rpd: 500, hoy: 0, minuto: 0, bloqueo: null, hasta: null },
-          { modelo: "gemini-flash-latest", rpm: 5, rpd: 20, hoy: 0, minuto: 0, bloqueo: "No disponible en tu proyecto de Google", hasta: "21/12 4:10 p. m." }],
+          { modelo: "gemini-4-hydrogen", rpm: 5, rpd: 20, hoy: 0, minuto: 0, bloqueo: null, hasta: null },
+          { modelo: "gemini-3.8-flash", rpm: 5, rpd: 20, hoy: 0, minuto: 0, bloqueo: null, hasta: null },
+          { modelo: "gemini-3.6-flash", rpm: 5, rpd: 20, hoy: 0, minuto: 0, bloqueo: null, hasta: null },
+          { modelo: "gemini-3-flash", rpm: 5, rpd: 20, hoy: 0, minuto: 0, bloqueo: null, hasta: null }],
         totales: { notas: tot.notas, errores: tot.errores, agotados: 3, tokens_entrada: Math.round(tot.tokens * 0.82), tokens_salida: Math.round(tot.tokens * 0.18), audio_seg: tot.notas * 47, ms_prom: 3400, personas: sellers.length },
         por_dia, por_persona,
-        por_modelo: [{ modelo: "gemini-3.5-flash-lite", notas: Math.round(tot.notas * 0.92), tokens: Math.round(tot.tokens * 0.92), agotados: 0, errores: 1 }, { modelo: "gemini-3.1-flash-lite", notas: Math.round(tot.notas * 0.08), tokens: Math.round(tot.tokens * 0.08), agotados: 0, errores: 0 }, { modelo: "gemini-flash-latest", notas: 0, tokens: 0, agotados: 0, errores: 3 }],
+        por_modelo: [{ modelo: "gemini-3.5-flash-lite", notas: Math.round(tot.notas * 0.92), tokens: Math.round(tot.tokens * 0.92), agotados: 0, errores: 1 }, { modelo: "gemini-3.1-flash-lite", notas: Math.round(tot.notas * 0.08), tokens: Math.round(tot.tokens * 0.08), agotados: 0, errores: 0 }, { modelo: "gemini-4-hydrogen", notas: 0, tokens: 0, agotados: 0, errores: 0 }],
         ultimas: por_persona.slice(0, 6).map((x, i) => ({ cuando: `14/12 ${10 - i}:${String(15 + i * 7).padStart(2, "0")}`, nombre: x.nombre, modelo: "gemini-3.5-flash-lite", estado: i === 3 ? "error" : "ok", tokens: i === 3 ? 0 : 2400 + i * 130, audio_seg: 35 + i * 9, ms: 2800 + i * 300, error: i === 3 ? "No se escuchó nada claro en la grabación." : null })) };
     }
     const P = (i) => db.profiles.find((p) => p.id === i);
@@ -1606,6 +1650,30 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       },
       async deleteNote(taskId, notaId) { const t = db.tasks.find((x) => x.id === taskId); if (t) { t.notas = (t.notas || []).filter((n) => n.id !== notaId); save(); } },
       // En la demo la IA está simulada: devuelve una nota de ejemplo
+      async aiPlan(d) {
+        await new Promise((r) => setTimeout(r, 1500));
+        const cs = d.cuentas || [], acts = d.actividades || [];
+        const falta = cs.filter((c) => c.visitas_mes.faltan_por_programar > 0).sort((a, b) => (b.prioritaria ? 1 : 0) - (a.prioritaria ? 1 : 0));
+        const lag = cs.filter((c) => c.esperado_pct != null && c.avance_pct < c.esperado_pct - 10).sort((a, b) => (a.avance_pct - a.esperado_pct) - (b.avance_pct - b.esperado_pct));
+        const venc = acts.filter((a) => a.vencida), pend = acts.filter((a) => a.estado !== "Completada" && !a.vencida);
+        const tocan = cs.reduce((s, c) => s + c.visitas_mes.tocan, 0), hechas = cs.reduce((s, c) => s + c.visitas_mes.hechas, 0);
+        const prio = [
+          venc.length ? `Ponte al día con ${venc.length} actividad${venc.length > 1 ? "es vencidas" : " vencida"}: ${venc.slice(0, 2).map((a) => a.actividad).join("; ")}.` : null,
+          falta.length ? `Programa las visitas que faltan en ${falta.slice(0, 3).map((c) => c.cuenta).join(", ")}${falta[0].prioritaria ? " (empieza por las prioritarias)" : ""}.` : null,
+          lag.length ? `${lag[0].cuenta} va al ${lag[0].avance_pct}% de su meta y debería ir al ${lag[0].esperado_pct}%: enfoca ahí tu mandato («${lag[0].mandato || "sin mandato"}»).` : null,
+          ...(d.riesgos_abiertos || []).slice(0, 1).map((r) => `Atiende el riesgo «${r.riesgo}»${r.mitigacion ? ": " + r.mitigacion : ""}.`),
+        ].filter(Boolean);
+        const ws = (d.semanas_del_mes || []).filter((w) => !w.termino);
+        const pick = d.alcance === "esta semana" && d.semana_actual ? ws.slice(0, 1) : ws;
+        const semanas = pick.map((w) => {
+          const these = acts.filter((a) => a.cuando.startsWith(`semana ${w.semana} `) || a.cuando === `semana ${w.semana}`);
+          return { semana: `Semana ${w.semana} (${w.fechas})`, enfoque: w.ubicacion ? `Trabajo en ${w.ubicacion}${w.accion_corporativa ? " · " + w.accion_corporativa : ""}` : "Avanzar con tus cuentas prioritarias",
+            acciones: (these.length ? these.slice(0, 4).map((a) => `${a.actividad}${a.cuenta ? " (" + a.cuenta + ")" : ""}`) : falta.slice(0, 2).map((c) => `Agendar visita a ${c.cuenta}`)).concat(pend.length && !these.length ? [] : []) };
+        });
+        return { resumen: `(Demo) En ${d.mes} te tocan ${tocan} visitas según la cadencia de tus ${cs.length} cuentas y llevas ${hechas}. Tienes ${acts.length} actividades asignadas${venc.length ? `, ${venc.length} ya vencidas` : ""}.`,
+          prioridades: prio.length ? prio : ["Vas al día: mantén la cadencia de visitas y cierra las actividades del mes."], semanas,
+          consejos: ["Antes de cada visita revisa el mandato y las metas de la cuenta en Cuentas.", "Dicta un comentario al terminar cada visita para no olvidar los acuerdos."] };
+      },
       async aiSummary(d) {
         await new Promise((r) => setTimeout(r, 1600));
         const T = d.totales || {}, k = (v) => (v >= 1e6 ? "$" + (v / 1e6).toFixed(1) + "M" : "$" + Math.round((v || 0) / 1000) + "k");
@@ -1681,6 +1749,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         save();
         return clone({ ...a, account_sales: (db.sales || []).filter((x) => x.account_id === a.id).map((x) => ({ month: x.month, amount: x.amount })) });
       },
+      async getCatalogs() { return clone(db.cat || DEMO_CAT); },
       async listDashboards() {
         db.dash = db.dash || [
           { id: id(), nombre: "Seguimiento comercial", url: "https://app.powerbi.com/reportEmbed?reportId=demo-1", roles: ["director_general", "director", "gerente"], orden: 1, activo: true },
@@ -1842,6 +1911,18 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           if (ex) Object.assign(ex, { nombre: b.nombre, url: b.url, roles: b.roles, orden: b.orden ?? ex.orden, activo: b.activo !== false });
           else db.dash.push({ id: id(), nombre: b.nombre, url: b.url, roles: b.roles, orden: db.dash.length + 1, activo: b.activo !== false });
           save(); return { ok: true };
+        }
+        if (action === "cat_save") {
+          const used = new Set((db.accounts || []).map((a) => a.quadrant).filter(Boolean)), usedT = new Set((db.tasks || []).map((t) => t.task_type));
+          const qs = (b.cuadrantes || []), ts = (b.tipos || []);
+          if (!qs.length) throw new Error("Debe haber al menos un cuadrante");
+          qs.forEach((q) => { if (!String(q.nombre || "").trim()) throw new Error("Falta el nombre de un cuadrante"); });
+          ts.forEach((t) => { if (!String(t.nombre || "").trim()) throw new Error("Falta el nombre de un tipo de actividad"); });
+          const goneQ = [...used].find((k) => !qs.some((q) => q.id === k)); if (goneQ) throw new Error(`No se puede quitar el cuadrante «${goneQ}»: lo usan cuentas. Desactívalo en lugar de borrarlo.`);
+          if (!ts.some((t) => t.id === "visita")) throw new Error("El tipo «Visita» no se puede quitar: con él se mide la cadencia de las cuentas");
+          const goneT = [...usedT].find((k) => !ts.some((t) => t.id === k)); if (goneT) throw new Error(`No se puede quitar el tipo «${goneT}»: lo usan actividades. Desactívalo en lugar de borrarlo.`);
+          db.cat = clone({ cuadrantes: qs, tipos: ts.map((t) => (t.id === "visita" ? { ...t, activo: true, sistema: true } : t)), atencion: [...new Set((b.atencion || []).map((x) => String(x).trim()).filter(Boolean))] });
+          save(); return clone(db.cat);
         }
         if (action === "dash_delete") { db.dash = (db.dash || []).filter((d) => d.id !== b.id); save(); return { ok: true }; }
         if (action === "set_active") {
@@ -2161,7 +2242,37 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     operativa: { l: "Operativa", c: "", d: "Atender al mínimo costo" },
   };
   const QORDER = ["estrategica", "estrella", "cash", "operativa"];
-  const quadChip = (q) => (q && QUAD[q] ? `<span class="chip ${QUAD[q].c}">${QUAD[q].l}</span>` : `<span class="chip">Sin cuadrante</span>`);
+  // ---- Catálogos editables (Admin → Catálogos): cuadrantes, tipos de actividad y atención ----
+  const CAT_COLORS = { azul: ["var(--green)", "#1D4F91"], celeste: ["var(--sky)", "#1F6FB2"], gris: ["var(--slate)", "#3D4C5F"], ambar: ["var(--olive)", "#8A5300"],
+    rojo: ["var(--brick)", "#9B1C1C"], verde: ["#2E7D4F", "#1F6B45"], morado: ["#6B4FBB", "#553C9A"], neutro: ["var(--ink-3)", "#56657A"] };
+  const CAT_COLOR_L = { azul: "Azul", celeste: "Celeste", gris: "Gris", ambar: "Ámbar", rojo: "Rojo", verde: "Verde", morado: "Morado", neutro: "Neutro" };
+  const CAT_ICONS = ["pin", "cap", "phone", "refresh", "flag", "dot", "mail", "users", "briefcase", "calendar", "check", "star", "target", "map", "clip", "trend"];
+  const CAT_ICON_L = { pin: "Ubicación", cap: "Birrete", phone: "Teléfono", refresh: "Flechas", flag: "Bandera", dot: "Punto", mail: "Correo", users: "Personas", briefcase: "Maletín",
+    calendar: "Calendario", check: "Visto", star: "Estrella", target: "Diana", map: "Mapa", clip: "Portapapeles", trend: "Tendencia" };
+  const ATENCION = ["Presencial", "Mixta", "Remota"];
+  let CAT = null;
+  function applyCatalog(cat) {
+    if (!cat || !Array.isArray(cat.cuadrantes) || !Array.isArray(cat.tipos)) return;
+    CAT = cat;
+    Object.keys(QUAD).forEach((k) => delete QUAD[k]); QORDER.length = 0;
+    cat.cuadrantes.forEach((q) => { QUAD[q.id] = { l: q.nombre, d: q.descripcion || "", col: q.color || "gris", p: !!q.prioritaria, a: q.activo !== false }; QORDER.push(q.id); });
+    Object.keys(TYPES).forEach((k) => delete TYPES[k]);
+    cat.tipos.forEach((t) => { TYPES[t.id] = { l: t.nombre, i: t.icono || "dot", a: t.activo !== false, sys: !!t.sistema }; });
+    if (!TYPES.otro) TYPES.otro = { l: "Otro", i: "dot", a: false };
+    ATENCION.length = 0; (cat.atencion || []).forEach((x) => ATENCION.push(x));
+    const list = (arr) => arr.length <= 1 ? arr.join("") : arr.slice(0, -1).join(", ") + " u " + arr[arr.length - 1];
+    const qa = QORDER.filter((k) => QUAD[k].a).map((k) => QUAD[k].l), ta = Object.values(TYPES).filter((t) => t.a).map((t) => t.l);
+    const g = GOAL_COLS.find((c) => c[1] === "quadrant"); if (g) { g[3] = list(qa) + "."; g[4] = qa[0] || ""; }
+    const at = GOAL_COLS.find((c) => c[1] === "attention"); if (at) { at[3] = list(ATENCION) + "."; at[4] = ATENCION[0] || ""; }
+    const ty = ACT_COLS.find((c) => c[1] === "type"); if (ty) ty[3] = list(ta) + ".";
+  }
+  const qColor = (q) => (CAT_COLORS[QUAD[q]?.col] || CAT_COLORS.gris)[0];
+  const qDark = (q) => (CAT_COLORS[QUAD[q]?.col] || CAT_COLORS.azul)[1];
+  const quadChip = (q) => (q && QUAD[q] ? `<span class="chip" style="color:${qColor(q)};background:color-mix(in srgb, ${qColor(q)} 12%, transparent)">${esc(QUAD[q].l)}</span>` : `<span class="chip">Sin cuadrante</span>`);
+  const qDot = (q) => `<span class="q-dot" style="background:${q && QUAD[q] ? qColor(q) : "var(--line)"}" title="${esc(QUAD[q]?.l || "Sin cuadrante")}"></span>`;
+  // opciones de un select: las activas más el valor actual (aunque esté inactivo)
+  const quadOptions = (cur) => QORDER.filter((k) => QUAD[k].a || k === cur).map((k) => `<option value="${k}" ${cur === k ? "selected" : ""}>${esc(QUAD[k].l)}</option>`).join("");
+  const typeOptions = (cur) => Object.entries(TYPES).filter(([k, t]) => t.a || k === cur).map(([k, t]) => `<option value="${k}" ${cur === k ? "selected" : ""}>${esc(t.l)}</option>`).join("");
   const accList = (year) => S.accounts[year] || [];
   const accountsOf = (ownerIds, year) => { const set = new Set([].concat(ownerIds)); return accList(year).filter((a) => set.has(a.owner_id)); };
   // Último mes con ventas cargadas en el año (para saber "a qué fecha" está el avance)
@@ -2408,7 +2519,8 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     return S.accounts[year];
   }
   async function loadDashboards() { try { S.dash = await API.listDashboards(); } catch (_) { S.dash = S.dash || []; } }
-  async function reloadAll() { S.accounts = {}; await loadProfiles(); await Promise.all([loadMonth(), loadDashboards()]); }
+  async function loadCatalogs() { try { applyCatalog(await API.getCatalogs()); } catch (_) { /* se quedan los valores de siempre */ } }
+  async function reloadAll() { S.accounts = {}; await Promise.all([loadProfiles(), loadCatalogs()]); await Promise.all([loadMonth(), loadDashboards()]); }
 
   async function setMonth(delta) {
     S.month = D.addMonths(S.month, delta);
@@ -2549,10 +2661,14 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       "Arriba ves cómo va todo tu equipo: venta contra meta, visitas, cuentas clave sin visita, actividades vencidas y riesgos.",
       "Toca una persona de la tabla para bajar a su equipo; con la ruta de arriba vuelves a subir.",
       "<b>Conclusiones IA</b> resume lo que estás viendo y sugiere acciones. Cambia de mes con las flechas."] },
+    acts: { illu: "plan", t: "Actividades del equipo", steps: [
+      "Elige el mes y filtra por persona, semana, tipo o estado.",
+      "Cambia cualquier dato en la tabla: vendedor, cuenta, tipo, qué debe hacer, cuándo (todo el mes, una semana o un día), estado y detalle.",
+      "Con <b>+ Actividad</b> agregas filas nuevas; la papelera marca una para borrar. Nada se guarda hasta tocar <b>Guardar cambios</b>."] },
     goals: { illu: "accounts", t: "Metas del equipo", steps: [
       "Filtra por persona, cuadrante o nombre para ver las cuentas que quieres ajustar.",
       "Cambia los montos, el cuadrante o las visitas directo en la tabla. Las celdas cambiadas se marcan en azul.",
-      "Toca <b>Guardar cambios</b> abajo. Con el lápiz editas el mandato, las metas por categoría o el vendedor."] },
+      "Toca <b>Guardar cambios</b> abajo. Con el lápiz editas el mandato, las metas por categoría o el vendedor. Las actividades están en la otra pestaña."] },
     uploads: { illu: "uploads", t: "Cargar metas, actividades y ventas", steps: [
       "Elige qué cargar: <b>metas</b> por cuenta, <b>actividades</b> que debe hacer cada vendedor (por cuenta, semana o día) o <b>ventas</b> del mes. Descarga su plantilla.",
       "Complétala en Excel. La llave es el <b>correo del vendedor</b>.",
@@ -2842,7 +2958,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
   function accMini(a) {
     const st = accStats(a);
     return `<div class="user-row" data-act="open-account" data-id="${a.id}">
-      <span class="q-dot q-${a.quadrant || "none"}" title="${QUAD[a.quadrant]?.l || ""}"></span>
+      ${qDot(a.quadrant)}
       <div class="grow" style="min-width:0"><div class="row between" style="gap:8px"><span class="bold small ellipsis">${esc(a.name)}</span><span class="small bold num">${pctTxt(st.pct)}</span></div>
         ${bar(st.pct, paceCls(st.pace))}
         <div class="row between xs muted" style="margin-top:4px"><span>${QUAD[a.quadrant]?.l || "Sin cuadrante"}</span><span>${st.visitsReq ? `${icon("pin", "sm")}${st.visitsDone}/${st.visitsReq} visitas` : "sin visita este mes"}</span></div></div></div>`;
@@ -3040,6 +3156,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       ${guideCard("plan")}
       ${picker}
       ${!picker ? viewingBanner(subj, "plan") : ""}
+      ${planAIStrip(subj)}
       ${lockBanner(subj)}
       ${info}
       <div class="cols">
@@ -3133,6 +3250,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
 
     return `<header class="topbar"><div class="grow"><h1>Cuentas</h1><div class="sub">${subj.id === S.me.id ? (team ? "Tus cuentas y las de tu equipo" : "Tus cuentas y lo que hay que lograr en cada una") : esc(subj.full_name)}</div></div>${helpBtn("accounts")}${yearSw}</header>
       ${viewingBanner(subj, "accounts")}${guideCard("accounts")}
+      ${accountsOf(subj.id, y).length ? planAIStrip(subj) : ""}
       <div class="grid g2m g4">
         <div class="kpi"><div class="k-l">${icon("target", "sm")}Meta ${y}</div><div class="k-v num">${moneyK(tot.goal)}</div><div class="k-s">${list.length} cuenta${list.length !== 1 ? "s" : ""}</div></div>
         <div class="kpi"><div class="k-l">${icon("trend", "sm")}Venta ${cutoff ? "a " + D.MES[cutoff - 1] : ""}</div><div class="k-v num">${pctTxt(tot.pct)}</div><div class="k-s num">${moneyK(tot.ytd)} de ${moneyK(tot.goal)}</div>${bar(tot.pct, totPace === "bad" ? "brick" : totPace === "warn" ? "olive" : "")}</div>
@@ -3140,13 +3258,13 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         <div class="kpi"><div class="k-l">${icon("pin", "sm")}Visitas ${showVisits ? D.MES[D.parse(S.month).getMonth()] : ""}</div><div class="k-v num">${showVisits ? `${vis.d}<span class="muted" style="font-size:15px">/${vis.t}</span>` : "—"}</div><div class="k-s">completadas / según cadencia</div>${showVisits ? bar(vis.t ? vis.d / vis.t : 0) : ""}</div>
       </div>
       <div class="quad-grid" role="group" aria-label="Filtrar por cuadrante">
-        ${["estrella", "estrategica", "operativa", "cash"].map((k) => `<button class="quad ${k} ${S.accFilter === k ? "on" : ""}" data-act="acc-filter" data-f="${k}">
-          <span class="q-n num">${counts[k]}</span><span class="q-l">${QUAD[k].l}</span><span class="q-d">${QUAD[k].d}</span></button>`).join("")}
+        ${QORDER.filter((k) => QUAD[k].a || counts[k]).map((k) => `<button class="quad ${S.accFilter === k ? "on" : ""}" data-act="acc-filter" data-f="${k}">
+          <span class="q-n num" style="color:${qColor(k)}">${counts[k]}</span><span class="q-l">${esc(QUAD[k].l)}</span><span class="q-d">${esc(QUAD[k].d)}</span></button>`).join("")}
       </div>
       <div class="row wrap" style="margin:14px 0 4px;gap:10px">
         <div class="search grow" style="min-width:200px">${icon("search")}<input class="input" id="acc-q" placeholder="Buscar cuenta o código" value="${esc(S.accQ)}"></div>
         ${team && ownerIds.length > 1 ? `<select class="select" id="acc-owner" style="width:auto;min-width:180px"><option value="all">Todo el equipo</option>${ownerIds.map((id) => S.by[id]).filter(Boolean).sort((a, b) => a.full_name.localeCompare(b.full_name)).map((p) => `<option value="${p.id}" ${S.accOwner === p.id ? "selected" : ""}>${esc(p.full_name)}</option>`).join("")}</select>` : ""}
-        ${S.accFilter !== "all" ? `<button class="chip-btn on" data-act="acc-filter" data-f="all">${QUAD[S.accFilter].l} ${icon("x", "sm")}</button>` : ""}
+        ${S.accFilter !== "all" ? `<button class="chip-btn on" data-act="acc-filter" data-f="all">${esc(QUAD[S.accFilter]?.l || "")} ${icon("x", "sm")}</button>` : ""}
       </div>
       <div class="section-title"><span>${shown.length} cuenta${shown.length !== 1 ? "s" : ""}</span>${canUpload() ? `<a class="btn sm soft" href="#/uploads">${icon("upload", "sm")}Cargar</a>` : ""}</div>
       <div class="grid g2">${shown.map((a) => accCard(a, team && a.owner_id !== S.me.id, showVisits)).join("") || `<div class="empty">Sin cuentas con ese filtro</div>`}</div>`;
@@ -3191,7 +3309,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       ${a.owner_id !== S.me.id ? `<div class="viewing">${avatar(owner)}<div class="grow"><div class="xs">Cuenta de</div><div class="bold ellipsis">${esc(owner?.full_name || "—")}${owner?.job_title ? " · " + esc(owner.job_title) : ""}</div></div><a class="btn sm ghost" href="#/agenda/${a.owner_id}">Ver su agenda</a></div>` : ""}
       <div class="cols">
         <div>
-          <div class="mandate q-${a.quadrant || "none"}">
+          <div class="mandate" style="${a.quadrant && QUAD[a.quadrant] ? `background:${qDark(a.quadrant)}` : ""}">
             <div class="eyebrow">Cuadrante</div>
             <div class="m-quad">${QUAD[a.quadrant]?.l || "Sin cuadrante"}</div>
             <div class="m-sub">${QUAD[a.quadrant]?.d || ""}</div>
@@ -3281,7 +3399,10 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     ["Qué debe hacer", "title", true, "La actividad, corta y concreta.", "Presentar propuesta de planimetría para 10 PDV", ["actividad", "tarea", "que debe hacer", "titulo"]],
     ["Detalle", "objective", false, "Objetivo o instrucciones para el vendedor.", "Llevar casos de éxito y muestras de Matix-Go", ["objetivo", "instrucciones", "notas"]],
   ];
-  const TYPE_FROM = (t) => { const n = normH(t); if (!n) return "visita"; if (n.startsWith("visit")) return "visita"; if (n.startsWith("capac")) return "capacitacion"; if (n.startsWith("llam")) return "llamada";
+  const TYPE_FROM = (t) => { const n = normH(t); if (!n) return "visita";
+    const hit = Object.entries(TYPES).find(([k, v]) => v.a && (k === n || normH(v.l) === n)) || Object.entries(TYPES).filter(([, v]) => v.a && n.length >= 4 && normH(v.l).startsWith(n));
+    if (hit && !Array.isArray(hit)) return hit[0]; if (Array.isArray(hit) && hit.length === 1) return hit[0][0];
+    if (n.startsWith("visit")) return "visita"; if (n.startsWith("capac")) return "capacitacion"; if (n.startsWith("llam")) return "llamada";
     if (n.startsWith("segui")) return "seguimiento"; if (n.startsWith("acci") || n.startsWith("tarea")) return "accion"; if (n.startsWith("otr")) return "otro"; return null; };
   // Fecha de Excel (número de serie o texto dd/mm/aaaa) a "aaaa-mm-dd"
   const excelDate = (v) => {
@@ -3528,7 +3649,10 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     render();
   }
   const normQuadrantUI = (q) => {
-    const t = normH(q); if (!t) return null;
+    const t = normH(q); if (!t || t === "-") return null;
+    const ex = QORDER.find((k) => QUAD[k].a && (k === t || normH(QUAD[k].l) === t)); if (ex) return ex;
+    const pre = QORDER.filter((k) => QUAD[k].a && t.length >= 4 && normH(QUAD[k].l).startsWith(t)); if (pre.length === 1) return pre[0];
+    if (CAT) return "invalido";
     if (t.startsWith("estrat")) return "estrategica"; if (t.startsWith("estrell")) return "estrella";
     if (t.startsWith("cash")) return "cash"; if (t.startsWith("operat")) return "operativa"; return "invalido";
   };
@@ -3568,6 +3692,86 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
   }
 
   // ---------------------------------------------------------------
+  //  «Ayúdame a entender mi plan» (IA): explica el mes o la semana de una persona
+  // ---------------------------------------------------------------
+  const planAIStrip = (p) => (!p ? "" : `<button class="ai-strip" data-act="plan-ai" data-id="${p.id}">
+      <span class="ai-strip-ico">${icon("spark")}</span>
+      <span class="grow" style="min-width:0"><b>${p.id === S.me.id ? "Ayúdame a entender mi plan" : `Ayúdame a entender el plan de ${esc(p.full_name.split(" ")[0])}`}</b>
+        <span class="xs muted" style="display:block">La IA lee las metas, cuentas y actividades cargadas y explica qué hacer este mes o esta semana</span></span>
+      ${icon("chevR", "sm")}</button>`);
+
+  function whenTxt(t) {
+    if (t.period === "mensual") return "en el mes";
+    if (t.due_date) return "el " + D.shortDate(t.due_date);
+    const w = D.weeksOfMonth(t.month).find((x) => x.no === t.week_no);
+    return `semana ${t.week_no}${w ? " (" + D.rangeLabel(w) + ")" : ""}`;
+  }
+  function planAIData(p, alcance) {
+    const y = yearOf(S.month), mk = S.month, weeks = D.weeksOfMonth(mk);
+    const curW = mk === D.monthKey(today) ? D.weekNoOf(today) : null;
+    const accs = accountsOf(p.id, y);
+    const p0 = (v) => (v == null || !isFinite(v) ? null : Math.round(v * 100));
+    const plan = planOf(p.id);
+    const tasks = S.tasks.filter((t) => t.owner_id === p.id && (alcance !== "semana" || !curW || t.period === "mensual" || t.week_no === curW || isOverdue(t)));
+    return {
+      persona: p.full_name, rol: ROLE[p.role], cargo: p.job_title || null, territorio: plan?.territory || p.territory || null,
+      mes: D.monthLabel(mk), hoy: D.iso(today), alcance: alcance === "semana" ? "esta semana" : "este mes",
+      semana_actual: curW ? `Semana ${curW} (${D.rangeLabel(weeks[curW - 1])})` : null,
+      semanas_del_mes: weeks.map((w) => ({ semana: w.no, fechas: D.rangeLabel(w), termino: w.end < todayStart(),
+        ubicacion: (plan?.plan_weeks || []).find((x) => x.week_no === w.no)?.main_location || null,
+        accion_corporativa: (plan?.plan_weeks || []).find((x) => x.week_no === w.no)?.corporate_action || null })),
+      venta_cargada_hasta: salesCutoff(y) ? D.MES[salesCutoff(y) - 1] : "sin venta cargada",
+      cuentas: accs.slice(0, 40).map((a) => { const st = accStats(a); const m = accMonth(a); return {
+        cuenta: a.name, codigo: a.client_code, cuadrante: QUAD[a.quadrant] ? `${QUAD[a.quadrant].l}: ${QUAD[a.quadrant].d}` : null, prioritaria: !!QUAD[a.quadrant]?.p,
+        mandato: a.mandate || null, meta_producto: a.goal_product || null, meta_segmento: a.goal_segment || null, meta_geografica: a.goal_geo || null, meta_servicio: a.goal_service || null,
+        atencion: a.attention || null, meta_anual: Math.round(Number(a.goal_sales) || 0), venta_acumulada: Math.round(st.ytd), avance_pct: p0(st.pct), esperado_pct: st.cutoff ? p0(st.expected) : null,
+        cadencia: cadenceTxt(a.visits_per_month), visitas_mes: { tocan: m.req, hechas: m.done, programadas: m.planned, faltan_por_programar: m.due }, notas: a.notes || null }; }),
+      actividades: tasks.slice(0, 60).map((t) => ({ actividad: t.title, tipo: TYPES[t.task_type]?.l || t.task_type, cuenta: accs.find((a) => a.id === t.account_id)?.name || t.client || null,
+        cuando: whenTxt(t), estado: STATUS[t.status], vencida: isOverdue(t), detalle: t.objective || null })),
+      riesgos_abiertos: (plan?.plan_risks || []).filter((r) => !r.resolved).map((r) => ({ riesgo: r.description, impacto: r.impact, mitigacion: r.mitigation || null, fecha: r.due_date || null })),
+    };
+  }
+  function openPlanAI(p) {
+    if (!p) return;
+    const st = { alcance: S.month === D.monthKey(today) ? "semana" : "mes", loading: false };
+    const key = () => `${p.id}|${S.month}|${st.alcance}`;
+    S.planAI = S.planAI || {};
+    const run = async () => {
+      if (!navigator.onLine) { toast("La explicación con IA necesita internet", true); return; }
+      st.loading = true; SHEET?.refresh();
+      try { const r = await API.aiPlan(planAIData(p, st.alcance), p.id, st.alcance); S.planAI[key()] = { r, at: new Date().toLocaleTimeString("es-CR", { hour: "numeric", minute: "2-digit" }) }; }
+      catch (e) { toast(e.message, true); }
+      st.loading = false; SHEET?.refresh();
+    };
+    const body = () => {
+      const res = S.planAI[key()];
+      const seg = `<div class="seg" style="max-width:340px;margin-bottom:12px"><button class="${st.alcance === "semana" ? "on" : ""}" data-act="alc" data-v="semana" ${S.month !== D.monthKey(today) ? "disabled" : ""}>Esta semana</button><button class="${st.alcance === "mes" ? "on" : ""}" data-act="alc" data-v="mes">Todo el mes</button></div>`;
+      if (st.loading) return `${seg}<div class="card ai-card"><div class="row" style="gap:10px">${icon("spark")}<b>Leyendo las metas y actividades de ${esc(p.full_name.split(" ")[0])}…</b></div><div class="ai-skel"><i></i><i></i><i style="width:70%"></i><i style="width:50%"></i></div></div>`;
+      if (!res) return `${seg}<div class="empty" style="border:0"><div class="e-ico">${icon("spark")}</div><div class="bold" style="color:var(--ink-2)">${p.id === S.me.id ? "¿Qué tengo que hacer?" : "¿Qué tiene que hacer?"}</div>
+        <div class="small">La IA revisa las cuentas, metas, visitas y actividades de ${esc(D.monthLabel(S.month))} y lo explica en pasos sencillos.</div>
+        <button class="btn ai-btn" style="margin-top:12px" data-act="go">${icon("spark", "sm")}Explicar ${st.alcance === "semana" ? "esta semana" : "el mes"}</button></div>`;
+      const r = res.r;
+      return `${seg}<div class="ai-head" style="margin-top:0">${esc(r.resumen)}</div>
+        ${r.prioridades.length ? `<div class="ai-t" style="margin-top:12px">${icon("target", "sm")}Prioridades</div><ol class="ai-ol">${r.prioridades.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
+        ${r.semanas.map((w) => `<div class="ai-week"><div class="row between" style="gap:8px"><b>${esc(w.semana)}</b></div><div class="small muted" style="margin:2px 0 6px">${esc(w.enfoque)}</div>
+          <ul>${w.acciones.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
+        ${r.consejos.length ? `<div class="ai-t ok" style="margin-top:12px">${icon("star", "sm")}Consejos</div><ul class="ai-ul">${r.consejos.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        <div class="xs muted" style="margin-top:12px">Generado con IA a las ${res.at} con lo cargado en la app. Si algo no cuadra, revisa tu plan o pregúntale a tu jefe.</div>`;
+    };
+    openSheet({
+      wide: true,
+      title: () => `${icon("spark", "sm")} ${p.id === S.me.id ? "Tu plan explicado" : "Plan de " + esc(p.full_name)}`,
+      body,
+      foot: () => S.planAI[key()] && !st.loading ? `<button class="btn ghost" data-act="close">Cerrar</button><button class="btn soft" data-act="go">${icon("refresh", "sm")}Volver a explicar</button>` : `<button class="btn ghost" data-act="close">Cerrar</button>`,
+      actions: {
+        alc: (el) => { if (el.disabled) return; st.alcance = el.dataset.v; SHEET.refresh(); },
+        go: () => run(),
+        close: () => closeSheet(),
+      },
+    });
+  }
+
+  // ---------------------------------------------------------------
   //  VISTA: Seguimiento (tablero jerárquico para jefes + conclusiones IA)
   // ---------------------------------------------------------------
   // Fecha límite de una actividad: su fecha, o el fin de su semana, o el fin del mes
@@ -3585,7 +3789,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     const s = summary(ids);
     const overdue = s.tasks.filter(isOverdue);
     const highRisks = s.openRisks.filter((r) => r.impact === "alto");
-    const keyDue = s.dueAccs.filter((a) => a.quadrant === "estrategica" || a.quadrant === "estrella");
+    const keyDue = s.dueAccs.filter((a) => QUAD[a.quadrant]?.p);
     return { ...s, overdue, highRisks, keyDue };
   }
   const teamIdsOf = (p) => [p.id, ...descendants(p.id).map((x) => x.id)];
@@ -3671,7 +3875,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     if (!rows.length) return `<div class="empty small" style="border:0">Sin cuentas</div>`;
     const el = monthElapsed();
     return rows.map((r) => `<div class="q-row">
-      <div class="q-name"><span class="q-dot q-${r.k}"></span><b>${QUAD[r.k].l}</b><span class="xs muted">${r.n} cuenta${r.n !== 1 ? "s" : ""}</span></div>
+      <div class="q-name">${qDot(r.k)}<b>${QUAD[r.k].l}</b><span class="xs muted">${r.n} cuenta${r.n !== 1 ? "s" : ""}</span></div>
       <div class="q-bars"><div class="row between xs"><span class="muted">Visitas del mes</span><b class="num">${r.req ? `${r.done}/${r.req}` : "—"}</b></div>${bar(r.req ? r.done / r.req : null, paceCls(r.req ? pace(r.done / r.req, el) : null))}</div>
       <div class="q-bars"><div class="row between xs"><span class="muted">Venta vs meta</span><b class="num">${pctTxt(r.pct)}</b></div>${bar(r.pct)}</div></div>`).join("");
   }
@@ -3690,7 +3894,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     const kpis = `<div class="seg-kpis">
       ${kpi("trend", `Venta ${y}`, pctTxt(sm.pct), `${moneyK(sm.ytd)} de ${moneyK(sm.goal)} · ${expTxt}`, bar(sm.pct, paceCls(sm.salesPace)))}
       ${kpi("pin", `Visitas de ${mes}`, sm.req ? `${sm.done}<span class="muted" style="font-size:15px">/${sm.req}</span>` : "—", sm.req ? `${sm.planned} programadas · <b>${sm.due}</b> sin programar` : "según la cadencia", bar(sm.visitPct, paceCls(sm.visitPace)))}
-      ${kpi("star", "Clave sin visita", sm.keyDue.length, "cuentas estratégicas o estrella sin visita programada este mes", "", sm.keyDue.length ? "k-warn" : "")}
+      ${kpi("star", "Clave sin visita", sm.keyDue.length, `cuentas prioritarias (${esc(QORDER.filter((k) => QUAD[k].p).map((k) => QUAD[k].l).join(", ") || "ninguna marcada")}) sin visita programada este mes`, "", sm.keyDue.length ? "k-warn" : "")}
       ${kpi("briefcase", "Cuentas rezagadas", `${sm.behind.length}<span class="muted" style="font-size:15px">/${accs.length}</span>`, "venta muy por debajo de lo esperado", "", sm.behind.length ? "k-bad" : "")}
       ${kpi("clock", "Actividades vencidas", sm.overdue.length, `de ${sm.tasks.length} actividades de ${mes}`, "", sm.overdue.length ? "k-warn" : "")}
       ${kpi("alert", "Riesgos abiertos", sm.openRisks.length, sm.highRisks.length ? `<b>${sm.highRisks.length}</b> de impacto alto` : "ninguno de impacto alto", "", sm.highRisks.length ? "k-bad" : "")}
@@ -3703,7 +3907,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         <td>${s.accs.length ? statusPill(s.status) : `<span class="xs muted">Sin cuentas</span>`}</td>
         <td style="min-width:150px">${s.goal ? `<div class="row between xs"><b class="num">${pctTxt(s.pct)}</b><span class="muted num">${moneyK(s.ytd)}/${moneyK(s.goal)}</span></div>${barExp(s.pct, s.cutoff ? s.expected : null, paceCls(s.salesPace))}` : "—"}</td>
         <td style="min-width:120px">${s.req ? `<div class="row between xs"><b class="num">${s.done}/${s.req}</b><span class="muted">${pctTxt(s.visitPct)}</span></div>${bar(s.visitPct, paceCls(s.visitPace))}` : "—"}</td>
-        <td class="num ${s.due ? "bold" : "muted"}">${s.due}${s.keyDue.length ? ` <span class="chip olive xs-chip" data-tip="Estratégicas o estrella">${s.keyDue.length} clave</span>` : ""}</td>
+        <td class="num ${s.due ? "bold" : "muted"}">${s.due}${s.keyDue.length ? ` <span class="chip olive xs-chip" data-tip="Cuentas prioritarias">${s.keyDue.length} clave</span>` : ""}</td>
         <td class="num ${s.overdue.length ? "t-warn" : "muted"}">${s.overdue.length}</td>
         <td class="num ${s.highRisks.length ? "t-bad" : s.openRisks.length ? "" : "muted"}">${s.openRisks.length}${s.highRisks.length ? ` <span class="chip brick xs-chip">${s.highRisks.length} alto</span>` : ""}</td>
         <td class="num ${s.behind.length ? "t-bad" : "muted"}">${s.behind.length}</td>
@@ -3747,7 +3951,8 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     const hasData = accs.length || sm.tasks.length;
     return `<header class="topbar"><div class="grow"><h1>Seguimiento</h1><div class="sub">${esc(sc.name)} · ${sc.ids.length} persona${sc.ids.length !== 1 ? "s" : ""} · ${accs.length} cuentas</div></div>${helpBtn("seg")}${monthSwitch()}</header>
       ${guideCard("seg")}
-      <div class="row between wrap" style="gap:10px;margin-bottom:12px">${segCrumbs(sc.root)}
+      <div class="row between wrap" style="gap:10px;margin-bottom:12px"><div class="row wrap" style="gap:8px;min-width:0">${segCrumbs(sc.root)}
+        <select class="select" id="seg-person" style="width:auto;min-width:200px" aria-label="Ver a una persona"><option value="">Filtrar por persona…</option>${subordinates().slice().sort((a, b) => a.full_name.localeCompare(b.full_name)).map((p) => `<option value="${p.id}" ${sc.root?.id === p.id ? "selected" : ""}>${esc(p.full_name)} · ${esc(p.job_title || ROLE[p.role])}</option>`).join("")}</select></div>
         <button class="btn sm ai-btn" data-act="seg-ai" ${!hasData || S.segAILoading ? "disabled" : ""}>${icon("spark", "sm")}${ai ? "Actualizar conclusiones" : "Conclusiones IA"}</button></div>
       ${aiCard}
       ${kpis}
@@ -3807,6 +4012,165 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
   }
 
   // ---------------------------------------------------------------
+  //  Metas → pestaña Actividades: cargar y modificar actividades sin Excel
+  // ---------------------------------------------------------------
+  const goalTabs = () => `<div class="seg goal-tabs" role="tablist"><button class="${S.gTab !== "act" ? "on" : ""}" data-act="g-tab" data-t="metas">${icon("target", "sm")} Metas por cuenta</button>
+    <button class="${S.gTab === "act" ? "on" : ""}" data-act="g-tab" data-t="act">${icon("calendar", "sm")} Actividades</button></div>`;
+  const aState = () => { S.aEdits = S.aEdits || {}; S.aNew = S.aNew || []; S.aDel = S.aDel || {}; S.aErr = S.aErr || {}; S.aTasks = S.aTasks || {}; };
+  const aMonthKey = () => S.aMonth || S.month;
+  const whenOf = (t) => (t.period === "mensual" ? "m" : t.due_date ? "d" : "w" + (t.week_no || 1));
+  // valor actual de un campo (edición pendiente encima de lo guardado)
+  function aVal(row, f) {
+    if (row._new) return row[f];
+    const e = S.aEdits[row.id];
+    if (e && f in e) return e[f];
+    return f === "when" ? whenOf(row) : row[f];
+  }
+  const aDirtyCount = () => Object.keys(S.aEdits).filter((id) => Object.keys(S.aEdits[id]).length).length + S.aNew.length + Object.keys(S.aDel).length;
+
+  function viewGoalActs() {
+    aState();
+    const mk = aMonthKey(), y = yearOf(mk), weeks = D.weeksOfMonth(mk);
+    if (!S.aTasks[mk]) { API.listTasks(mk).then((l) => { S.aTasks[mk] = l; if (S.route === "goals") render(); }).catch((e) => toast(e.message, true)); return `${goalHead()}<div class="spinner"></div>`; }
+    if (!S.accounts[y]) { loadAccounts(y).then(() => { if (S.route === "goals") render(); }); return `${goalHead()}<div class="spinner"></div>`; }
+    const team = uploadScope().sort((a, b) => a.full_name.localeCompare(b.full_name));
+    const teamSet = new Set(team.map((p) => p.id));
+    const q = normH(S.aQ || "");
+    const all = S.aTasks[mk].filter((t) => teamSet.has(t.owner_id));
+    const list = all.filter((t) => (!S.aOwner || t.owner_id === S.aOwner) && (!S.aType || t.task_type === S.aType) && (!S.aStatus || t.status === S.aStatus)
+      && (!S.aWhen || (S.aWhen === "m" ? t.period === "mensual" : t.period === "semanal" && "w" + t.week_no === S.aWhen))
+      && (!q || normH(t.title).includes(q) || normH(t.client || "").includes(q) || normH(S.by[t.owner_id]?.full_name || "").includes(q)))
+      .sort((a, b) => (S.by[a.owner_id]?.full_name || "").localeCompare(S.by[b.owner_id]?.full_name || "") || (a.period === "mensual" ? 0 : a.week_no || 0) - (b.period === "mensual" ? 0 : b.week_no || 0) || String(a.due_date || "").localeCompare(String(b.due_date || "")));
+    const accOpts = (owner, cur) => {
+      const accs = accountsOf(owner, y).slice().sort((a, b) => QORDER.indexOf(a.quadrant) - QORDER.indexOf(b.quadrant) || a.name.localeCompare(b.name));
+      return `<option value="">— Sin cuenta —</option>${accs.map((a) => `<option value="${a.id}" ${cur === a.id ? "selected" : ""}>${esc(a.name)}</option>`).join("")}`;
+    };
+    const whenOpts = (cur) => `<option value="m" ${cur === "m" ? "selected" : ""}>Todo el mes</option>${weeks.map((w) => `<option value="w${w.no}" ${cur === "w" + w.no ? "selected" : ""}>Semana ${w.no} · ${D.rangeLabel(w)}</option>`).join("")}<option value="d" ${cur === "d" ? "selected" : ""}>Día específico</option>`;
+    const rowHtml = (r) => {
+      const key = r._new ? r._tmp : r.id, del = !r._new && S.aDel[r.id];
+      const chg = (f) => (r._new || (S.aEdits[r.id] && f in S.aEdits[r.id]) ? "chg" : "");
+      const owner = aVal(r, "owner_id"), when = aVal(r, "when");
+      const dis = del ? "disabled" : "";
+      return `<tr class="${r._new ? "dirty new" : S.aEdits[r.id] && Object.keys(S.aEdits[r.id]).length ? "dirty" : ""} ${del ? "deleted" : ""} ${S.aErr[key] ? "bad" : ""}">
+        <td class="g-sticky"><select class="g-in wide ${chg("owner_id")}" data-a="owner_id" data-k="${key}" aria-label="Vendedor" ${dis}>${team.map((p) => `<option value="${p.id}" ${owner === p.id ? "selected" : ""}>${esc(p.full_name)}</option>`).join("")}</select>
+          ${S.aErr[key] ? `<div class="xs" style="color:var(--brick);font-weight:600;white-space:normal;max-width:220px">${esc(S.aErr[key])}</div>` : ""}</td>
+        <td><select class="g-in wide ${chg("account_id")}" data-a="account_id" data-k="${key}" aria-label="Cuenta" ${dis}>${accOpts(owner, aVal(r, "account_id"))}</select></td>
+        <td><select class="g-in ${chg("task_type")}" data-a="task_type" data-k="${key}" aria-label="Tipo" ${dis}>${typeOptions(aVal(r, "task_type"))}</select></td>
+        <td><input class="g-in txt ${chg("title")}" data-a="title" data-k="${key}" value="${esc(aVal(r, "title") || "")}" placeholder="Qué debe hacer" aria-label="Actividad" ${dis}></td>
+        <td><select class="g-in wide ${chg("when")}" data-a="when" data-k="${key}" aria-label="Cuándo" ${dis}>${whenOpts(when)}</select></td>
+        <td>${when === "d" ? `<input type="date" class="g-in date ${chg("due_date")}" data-a="due_date" data-k="${key}" value="${esc(aVal(r, "due_date") || "")}" min="${mk}" max="${D.iso(new Date(D.parse(mk).getFullYear(), D.parse(mk).getMonth() + 1, 0))}" aria-label="Día" ${dis}>` : `<span class="xs muted">—</span>`}</td>
+        <td><select class="g-in ${chg("status")}" data-a="status" data-k="${key}" aria-label="Estado" ${dis}>${Object.entries(STATUS).map(([k, l]) => `<option value="${k}" ${aVal(r, "status") === k ? "selected" : ""}>${l}</option>`).join("")}</select></td>
+        <td><input class="g-in txt ${chg("objective")}" data-a="objective" data-k="${key}" value="${esc(aVal(r, "objective") || "")}" placeholder="Objetivo o instrucciones" aria-label="Detalle" ${dis}></td>
+        <td style="white-space:nowrap">${r._new ? `<button class="icon-btn sm" data-act="a-drop" data-k="${key}" aria-label="Quitar fila nueva">${icon("x", "sm")}</button>`
+          : `<button class="icon-btn sm ${del ? "on" : ""}" data-act="a-del" data-k="${key}" aria-label="${del ? "No eliminar" : "Eliminar"}" data-tip="${del ? "Deshacer" : "Eliminar al guardar"}">${icon(del ? "refresh" : "trash", "sm")}</button>`}</td></tr>`;
+    };
+    const n = aDirtyCount();
+    const mesTxt = D.monthLabel(mk);
+    const filters = `<div class="g-filters">
+      <div class="month-sw"><button data-act="a-month" data-d="-1" aria-label="Mes anterior">${icon("chevL", "sm")}</button><span>${mesTxt}</span><button data-act="a-month" data-d="1" aria-label="Mes siguiente">${icon("chevR", "sm")}</button></div>
+      <select class="select" id="a-owner" style="width:auto;min-width:180px"><option value="">Todo el equipo</option>${team.map((p) => `<option value="${p.id}" ${S.aOwner === p.id ? "selected" : ""}>${esc(p.full_name)} (${all.filter((t) => t.owner_id === p.id).length})</option>`).join("")}</select>
+      <select class="select" id="a-when" style="width:auto"><option value="">Todo el mes y semanas</option><option value="m" ${S.aWhen === "m" ? "selected" : ""}>Solo «todo el mes»</option>${weeks.map((w) => `<option value="w${w.no}" ${S.aWhen === "w" + w.no ? "selected" : ""}>Semana ${w.no}</option>`).join("")}</select>
+      <select class="select" id="a-type" style="width:auto"><option value="">Todos los tipos</option>${Object.entries(TYPES).map(([k, t]) => `<option value="${k}" ${S.aType === k ? "selected" : ""}>${esc(t.l)}</option>`).join("")}</select>
+      <select class="select" id="a-status" style="width:auto"><option value="">Todos los estados</option>${Object.entries(STATUS).map(([k, l]) => `<option value="${k}" ${S.aStatus === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <input class="input" id="a-q" placeholder="Buscar actividad, cliente o persona" value="${esc(S.aQ || "")}" style="flex:1;min-width:170px">
+    </div>`;
+    const byType = Object.entries(TYPES).map(([k, t]) => ({ k, t, n: list.filter((x) => x.task_type === k).length })).filter((x) => x.n);
+    return `${goalHead()}
+      ${filters}
+      <div class="row wrap" style="gap:8px;margin:12px 0">
+        <span class="chip">${list.length} actividad${list.length !== 1 ? "es" : ""}</span>
+        <span class="chip green">${list.filter(isDone).length} completadas</span>
+        ${list.filter(isOverdue).length ? `<span class="chip olive">${list.filter(isOverdue).length} vencidas</span>` : ""}
+        ${byType.map((x) => `<span class="chip">${icon(x.t.i, "sm")}${esc(x.t.l)} ${x.n}</span>`).join("")}
+        <div class="grow"></div>
+        <button class="btn sm" data-act="a-add">${icon("plus", "sm")}Actividad</button>
+      </div>
+      ${list.length || S.aNew.length ? `<div class="g-wrap"><table class="g-tbl a-tbl"><thead><tr><th class="g-sticky">Vendedor</th><th>Cuenta</th><th>Tipo</th><th>Actividad</th><th>Cuándo</th><th>Día</th><th>Estado</th><th>Detalle</th><th></th></tr></thead>
+        <tbody>${S.aNew.map(rowHtml).join("")}${list.map(rowHtml).join("")}</tbody></table></div>`
+      : `<div class="empty"><div class="e-ico">${icon("calendar")}</div><div class="bold" style="color:var(--ink-2)">${all.length ? "Ninguna actividad coincide con el filtro" : `No hay actividades en ${mesTxt}`}</div>
+          <div class="small">Agrégalas con <b>+ Actividad</b>, o en bloque con la plantilla de <a href="#/uploads">Cargas</a>.</div></div>`}
+      <div class="g-bar ${n ? "show" : ""}" id="a-bar"><span class="bold" id="a-count">${n} cambio${n !== 1 ? "s" : ""} sin guardar</span>
+        <div class="row" style="gap:8px"><button class="btn ghost sm" data-act="a-discard">Descartar</button><button class="btn sm" data-act="a-save">${icon("check", "sm")}Guardar cambios</button></div></div>`;
+  }
+  // encabezado común de Metas (las dos pestañas)
+  function goalHead() {
+    const act = S.gTab === "act";
+    return `<header class="topbar"><div class="grow"><h1>Metas del equipo</h1><div class="sub">${act ? "Actividades de tu equipo por mes, semana o día" : `Revisa y ajusta las metas de cada cuenta de ${S.gYear || today.getFullYear()}`}</div></div>${helpBtn(act ? "acts" : "goals")}
+      ${act ? "" : `<button class="btn sm" data-act="g-new">${icon("plus", "sm")}Cuenta</button>`}</header>
+      ${guideCard(act ? "acts" : "goals")}${goalTabs()}`;
+  }
+
+  function aFind(key) { aState(); return S.aNew.find((r) => r._tmp === key) || (S.aTasks[aMonthKey()] || []).find((t) => t.id === key); }
+  function aOnInput(el, structural) {
+    const key = el.dataset.k, f = el.dataset.a, r = aFind(key); if (!r) return;
+    const v = el.value;
+    if (r._new) r[f] = v;
+    else {
+      const e = (S.aEdits[r.id] = S.aEdits[r.id] || {});
+      const orig = f === "when" ? whenOf(r) : r[f] ?? "";
+      if (String(v) === String(orig ?? "")) delete e[f]; else e[f] = v;
+      if (f === "owner_id" && "account_id" in e === false && r.account_id) e.account_id = "";   // la cuenta es del vendedor anterior
+      if (!Object.keys(e).length) delete S.aEdits[r.id];
+    }
+    if (r._new && f === "owner_id") r.account_id = "";
+    if (r._new && f === "task_type" && r.title && r.title === r._auto && r.account_id) {
+      const a = accList(yearOf(aMonthKey())).find((x) => x.id === r.account_id); if (a) { r.title = r._auto = `${TYPES[v]?.l || "Visita"} a ${a.name}`; structural = true; }
+    }
+    if (f === "account_id" && v) {   // si la actividad no tiene título, se propone uno
+      const a = accList(yearOf(aMonthKey())).find((x) => x.id === v);
+      const t = r._new ? r.title : aVal(r, "title");
+      if (a && (!String(t || "").trim() || (r._new && t === r._auto))) { const tt = `${TYPES[aVal(r, "task_type")]?.l || "Visita"} a ${a.name}`; if (r._new) { r.title = tt; r._auto = tt; } else S.aEdits[r.id] = { ...(S.aEdits[r.id] || {}), title: tt }; structural = true; }
+    }
+    if (structural) { render(); return; }
+    el.classList.toggle("chg", r._new || !!(S.aEdits[r.id] && f in S.aEdits[r.id]));
+    el.closest("tr")?.classList.toggle("dirty", r._new || !!S.aEdits[r.id]);
+    const n = aDirtyCount();
+    $("#a-bar")?.classList.toggle("show", n > 0);
+    const c = $("#a-count"); if (c) c.textContent = `${n} cambio${n !== 1 ? "s" : ""} sin guardar`;
+  }
+  // arma lo que se guarda a partir de la fila
+  function aPayload(r) {
+    const mk = aMonthKey(), get = (f) => aVal(r, f);
+    const when = get("when") || "w1";
+    const title = String(get("title") || "").trim();
+    if (!title) throw new Error("Falta qué debe hacer");
+    const acc = get("account_id") ? accList(yearOf(mk)).find((a) => a.id === get("account_id")) : null;
+    const p = { owner_id: get("owner_id"), month: mk, task_type: get("task_type") || "visita", title, objective: String(get("objective") || "").trim() || null,
+      status: get("status") || "pendiente", account_id: acc ? acc.id : null, client: acc ? acc.name : (r.client || null) };
+    if (when === "m") Object.assign(p, { period: "mensual", week_no: null, due_date: get("due_date") || null });
+    else if (when === "d") {
+      const d = get("due_date"); if (!d) throw new Error("Elige el día");
+      if (d.slice(0, 7) !== mk.slice(0, 7)) throw new Error("El día debe ser de " + D.monthLabel(mk));
+      Object.assign(p, { period: "semanal", due_date: d, week_no: D.weekNoOf(D.parse(d)) });
+    } else Object.assign(p, { period: "semanal", week_no: Number(when.slice(1)), due_date: null });
+    if (!p.owner_id) throw new Error("Elige el vendedor");
+    return p;
+  }
+  async function aSave(btn) {
+    aState();
+    const mk = aMonthKey();
+    btn.disabled = true; btn.innerHTML = `${icon("refresh", "sm")}Guardando…`;
+    S.aErr = {}; let ok = 0;
+    for (const id of Object.keys(S.aDel)) {
+      try { await API.deleteTask(id); delete S.aDel[id]; delete S.aEdits[id]; ok++; } catch (e) { S.aErr[id] = e.message; }
+    }
+    for (const id of Object.keys(S.aEdits)) {
+      const r = (S.aTasks[mk] || []).find((t) => t.id === id); if (!r) { delete S.aEdits[id]; continue; }
+      try { await API.saveTask({ id, ...aPayload(r) }); delete S.aEdits[id]; ok++; } catch (e) { S.aErr[id] = e.message; }
+    }
+    const keep = [];
+    for (const r of S.aNew) {
+      try { await API.saveTask(aPayload(r)); ok++; } catch (e) { S.aErr[r._tmp] = e.message; keep.push(r); }
+    }
+    S.aNew = keep;
+    try { S.aTasks[mk] = await API.listTasks(mk); } catch (_) { /* noop */ }
+    if (mk === S.month) { try { await loadMonth(); } catch (_) { /* noop */ } }
+    render();
+    const bad = Object.keys(S.aErr).length;
+    toast(bad ? `${ok} cambio${ok !== 1 ? "s" : ""} guardado${ok !== 1 ? "s" : ""}, ${bad} con error (revisa las filas en rojo)` : `Actividades guardadas (${ok})`, !!bad);
+  }
+
+  // ---------------------------------------------------------------
   //  VISTA: Metas del equipo (tabla editable para jefes)
   // ---------------------------------------------------------------
   const G_NUM = ["base_sales", "goal_sales", "floor_sales", "visits_per_month"];
@@ -3815,9 +4179,10 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
   const gDirty = () => Object.keys(gEdits()).filter((id) => Object.keys(gEdits()[id]).length).length;
 
   function viewGoals() {
+    if (S.gTab === "act") return viewGoalActs();
     const Y = today.getFullYear();
     const y = S.gYear || Y;
-    if (!S.accounts[y]) { loadAccounts(y).then(() => { if (S.route === "goals") render(); }); return `<div class="spinner"></div>`; }
+    if (!S.accounts[y]) { loadAccounts(y).then(() => { if (S.route === "goals") render(); }); return `${goalHead()}<div class="spinner"></div>`; }
     const team = uploadScope().filter((p) => p.role === "vendedor" || accList(y).some((a) => a.owner_id === p.id)).sort((a, b) => a.full_name.localeCompare(b.full_name));
     const teamIds = new Set(team.map((p) => p.id));
     const all = accList(y).filter((a) => teamIds.has(a.owner_id) || canUploadFor(a.owner_id));
@@ -3835,7 +4200,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       return `<tr class="${ed ? "dirty" : ""} ${errs[a.id] ? "bad" : ""}">
         <td class="g-sticky"><div class="bold small ellipsis" style="max-width:220px" title="${esc(a.name)}">${esc(gVal(a, "name"))}</div>
           <div class="xs muted">${esc(a.client_code)} · ${esc(S.by[gVal(a, "owner_id")]?.full_name || "—")}</div>${errs[a.id] ? `<div class="xs" style="color:var(--brick);font-weight:600">${esc(errs[a.id])}</div>` : ""}</td>
-        <td><select class="g-in" data-g="quadrant" data-id="${a.id}" aria-label="Cuadrante"><option value="">—</option>${QORDER.map((k) => `<option value="${k}" ${gVal(a, "quadrant") === k ? "selected" : ""}>${QUAD[k].l}</option>`).join("")}</select></td>
+        <td><select class="g-in" data-g="quadrant" data-id="${a.id}" aria-label="Cuadrante"><option value="">—</option>${quadOptions(gVal(a, "quadrant"))}</select></td>
         <td>${num(a, "base_sales")}</td><td>${num(a, "goal_sales")}</td><td>${num(a, "floor_sales")}</td><td>${num(a, "visits_per_month", "0.5")}</td>
         <td style="min-width:120px"><div class="row between xs"><span class="num">${moneyK(st.ytd)}</span><b class="num">${pctTxt(st.pct)}</b></div>${bar(st.pct, paceCls(st.pace))}</td>
         <td><button class="icon-btn sm" data-act="g-detail" data-id="${a.id}" aria-label="Más datos de la cuenta" data-tip="Mandato, metas por categoría y vendedor">${icon("edit", "sm")}</button></td>
@@ -3844,12 +4209,10 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     const filters = `<div class="g-filters">
       <div class="chips" style="flex:none">${[Y - 1, Y, Y + 1].map((yy) => `<button class="chip-btn ${y === yy ? "on" : ""}" data-act="g-year" data-y="${yy}">${yy}</button>`).join("")}</div>
       <select class="select" id="g-owner" style="width:auto;min-width:190px"><option value="">Todo el equipo (${team.length})</option>${team.map((p) => `<option value="${p.id}" ${S.gOwner === p.id ? "selected" : ""}>${esc(p.full_name)} (${all.filter((a) => a.owner_id === p.id).length})</option>`).join("")}</select>
-      <select class="select" id="g-quad" style="width:auto"><option value="">Todos los cuadrantes</option>${QORDER.map((k) => `<option value="${k}" ${S.gQuad === k ? "selected" : ""}>${QUAD[k].l}</option>`).join("")}</select>
+      <select class="select" id="g-quad" style="width:auto"><option value="">Todos los cuadrantes</option>${QORDER.map((k) => `<option value="${k}" ${S.gQuad === k ? "selected" : ""}>${esc(QUAD[k].l)}</option>`).join("")}</select>
       <input class="input" id="g-q" placeholder="Buscar cuenta o código" value="${esc(S.gQ || "")}" style="flex:1;min-width:170px">
     </div>`;
-    return `<header class="topbar"><div class="grow"><h1>Metas del equipo</h1><div class="sub">Revisa y ajusta las metas de cada cuenta de ${y}</div></div>${helpBtn("goals")}
-        <button class="btn sm" data-act="g-new">${icon("plus", "sm")}Cuenta</button></header>
-      ${guideCard("goals")}
+    return `${goalHead()}
       ${filters}
       <div class="grid g2m g4" style="margin:12px 0">
         <div class="kpi"><div class="k-l">${icon("briefcase", "sm")}Cuentas</div><div class="k-v num">${list.length}</div><div class="k-s">${S.gOwner ? esc(S.by[S.gOwner]?.full_name || "") : "de todo el equipo"}</div></div>
@@ -3918,8 +4281,8 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         <label class="field"><span>Vendedor</span><select class="select" data-bind="owner_id">${team.map((p) => `<option value="${p.id}" ${m.owner_id === p.id ? "selected" : ""}>${esc(p.full_name)}</option>`).join("")}</select></label>
         <div class="grid g2">${inp("client_code", "Código cliente")}${inp("name", "Nombre de la cuenta")}</div>
         <div class="grid g2">${inp("country", "País")}${inp("business_unit", "Unidad de negocio")}</div>
-        <div class="grid g2"><label class="field" style="margin-top:0"><span>Cuadrante</span><select class="select" data-bind="quadrant"><option value="">—</option>${QORDER.map((k) => `<option value="${k}" ${m.quadrant === k ? "selected" : ""}>${QUAD[k].l}</option>`).join("")}</select></label>
-          <label class="field" style="margin-top:0"><span>Atención</span><select class="select" data-bind="attention">${["", "Presencial", "Mixta", "Remota"].map((x) => `<option ${m.attention === x ? "selected" : ""} value="${x}">${x || "—"}</option>`).join("")}</select></label></div>
+        <div class="grid g2"><label class="field" style="margin-top:0"><span>Cuadrante</span><select class="select" data-bind="quadrant"><option value="">—</option>${quadOptions(m.quadrant)}</select></label>
+          <label class="field" style="margin-top:0"><span>Atención</span><select class="select" data-bind="attention">${["", ...ATENCION, ...(m.attention && !ATENCION.includes(m.attention) ? [m.attention] : [])].map((x) => `<option ${m.attention === x ? "selected" : ""} value="${esc(x)}">${esc(x) || "—"}</option>`).join("")}</select></label></div>
         <div class="grid g2">${inp("base_sales", "Venta base (USD)", 'inputmode="decimal"')}${inp("goal_sales", "Meta venta (USD)", 'inputmode="decimal"')}</div>
         <div class="grid g2">${inp("floor_sales", "Piso mínimo (USD)", 'inputmode="decimal"')}${inp("visits_per_month", "Visitas por mes", 'inputmode="decimal"')}</div>
         ${ta("mandate", "Mandato", "Qué debe lograr el vendedor con esta cuenta")}
@@ -3976,6 +4339,56 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         : `<div class="dash-frame"><iframe src="${esc(cur.url)}" title="${esc(cur.nombre)}" allowfullscreen loading="lazy"></iframe></div>`}`;
   }
 
+  // Admin → Catálogos (cuadrantes, tipos de actividad y formas de atención)
+  const slugId = (txt, taken) => {
+    let b = normH(txt).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 24) || "item";
+    if (b.length < 2) b += "_x";
+    let id = b, i = 2; while (taken.includes(id)) id = `${b}_${i++}`;
+    return id;
+  };
+  function catAdmin() {
+    if (!S.catEdit) S.catEdit = JSON.parse(JSON.stringify(CAT || { cuadrantes: QORDER.map((k) => ({ id: k, nombre: QUAD[k].l, descripcion: QUAD[k].d, color: QUAD[k].col || "gris", prioritaria: !!QUAD[k].p, activo: true })),
+      tipos: Object.entries(TYPES).map(([k, t]) => ({ id: k, nombre: t.l, icono: t.i, activo: true, sistema: k === "visita" })), atencion: ATENCION.slice() }));
+    const C = S.catEdit;
+    const move = (list, i, n) => `<button class="icon-btn sm" data-act="cat-move" data-l="${list}" data-i="${i}" data-d="-1" aria-label="Subir" ${i === 0 ? "disabled" : ""}>${icon("chevL", "sm")}</button>
+      <button class="icon-btn sm" data-act="cat-move" data-l="${list}" data-i="${i}" data-d="1" aria-label="Bajar" ${i === n - 1 ? "disabled" : ""}>${icon("chevR", "sm")}</button>`;
+    const quads = C.cuadrantes.map((q, i) => `<div class="cat-row ${q.activo === false ? "off" : ""}">
+        <span class="q-dot" style="background:${(CAT_COLORS[q.color] || CAT_COLORS.gris)[0]};width:14px;height:14px"></span>
+        <div class="cat-fields">
+          <input class="input" data-cat="cuadrantes.${i}.nombre" value="${esc(q.nombre)}" placeholder="Nombre" aria-label="Nombre del cuadrante">
+          <input class="input" data-cat="cuadrantes.${i}.descripcion" value="${esc(q.descripcion || "")}" placeholder="Qué significa (ej. Proteger y crecer)" aria-label="Descripción">
+          <select class="select" data-cat="cuadrantes.${i}.color" aria-label="Color">${Object.keys(CAT_COLORS).map((c) => `<option value="${c}" ${q.color === c ? "selected" : ""}>${CAT_COLOR_L[c]}</option>`).join("")}</select>
+          <label class="cat-chk"><input type="checkbox" data-cat="cuadrantes.${i}.prioritaria" ${q.prioritaria ? "checked" : ""}> Prioritaria</label>
+          <label class="cat-chk"><input type="checkbox" data-cat="cuadrantes.${i}.activo" ${q.activo !== false ? "checked" : ""}> Activo</label>
+        </div>
+        <div class="cat-btns">${move("cuadrantes", i, C.cuadrantes.length)}<button class="icon-btn sm" data-act="cat-del" data-l="cuadrantes" data-i="${i}" aria-label="Quitar">${icon("trash", "sm")}</button></div></div>`).join("");
+    const tipos = C.tipos.map((t, i) => `<div class="cat-row ${t.activo === false ? "off" : ""}">
+        <span class="t-ico">${icon(t.icono || "dot", "sm")}</span>
+        <div class="cat-fields">
+          <input class="input" data-cat="tipos.${i}.nombre" value="${esc(t.nombre)}" placeholder="Nombre" aria-label="Nombre del tipo">
+          <select class="select" data-cat="tipos.${i}.icono" aria-label="Ícono">${CAT_ICONS.map((c) => `<option value="${c}" ${t.icono === c ? "selected" : ""}>${CAT_ICON_L[c] || c}</option>`).join("")}</select>
+          ${t.id === "visita" ? `<span class="xs muted" style="align-self:center">Fijo: mide la cadencia de visitas</span>` : `<label class="cat-chk"><input type="checkbox" data-cat="tipos.${i}.activo" ${t.activo !== false ? "checked" : ""}> Activo</label>`}
+        </div>
+        <div class="cat-btns">${move("tipos", i, C.tipos.length)}${t.id === "visita" ? "" : `<button class="icon-btn sm" data-act="cat-del" data-l="tipos" data-i="${i}" aria-label="Quitar">${icon("trash", "sm")}</button>`}</div></div>`).join("");
+    const aten = C.atencion.map((x, i) => `<span class="chip">${esc(x)}<button class="chip-x" data-act="cat-at-del" data-i="${i}" aria-label="Quitar ${esc(x)}">${icon("x", "sm")}</button></span>`).join("");
+    return `<div class="stack-col" style="margin-top:14px;gap:14px">
+      <div class="card"><div class="row between wrap" style="gap:8px"><h3 style="margin:0">${icon("target", "sm")} Cuadrantes de las cuentas</h3><button class="btn sm soft" data-act="cat-add" data-l="cuadrantes">${icon("plus", "sm")}Cuadrante</button></div>
+        <div class="xs muted" style="margin:4px 0 10px">Se usan en las cuentas, las metas, las plantillas de Excel y el Seguimiento. <b>Prioritaria</b> = sus cuentas sin visita salen como alerta en Seguimiento. Un cuadrante con cuentas no se puede quitar: desactívalo y deja de aparecer para cuentas nuevas.</div>
+        ${quads}</div>
+      <div class="card"><div class="row between wrap" style="gap:8px"><h3 style="margin:0">${icon("calendar", "sm")} Tipos de actividad</h3><button class="btn sm soft" data-act="cat-add" data-l="tipos">${icon("plus", "sm")}Tipo</button></div>
+        <div class="xs muted" style="margin:4px 0 10px">Aparecen al crear actividades, en la tabla de Metas y en la plantilla de actividades. Un tipo con actividades no se puede quitar, solo desactivar.</div>
+        ${tipos}</div>
+      <div class="card"><h3>${icon("users", "sm")} Formas de atención</h3>
+        <div class="chips" style="margin-bottom:10px">${aten || `<span class="xs muted">Sin opciones</span>`}</div>
+        <div class="row" style="gap:8px"><input class="input" id="cat-at-new" placeholder="Nueva opción (ej. Distribuidor)" style="max-width:280px"><button class="btn sm soft" data-act="cat-at-add">${icon("plus", "sm")}Agregar</button></div></div>
+      <div class="form-actions"><button class="btn ghost" data-act="cat-reset">Descartar cambios</button><button class="btn" data-act="cat-save">${icon("check", "sm")}Guardar catálogos</button></div>
+    </div>`;
+  }
+  function catSet(el) {
+    const [l, i, f] = el.dataset.cat.split("."); const it = S.catEdit?.[l]?.[Number(i)]; if (!it) return;
+    it[f] = el.type === "checkbox" ? el.checked : el.value;
+  }
+
   // Admin → Dashboards
   function dashAdmin() {
     const list = (S.dash || []).slice().sort((a, b) => a.orden - b.orden);
@@ -4030,14 +4443,15 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     };
     const org = `<div class="card tree" style="margin-top:14px;overflow-x:auto"><ul>${roots.map(tree).join("")}</ul></div>`;
 
-    return `<header class="topbar"><div class="grow"><h1>Administración</h1><div class="sub">Usuarios, correo, IA y dashboards</div></div>
+    return `<header class="topbar"><div class="grow"><h1>Administración</h1><div class="sub">Usuarios, correo, IA, dashboards y catálogos</div></div>
       <button class="btn" data-act="new-user">${icon("plus", "sm")}<span>Usuario</span></button></header>
-      <div class="seg admin-tabs" style="max-width:760px"><button class="${S.adminTab === "users" ? "on" : ""}" data-act="admin-tab" data-t="users">${icon("users", "sm")} Usuarios</button>
+      <div class="seg admin-tabs" style="max-width:900px"><button class="${S.adminTab === "users" ? "on" : ""}" data-act="admin-tab" data-t="users">${icon("users", "sm")} Usuarios</button>
         <button class="${S.adminTab === "org" ? "on" : ""}" data-act="admin-tab" data-t="org">${icon("tree", "sm")} Organigrama</button>
         <button class="${S.adminTab === "mail" ? "on" : ""}" data-act="admin-tab" data-t="mail">${icon("mail", "sm")} Correo</button>
         <button class="${S.adminTab === "ia" ? "on" : ""}" data-act="admin-tab" data-t="ia">${icon("spark", "sm")} IA</button>
-        <button class="${S.adminTab === "dash" ? "on" : ""}" data-act="admin-tab" data-t="dash">${icon("chart", "sm")} Dashboards</button></div>
-      ${S.adminTab === "users" ? users : S.adminTab === "org" ? org : S.adminTab === "ia" ? iaAdmin() : S.adminTab === "dash" ? dashAdmin() : mailAdmin()}`;
+        <button class="${S.adminTab === "dash" ? "on" : ""}" data-act="admin-tab" data-t="dash">${icon("chart", "sm")} Dashboards</button>
+        <button class="${S.adminTab === "cat" ? "on" : ""}" data-act="admin-tab" data-t="cat">${icon("clip", "sm")} Catálogos</button></div>
+      ${S.adminTab === "users" ? users : S.adminTab === "org" ? org : S.adminTab === "ia" ? iaAdmin() : S.adminTab === "dash" ? dashAdmin() : S.adminTab === "cat" ? catAdmin() : mailAdmin()}`;
   }
 
   // Consumo de IA: capacidad de hoy por modelo y uso por día, persona y modelo
@@ -4052,7 +4466,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     const kTok = (x) => (x >= 1e6 ? (x / 1e6).toFixed(1) + " M" : x >= 1e3 ? Math.round(x / 1e3) + " K" : String(x || 0));
     const tok = (T.tokens_entrada || 0) + (T.tokens_salida || 0);
     const kpis = `<div class="grid g2m g4" style="margin-top:14px">
-      <div class="kpi"><div class="k-l">${icon("mic", "sm")}Comentarios dictados</div><div class="k-v num">${n(T.notas)}</div><div class="k-s">${n(T.personas)} persona${T.personas !== 1 ? "s" : ""} · últimos ${R.dias} días${T.resumenes ? ` · ${n(T.resumenes)} conclusiones de Seguimiento` : ""}</div></div>
+      <div class="kpi"><div class="k-l">${icon("mic", "sm")}Comentarios dictados</div><div class="k-v num">${n(T.notas)}</div><div class="k-s">${n(T.personas)} persona${T.personas !== 1 ? "s" : ""} · últimos ${R.dias} días${T.resumenes ? ` · ${n(T.resumenes)} conclusiones de Seguimiento` : ""}${T.planes ? ` · ${n(T.planes)} planes explicados` : ""}</div></div>
       <div class="kpi"><div class="k-l">${icon("spark", "sm")}Tokens</div><div class="k-v num">${kTok(tok)}</div><div class="k-s">${kTok(T.tokens_entrada)} de entrada · ${kTok(T.tokens_salida)} de salida</div></div>
       <div class="kpi"><div class="k-l">${icon("clock", "sm")}Audio procesado</div><div class="k-v num">${n(Math.round((T.audio_seg || 0) / 60))} min</div><div class="k-s">${T.ms_prom ? `respuesta promedio ${(T.ms_prom / 1000).toFixed(1)} s` : "sin datos"}</div></div>
       <div class="kpi"><div class="k-l">${icon("alert", "sm")}Errores</div><div class="k-v num">${n(T.errores)}</div><div class="k-s">${n(T.agotados)} vez${T.agotados !== 1 ? "es" : ""} un modelo se agotó y pasó al siguiente</div></div>
@@ -4085,7 +4499,8 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       <div class="xs muted">Un modelo por línea, en el orden en que se usan: <b>modelo, por minuto, por día</b>. Pon primero los de cupo grande (Flash-Lite).</div>
       <textarea class="textarea" id="ia-models" style="min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:13px;margin-top:8px">${esc((R.modelos || []).map((m) => `${m.modelo}, ${m.rpm}, ${m.rpd}`).join("\n"))}</textarea>
       <div class="grid g2"><label class="field"><span>Comentarios dictados por persona al día</span><input class="input num" id="ia-max" type="number" min="1" max="1000" value="${R.max_dia || 40}"></label>
-      <label class="field"><span>Conclusiones de Seguimiento por persona al día</span><input class="input num" id="ia-max-res" type="number" min="1" max="1000" value="${R.max_resumen || 15}"></label></div>
+      <label class="field"><span>Conclusiones de Seguimiento por persona al día</span><input class="input num" id="ia-max-res" type="number" min="1" max="1000" value="${R.max_resumen || 15}"></label>
+      <label class="field"><span>«Entender mi plan» por persona al día</span><input class="input num" id="ia-max-plan" type="number" min="1" max="1000" value="${R.max_plan || 10}"></label></div>
       <div class="grid g2m" style="margin-top:14px"><button class="btn ghost" data-act="ia-unblock">${icon("refresh", "sm")}Reintentar bloqueados</button><button class="btn" data-act="ia-save">Guardar</button></div></div>`;
     return `${R.demo ? `<div class="demo-note" style="margin-top:14px">Demo: datos de consumo de ejemplo.</div>` : ""}${kpis}
       <div class="grid g2" style="margin-top:14px;align-items:start"><div class="stack-col">${cap}${chart}${cfg}</div><div class="stack-col">${people}${models}${last}</div></div>`;
@@ -4345,7 +4760,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           <button class="${m.period === "semanal" ? "on" : ""}" data-act="set" data-k="period" data-v="semanal" ${ro}>Semanal</button>
           <button class="${m.period === "mensual" ? "on" : ""}" data-act="set" data-k="period" data-v="mensual" ${ro}>Mensual</button></div></div>
         ${m.period === "semanal" ? `<div class="field"><span>Semana de ${D.MES[D.parse(m.month).getMonth()]}</span><div class="chips">${weeks.map((w) => `<button class="chip-btn ${m.week_no === w.no ? "on" : ""}" data-act="set" data-k="week_no" data-v="${w.no}" data-num="1" ${ro}>S${w.no} <span class="muted xs">${D.rangeLabel(w)}</span></button>`).join("")}</div></div>` : ""}
-        <div class="field"><span>Tipo</span><div class="chips">${Object.entries(TYPES).map(([k, v]) => `<button class="chip-btn ${m.task_type === k ? "on" : ""}" data-act="set" data-k="task_type" data-v="${k}" ${ro}>${icon(v.i, "sm")}${v.l}</button>`).join("")}</div></div>
+        <div class="field"><span>Tipo</span><div class="chips">${Object.entries(TYPES).filter(([k, v]) => v.a !== false || m.task_type === k).map(([k, v]) => `<button class="chip-btn ${m.task_type === k ? "on" : ""}" data-act="set" data-k="task_type" data-v="${k}" ${ro}>${icon(v.i, "sm")}${v.l}</button>`).join("")}</div></div>
         ${accSelect()}
         <label class="field"><span>Cliente</span><input class="input" data-bind="client" value="${esc(m.client || "")}" placeholder="Nombre del cliente o cuenta" ${ro}></label>
         <label class="field"><span>Objetivo específico</span><textarea class="textarea" data-bind="title" placeholder="Ej. Obtener orden de compra de la fase 1 antes del 30/09" ${ro}>${esc(m.title || "")}</textarea></label>
@@ -4673,6 +5088,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     "open-person": (el) => go("#/agenda/" + el.dataset.id),
     "seg-root": (el) => go("#/seg" + (el.dataset.id ? "/" + el.dataset.id : "")),
     "seg-ai": () => segAI(),
+    "plan-ai": (el) => openPlanAI(S.by[el.dataset.id] || (el.dataset.id === S.me.id ? S.me : null)),
     "seg-ai-close": () => { const sc = segScope(); delete (S.segAI || {})[`${sc.root?.id || "yo"}|${S.month}`]; render(); },
     // Metas del equipo
     "g-year": async (el) => {
@@ -4680,6 +5096,50 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       S.gYear = Number(el.dataset.y); S.gEdits = {}; S.gErrors = {}; render();
     },
     "g-save": (el) => gSave(el),
+    "g-tab": async (el) => {
+      if ((el.dataset.t === "act" ? gDirty() : (aState(), aDirtyCount())) && !(await confirmBox("Tienes cambios sin guardar en esta pestaña. ¿Descartarlos?", "Descartar"))) return;
+      if (el.dataset.t === "act") { S.gEdits = {}; } else { S.aEdits = {}; S.aNew = []; S.aDel = {}; S.aErr = {}; }
+      S.gTab = el.dataset.t; render();
+    },
+    "a-month": async (el) => {
+      aState(); if (aDirtyCount() && !(await confirmBox("Tienes cambios sin guardar. ¿Cambiar de mes y descartarlos?", "Descartar"))) return;
+      S.aEdits = {}; S.aNew = []; S.aDel = {}; S.aErr = {}; S.aMonth = D.addMonths(aMonthKey(), Number(el.dataset.d)); render();
+    },
+    "a-add": () => {
+      aState();
+      const team = uploadScope().sort((a, b) => a.full_name.localeCompare(b.full_name));
+      const owner = S.aOwner || team.find((p) => p.role === "vendedor")?.id || team[0]?.id || "";
+      const mk = aMonthKey(), cw = mk === D.monthKey(today) ? D.weekNoOf(today) : 1;
+      S.aNew.unshift({ _new: true, _tmp: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), owner_id: owner, account_id: "", task_type: "visita",
+        title: "", when: "w" + cw, due_date: "", status: "pendiente", objective: "" });
+      render(); setTimeout(() => $(".a-tbl tbody tr:first-child [data-a='account_id']")?.focus(), 30);
+    },
+    "a-drop": (el) => { S.aNew = S.aNew.filter((r) => r._tmp !== el.dataset.k); delete S.aErr[el.dataset.k]; render(); },
+    "a-del": (el) => { aState(); const k = el.dataset.k; if (S.aDel[k]) delete S.aDel[k]; else S.aDel[k] = true; render(); },
+    "a-discard": () => { S.aEdits = {}; S.aNew = []; S.aDel = {}; S.aErr = {}; render(); },
+    "a-save": (el) => aSave(el),
+    // Catálogos
+    "cat-add": (el) => {
+      const l = el.dataset.l, C = S.catEdit, taken = C[l].map((x) => x.id);
+      const id = slugId(l === "cuadrantes" ? "cuadrante" : "tipo", taken);
+      C[l].push(l === "cuadrantes" ? { id, _new: true, nombre: "", descripcion: "", color: "celeste", prioritaria: false, activo: true } : { id, _new: true, nombre: "", icono: "flag", activo: true });
+      render(); setTimeout(() => { const ins = document.querySelectorAll(`[data-cat^="${l}."][data-cat$=".nombre"]`); ins[ins.length - 1]?.focus(); }, 30);
+    },
+    "cat-del": (el) => { S.catEdit[el.dataset.l].splice(Number(el.dataset.i), 1); render(); },
+    "cat-move": (el) => { const L = S.catEdit[el.dataset.l], i = Number(el.dataset.i), j = i + Number(el.dataset.d); if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; render(); },
+    "cat-at-add": () => { const v = ($("#cat-at-new")?.value || "").trim(); if (!v) return; if (!S.catEdit.atencion.includes(v)) S.catEdit.atencion.push(v); render(); },
+    "cat-at-del": (el) => { S.catEdit.atencion.splice(Number(el.dataset.i), 1); render(); },
+    "cat-reset": () => { S.catEdit = null; render(); },
+    "cat-save": async (el) => {
+      const C = JSON.parse(JSON.stringify(S.catEdit));
+      for (const l of ["cuadrantes", "tipos"]) {
+        const taken = C[l].filter((x) => !x._new).map((x) => x.id);
+        C[l].forEach((x) => { if (x._new) { x.id = slugId(x.nombre || l, taken); taken.push(x.id); } delete x._new; x.nombre = String(x.nombre || "").trim(); });
+      }
+      el.disabled = true;
+      try { const r = await API.admin("cat_save", C); applyCatalog(r); S.catEdit = null; render(); toast("Catálogos guardados"); }
+      catch (e) { el.disabled = false; toast(e.message, true); }
+    },
     "g-discard": () => { S.gEdits = {}; S.gErrors = {}; render(); },
     "g-detail": (el) => { const a = accList(S.gYear || today.getFullYear()).find((x) => x.id === el.dataset.id); if (a) openGoalDetail(a); },
     "g-new": () => openGoalDetail(null),
@@ -4806,7 +5266,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       const lines = $("#ia-models").value.split("\n").map((l) => l.trim()).filter(Boolean);
       const modelos = []; for (const l of lines) { const [modelo, rpm, rpd] = l.split(/[,;\t]+/).map((x) => x.trim()); if (!modelo || !(Number(rpm) > 0) || !(Number(rpd) > 0)) return toast(`Revisa la línea: «${l}». Debe ser: modelo, por minuto, por día`, true); modelos.push({ modelo: modelo.toLowerCase(), rpm: Number(rpm), rpd: Number(rpd) }); }
       el.disabled = true;
-      try { S.ia = await API.admin("ia_save", { modelos, max_dia: Number($("#ia-max").value) || 40, max_resumen: Number($("#ia-max-res").value) || 15 }); render(); toast("Configuración de IA guardada"); }
+      try { S.ia = await API.admin("ia_save", { modelos, max_dia: Number($("#ia-max").value) || 40, max_resumen: Number($("#ia-max-res").value) || 15, max_plan: Number($("#ia-max-plan").value) || 10 }); render(); toast("Configuración de IA guardada"); }
       catch (e) { el.disabled = false; toast(e.message, true); }
     },
     "ia-unblock": async (el) => {
@@ -4865,6 +5325,12 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       const n = $("#admin-q"); if (n) { n.focus(); n.setSelectionRange(pos, pos); }
     }
     if (el.dataset && el.dataset.g && el.tagName === "INPUT") gOnInput(el);
+    if (el.dataset && el.dataset.a && el.tagName === "INPUT" && el.type !== "date") aOnInput(el, false);
+    if (el.dataset && el.dataset.cat && el.tagName === "INPUT" && el.type !== "checkbox") catSet(el);
+    if (el.id === "a-q") {
+      S.aQ = el.value; const pos = el.selectionStart; render();
+      const n = $("#a-q"); if (n) { n.focus(); n.setSelectionRange(pos, pos); }
+    }
     if (el.id === "g-q") {
       S.gQ = el.value; const pos = el.selectionStart; render();
       const n = $("#g-q"); if (n) { n.focus(); n.setSelectionRange(pos, pos); }
@@ -4879,6 +5345,13 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     }
     if (el.id === "acc-owner") { S.accOwner = el.value; render(); return; }
     if (el.dataset && el.dataset.g && el.tagName === "SELECT") { gOnInput(el); return; }
+    if (el.dataset && el.dataset.a && (el.tagName === "SELECT" || el.type === "date")) { aOnInput(el, el.dataset.a === "owner_id" || el.dataset.a === "when"); return; }
+    if (el.dataset && el.dataset.cat && (el.tagName === "SELECT" || el.type === "checkbox")) { catSet(el); render(); return; }
+    if (el.id === "a-owner") { S.aOwner = el.value; render(); return; }
+    if (el.id === "a-when") { S.aWhen = el.value; render(); return; }
+    if (el.id === "a-type") { S.aType = el.value; render(); return; }
+    if (el.id === "a-status") { S.aStatus = el.value; render(); return; }
+    if (el.id === "seg-person") { go("#/seg" + (el.value ? "/" + el.value : "")); return; }
     if (el.id === "g-owner") { S.gOwner = el.value; render(); return; }
     if (el.id === "g-quad") { S.gQuad = el.value; render(); return; }
     if (el.id === "plan-person") { go(el.value === S.me.id ? "#/plan" : "#/plan/" + el.value); return; }
