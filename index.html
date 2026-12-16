@@ -858,6 +858,24 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
 }
 .junko-page-ph { min-height: 60vh; }
 
+/* ---- Inicio: ¿qué debo hacer esta semana? ---- */
+.week-hero { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 18px 20px; border-radius: 18px; margin-bottom: 12px; color: #fff;
+  background: linear-gradient(135deg, var(--hero-a), var(--hero-c)); box-shadow: var(--shadow); }
+.wh-k { font-size: 13px; font-weight: 700; opacity: .85; text-transform: uppercase; letter-spacing: .04em; }
+.wh-v { font-size: 26px; font-weight: 800; margin: 2px 0; line-height: 1.15; }
+.wh-s { font-size: 14px; opacity: .9; }
+.week-hero .ai-btn { background: #fff; color: var(--green); }
+.todo-card { padding: 4px 0; }
+.todo { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.todo:first-child { border-top: 0; }
+.todo-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--surface-2); }
+.todo.t-bad .todo-ico { background: var(--brick-50); } .todo.t-warn .todo-ico { background: color-mix(in srgb, var(--olive) 12%, transparent); }
+.todo.t-boss .todo-ico, .todo.t-team .todo-ico { background: var(--green-50); }
+.todo-t { font-weight: 600; font-size: 14.5px; line-height: 1.3; }
+.todo .btn { flex: none; }
+.screen-ai { background: linear-gradient(135deg, var(--green), var(--sky)); border: 0; color: #fff; white-space: nowrap; }
+@media (max-width: 640px) { .screen-ai span { display: none; } .screen-ai { padding: 0 10px; } .wh-v { font-size: 22px; } .week-hero .ai-btn { width: 100%; justify-content: center; } }
+
   </style>
 </head>
 <body>
@@ -1362,7 +1380,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         needOnline("registrarte");
         return ok(await sb.rpc("rc_registro_inicio", {
           p_email: f.email.trim().toLowerCase(),
-          p_datos: { full_name: f.full_name, job_title: f.job_title, role: f.role, manager_id: f.manager_id, phone: f.phone, country: f.country, territory: f.territory },
+          p_datos: { full_name: f.full_name, job_title: f.job_title, role: f.role, perfil: f.perfil || null, manager_id: f.manager_id, phone: f.phone, country: f.country, territory: f.territory },
         }));
       },
       async registerConfirm(email, code) {
@@ -1479,6 +1497,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       },
       // Conclusiones IA del tablero de Seguimiento (misma función de Supabase, tipo "resumen"). Reintenta solo si la IA está ocupada.
       async aiSummary(datos) { needOnline("pedir conclusiones a la IA"); return (await aiInvoke({ tipo: "resumen", datos })).resumen; },
+      async aiHelp(datos) { needOnline("pedir ayuda a la IA"); return (await aiInvoke({ tipo: "ayuda", datos })).ayuda; },
       async aiPlan(datos, persona_id, alcance) { needOnline("pedir la explicación a la IA"); return (await aiInvoke({ tipo: "plan", datos, persona_id, alcance })).plan; },
       // Nota de voz: la IA la ordena en el servidor. Sin señal, queda guardada en el teléfono y se procesa después.
       async voiceNote(taskId, audio, mime, segundos) {
@@ -1546,7 +1565,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           case "dash_delete": return call("rc_admin_dashboard_eliminar", { p_id: p.id });
           case "junko_save": { const r = await call("rc_admin_junko_guardar", { p_j: p }); cache.junko = r; saveCache(); return r; }
           case "cat_save": { const r = await call("rc_admin_catalogos_guardar", { p_cat: p }); cache.cat = r; saveCache(); return r; }
-          case "ia_save": return call("rc_admin_ia_guardar", { p_modelos: p.modelos || null, p_max_dia: p.max_dia || null, p_desbloquear: !!p.desbloquear, p_max_resumen: p.max_resumen || null, p_max_plan: p.max_plan || null });
+          case "ia_save": return call("rc_admin_ia_guardar", { p_modelos: p.modelos || null, p_max_dia: p.max_dia || null, p_desbloquear: !!p.desbloquear, p_max_resumen: p.max_resumen || null, p_max_plan: p.max_plan || null, p_max_ayuda: p.max_ayuda || null });
           case "set_active": return call("rc_admin_activo", { p_id: p.user_id, p_activo: !!p.active });
           case "delete": return call("rc_admin_eliminar", { p_id: p.user_id });
         }
@@ -1567,7 +1586,12 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     tipos: [{ id: "visita", nombre: "Visita", icono: "pin", activo: true, sistema: true }, { id: "capacitacion", nombre: "Capacitación", icono: "cap", activo: true },
       { id: "llamada", nombre: "Llamada", icono: "phone", activo: true }, { id: "seguimiento", nombre: "Seguimiento", icono: "refresh", activo: true },
       { id: "accion", nombre: "Acción", icono: "flag", activo: true }, { id: "otro", nombre: "Otro", icono: "dot", activo: true }],
-    atencion: ["Presencial", "Mixta", "Remota"] };
+    atencion: ["Presencial", "Mixta", "Remota"],
+    perfiles: [{ id: "vendedor", nombre: "Vendedor", nivel: "vendedor", descripcion: "Ves y planificas tus cuentas y actividades.", registro: true, activo: true },
+      { id: "gerente", nombre: "Gerente", nivel: "gerente", descripcion: "Además ves a tus vendedores, les asignas actividades y cargas sus metas.", registro: true, activo: true },
+      { id: "director", nombre: "Director", nivel: "director", descripcion: "Ves a tus gerentes y a los vendedores de ellos.", registro: true, activo: true },
+      { id: "director_general", nombre: "Director general", nivel: "director_general", descripcion: "Ves a toda la organización.", registro: false, activo: true }],
+    registro: { abierto: true, aviso_jefe: true } };
   function DemoApi() {
     const KEY = "rutacomercial_demo_v1";
     let db = null, uid = null, pendingReg = null;
@@ -1593,7 +1617,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       const tot = por_dia.reduce((a, x) => ({ notas: a.notas + x.notas, tokens: a.tokens + x.tokens, errores: a.errores + x.errores }), { notas: 0, tokens: 0, errores: 0 });
       const por_persona = sellers.map((p) => { const n = Math.round(tot.notas * (0.05 + r() * 0.2)); return { nombre: p.full_name, notas: n, tokens: n * 2600, audio_seg: n * 48, errores: r() < 0.3 ? 1 : 0, ultima: "14/12 10:2" + Math.floor(r() * 9) }; }).sort((a, b) => b.notas - a.notas);
       const hoyN = por_dia[por_dia.length - 1].notas;
-      return { demo: true, reinicio: "las 2:00 a. m.", max_dia: 40, max_resumen: 15, max_plan: 10, dias,
+      return { demo: true, reinicio: "las 2:00 a. m.", max_dia: 40, max_resumen: 15, max_plan: 10, max_ayuda: 30, dias,
         modelos: [{ modelo: "gemini-3.5-flash-lite", rpm: 15, rpd: 500, hoy: hoyN, minuto: 1, bloqueo: null, hasta: null },
           { modelo: "gemini-3.1-flash-lite", rpm: 15, rpd: 500, hoy: 2, minuto: 0, bloqueo: null, hasta: null },
           { modelo: "gemini-4-hydrogen", rpm: 5, rpd: 20, hoy: 0, minuto: 0, bloqueo: null, hasta: null },
@@ -1643,7 +1667,11 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       onSignedOut() {},
       demoUsers() { return clone(db.profiles.filter((p) => p.active)); },
       resetDemo() { store.del(KEY); store.del(KEY + "_uid"); load(); },
-      async registrationInfo() { return { allowed_domains: ["legrand.com", "legrand-ext.com", "demo.com"] }; },
+      async registrationInfo() {
+        const c = db.cat || DEMO_CAT;
+        return { allowed_domains: ["legrand.com", "legrand-ext.com", "demo.com"], abierto: (c.registro || {}).abierto !== false,
+          perfiles: (c.perfiles || DEMO_CAT.perfiles).filter((x) => x.activo !== false && x.registro && x.nivel !== "director_general").map((x) => ({ id: x.id, nombre: x.nombre, nivel: x.nivel, descripcion: x.descripcion })) };
+      },
       async searchManagers(q) {
         q = String(q || "").trim().toLowerCase(); if (q.length < 2) return [];
         return clone(db.profiles.filter((p) => p.active && p.role !== "vendedor" && ((p.full_name || "").toLowerCase().includes(q) || (p.job_title || "").toLowerCase().includes(q)))
@@ -1653,22 +1681,30 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         const email = f.email.trim().toLowerCase(), dom = email.split("@")[1] || "";
         if (!(await this.registrationInfo()).allowed_domains.includes(dom)) throw new Error("Solo se pueden registrar correos de la empresa");
         if (db.profiles.some((p) => p.email === email)) throw new Error("Ese correo ya está registrado. Ingresa con tu correo.");
-        const role = ["vendedor", "gerente", "director"].includes(f.role) ? f.role : "vendedor";
+        const info = await this.registrationInfo();
+        if (!info.abierto) throw new Error("El registro está cerrado. Pide al administrador que te cree el usuario.");
+        const pf = info.perfiles.find((x) => x.id === f.perfil);
+        if (f.perfil && !pf) throw new Error("Ese perfil no está disponible para registrarse. Elige otro.");
+        const role = pf ? pf.nivel : ["vendedor", "gerente", "director"].includes(f.role) ? f.role : "vendedor";
         const mgr = P(f.manager_id);
         if (!mgr || !mgr.active) throw new Error("Debes seleccionar a tu jefe directo");
         if (RANK[mgr.role] <= RANK[role]) throw new Error("Tu jefe directo debe tener un rol superior al tuyo");
-        pendingReg = { ...f, email, role, manager_id: mgr.id };
+        pendingReg = { ...f, email, role, perfil: pf ? pf.id : role, manager_id: mgr.id };
         return { enviado: true, email, minutos: 10, demo: true };
       },
       async registerConfirm(email) {
         const f = pendingReg; if (!f) throw new Error("Vuelve a llenar el formulario");
-        const p = { id: id(), email: f.email, full_name: f.full_name, role: f.role, manager_id: f.manager_id, territory: f.territory || null, job_title: f.job_title || null,
+        const p = { id: id(), email: f.email, full_name: f.full_name, role: f.role, perfil: f.perfil || null, manager_id: f.manager_id, territory: f.territory || null, job_title: f.job_title || null,
           phone: f.phone || null, country: f.country || null, is_admin: false, active: true, must_change_password: false, created_at: new Date().toISOString() };
         db.profiles.push(p); save(); pendingReg = null; uid = p.id; store.set(KEY + "_uid", uid); return uid;
       },
       async loginStart(email) {
         const p = db.profiles.find((x) => x.email === email.trim().toLowerCase());
-        if (!p) throw new Error("Ese correo no está registrado. Toca «Regístrate» para crear tu cuenta.");
+        if (!p) {
+          const info = await this.registrationInfo(), em = email.trim().toLowerCase();
+          if (info.abierto && info.allowed_domains.includes(em.split("@")[1] || "")) return { registrar: true, email: em };
+          throw new Error("Ese correo no está registrado. Pide al administrador que te cree el usuario.");
+        }
         if (!p.active) throw new Error("Tu usuario está desactivado. Contacta al administrador.");
         return { enviado: true, email: p.email, minutos: 10, demo: true };
       },
@@ -1681,6 +1717,12 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       },
       async deleteNote(taskId, notaId) { const t = db.tasks.find((x) => x.id === taskId); if (t) { t.notas = (t.notas || []).filter((n) => n.id !== notaId); save(); } },
       // En la demo la IA está simulada: devuelve una nota de ejemplo
+      async aiHelp(d) {
+        await new Promise((r) => setTimeout(r, 1100));
+        const p = d.pendientes_detectados || [];
+        return { resumen: `(Demo) ${d.pantalla}: ${d.para_que_sirve}${p.length ? ` Tienes ${p.length} cosa${p.length > 1 ? "s" : ""} por completar aquí.` : " Aquí estás al día."}`,
+          pasos: (d.como_se_usa || []).slice(0, 4), pendientes: p.slice(0, 6) };
+      },
       async aiPlan(d) {
         await new Promise((r) => setTimeout(r, 1500));
         const cs = d.cuentas || [], acts = d.actividades || [];
@@ -1926,7 +1968,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           const email = String(b.email || "").trim().toLowerCase();
           if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Correo inválido");
           if (db.profiles.some((p) => p.email === email)) throw new Error("Ya existe un usuario con ese correo");
-          const p = { id: id(), email, full_name: b.full_name || email.split("@")[0], role: b.role, manager_id: b.manager_id || null, territory: b.territory || null,
+          const p = { id: id(), email, full_name: b.full_name || email.split("@")[0], role: b.role, perfil: b.perfil || null, manager_id: b.manager_id || null, territory: b.territory || null,
             job_title: b.job_title || null, country: b.country || null, phone: b.phone || null, is_admin: false, active: true, must_change_password: false, created_at: new Date().toISOString() };
           db.profiles.push(p); save(); return { ok: true, id: p.id, bienvenida: true };
         }
@@ -1957,7 +1999,11 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           const goneQ = [...used].find((k) => !qs.some((q) => q.id === k)); if (goneQ) throw new Error(`No se puede quitar el cuadrante «${goneQ}»: lo usan cuentas. Desactívalo en lugar de borrarlo.`);
           if (!ts.some((t) => t.id === "visita")) throw new Error("El tipo «Visita» no se puede quitar: con él se mide la cadencia de las cuentas");
           const goneT = [...usedT].find((k) => !ts.some((t) => t.id === k)); if (goneT) throw new Error(`No se puede quitar el tipo «${goneT}»: lo usan actividades. Desactívalo en lugar de borrarlo.`);
-          db.cat = clone({ cuadrantes: qs, tipos: ts.map((t) => (t.id === "visita" ? { ...t, activo: true, sistema: true } : t)), atencion: [...new Set((b.atencion || []).map((x) => String(x).trim()).filter(Boolean))] });
+          const ps = b.perfiles || (db.cat || DEMO_CAT).perfiles;
+          ps.forEach((x) => { if (!String(x.nombre || "").trim()) throw new Error("Falta el nombre de un perfil"); const n = db.profiles.filter((u) => u.perfil === x.id && u.role !== x.nivel).length; if (n) throw new Error(`No se puede cambiar el nivel del perfil «${x.nombre}»: lo tienen ${n} persona(s).`); });
+          const goneP = db.profiles.find((u) => u.perfil && !ps.some((x) => x.id === u.perfil)); if (goneP) throw new Error(`No se puede quitar el perfil «${goneP.perfil}»: hay personas con él. Desactívalo en lugar de borrarlo.`);
+          if (!ps.some((x) => x.nivel === "vendedor" && x.activo !== false)) throw new Error("Debe haber al menos un perfil activo de nivel vendedor");
+          db.cat = clone({ perfiles: ps.map((x) => ({ ...x, registro: !!x.registro && x.nivel !== "director_general" })), registro: { abierto: b.registro?.abierto !== false, aviso_jefe: b.registro?.aviso_jefe !== false }, cuadrantes: qs, tipos: ts.map((t) => (t.id === "visita" ? { ...t, activo: true, sistema: true } : t)), atencion: [...new Set((b.atencion || []).map((x) => String(x).trim()).filter(Boolean))] });
           save(); return clone(db.cat);
         }
         if (action === "dash_delete") { db.dash = (db.dash || []).filter((d) => d.id !== b.id); save(); return { ok: true }; }
@@ -2139,6 +2185,9 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
   //  Catálogos
   // ---------------------------------------------------------------
   const ROLE = { director_general: "Director general", director: "Director", gerente: "Gerente", vendedor: "Vendedor" };
+  // Perfiles configurables (Admin → Catálogos): nombre libre con un nivel de permisos (los 4 roles de arriba)
+  const PERFILES = {};
+  const roleL = (p) => (p && p.perfil && PERFILES[p.perfil] ? PERFILES[p.perfil].nombre : p && p.perfil_nombre ? p.perfil_nombre : ROLE[p?.role] || "");
   const ROLE_PL = { director_general: "Dirección general", director: "Directores", gerente: "Gerentes", vendedor: "Vendedores" };
   const RANK = { director_general: 4, director: 3, gerente: 2, vendedor: 1 };
   const TYPES = {
@@ -2296,6 +2345,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     cat.tipos.forEach((t) => { TYPES[t.id] = { l: t.nombre, i: t.icono || "dot", a: t.activo !== false, sys: !!t.sistema }; });
     if (!TYPES.otro) TYPES.otro = { l: "Otro", i: "dot", a: false };
     ATENCION.length = 0; (cat.atencion || []).forEach((x) => ATENCION.push(x));
+    Object.keys(PERFILES).forEach((k) => delete PERFILES[k]); (cat.perfiles || []).forEach((x) => (PERFILES[x.id] = x));
     const list = (arr) => arr.length <= 1 ? arr.join("") : arr.slice(0, -1).join(", ") + " u " + arr[arr.length - 1];
     const qa = QORDER.filter((k) => QUAD[k].a).map((k) => QUAD[k].l), ta = Object.values(TYPES).filter((t) => t.a).map((t) => t.l);
     const g = GOAL_COLS.find((c) => c[1] === "quadrant"); if (g) { g[3] = list(qa) + "."; g[4] = qa[0] || ""; }
@@ -2425,7 +2475,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     const mes = D.MES[D.parse(S.month).getMonth()];
     if (isLocked(subj.id)) {
       return canOverrideLock()
-        ? `<div class="lock-note warn">${icon("lock", "sm")}<span><b>Mes cerrado para el vendedor</b> desde el 1 de ${D.MES[lockD.getMonth()]}. Puedes modificarlo porque eres ${S.me.is_admin ? "administrador" : ROLE[S.me.role].toLowerCase()}.</span></div>`
+        ? `<div class="lock-note warn">${icon("lock", "sm")}<span><b>Mes cerrado para el vendedor</b> desde el 1 de ${D.MES[lockD.getMonth()]}. Puedes modificarlo porque eres ${S.me.is_admin ? "administrador" : roleL(S.me).toLowerCase()}.</span></div>`
         : `<div class="lock-note">${icon("lock", "sm")}<span><b>${mes[0].toUpperCase() + mes.slice(1)} está cerrado.</b> Solo un director o el administrador puede modificarlo.</span></div>`;
     }
     if (S.month < D.monthKey(today)) {
@@ -2587,17 +2637,17 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
   function render() {
     if (!S.me) { junkoSync(); return renderLogin(); }
     if (S.me.must_change_password) return renderForcePassword();
-    if (S.route === "team") S.route = "home";
+    if (S.route === "team" && !hasTeam()) S.route = "home";
     if (S.route === "admin" && !S.me.is_admin) S.route = "home";
     if (S.route === "uploads" && !canUpload()) S.route = "home";
     if (S.route === "goals" && !canUpload()) S.route = "home";
     if (S.route === "junko" && !junkoOn()) S.route = "home";
-    const views = { home: viewHome, agenda: viewAgenda, accounts: viewAccounts, account: viewAccount, plan: viewPlan, goals: viewGoals, seg: viewSeguimiento, bi: viewDashboards, junko: viewJunko, uploads: viewUploads, admin: viewAdmin, profile: viewProfile };
-    const view = (views[S.route] || viewHome)();
+    const views = { home: viewInicio, team: viewTeam, agenda: viewAgenda, accounts: viewAccounts, account: viewAccount, plan: viewPlan, goals: viewGoals, seg: viewSeguimiento, bi: viewDashboards, junko: viewJunko, uploads: viewUploads, admin: viewAdmin, profile: viewProfile };
+    const view = (views[S.route] || viewInicio)();
     // Vendedor: agenda, cuentas, plan del mes. Jefes: equipo primero.
     const team = hasTeam();
     const nav = [
-      team ? ["home", "users", "Equipo"] : ["home", "calendar", "Agenda"], ["seg", "pulse", team ? "Seguimiento" : "Mi seguimiento"], ["accounts", "briefcase", "Cuentas"], ["plan", "map", "Plan del mes"],
+      ["home", "home", "Inicio"], team ? ["team", "users", "Equipo"] : ["agenda", "calendar", "Agenda"], ["plan", "map", "Plan del mes"], ["seg", "pulse", team ? "Seguimiento" : "Mi seguimiento"], ["accounts", "briefcase", "Cuentas"],
       ...(canUpload() ? [["goals", "target", "Metas"]] : []),
       ...((S.dash || []).some((d) => d.activo !== false && d.roles?.includes(S.me.role)) ? [["bi", "chart", "Dashboards Power BI"]] : []),
       ...(junkoOn() ? [["junko", "chat", esc(junkoName())]] : []),
@@ -2606,7 +2656,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       ...(S.me.is_admin ? [["admin", "shield", "Admin"]] : []),
       ["profile", "user", "Perfil"],
     ];
-    const activeR = S.route === "account" ? "accounts" : S.route === "agenda" && S.param ? "home" : S.route;
+    const activeR = S.route === "account" ? "accounts" : S.route === "agenda" && S.param && hasTeam() ? "team" : S.route;
     // En el celular caben 5 botones: si hay más, los últimos van a "Más"
     const extra = nav.length > 5 ? nav.slice(4) : [];
     S.navExtra = extra;
@@ -2615,7 +2665,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         <div class="brand"><div class="brand-mark">${icon("route")}</div><div>${esc(CFG.APP_NAME || "Ruta Comercial")}<div class="xs muted" style="font-weight:600">Método Legrand</div></div></div>
         ${nav.map(([r, i, l], idx) => `<a href="#/${r}" class="${activeR === r ? "active" : ""} ${extra.length && idx >= 4 ? "nav-extra" : ""}"><span class="pill">${icon(i)}<span class="lbl-inline">${l}</span></span><span class="lbl-stack">${l === "Plan del mes" ? "Plan" : l === "Mi agenda" ? "Agenda" : l === "Dashboards Power BI" ? "Power BI" : l}</span></a>`).join("")}
         ${extra.length ? `<a href="#" class="nav-more ${extra.some(([r]) => r === activeR) ? "active" : ""}" data-act="nav-more"><span class="pill">${icon("more")}</span><span class="lbl-stack">Más</span></a>` : ""}
-        <div class="nav-foot"><div class="row">${avatar(S.me)}<div class="grow"><div class="bold small ellipsis">${esc(S.me.full_name)}</div><div class="xs muted">${ROLE[S.me.role]}${S.me.is_admin ? " · Admin" : ""}</div></div></div>
+        <div class="nav-foot"><div class="row">${avatar(S.me)}<div class="grow"><div class="bold small ellipsis">${esc(S.me.full_name)}</div><div class="xs muted">${roleL(S.me)}${S.me.is_admin ? " · Admin" : ""}</div></div></div>
         ${API.mode === "demo" ? `<div class="chip olive" style="margin-top:10px">Modo demo</div>` : ""}</div>
       </nav>
       <main class="main"><div class="page"><div id="net-slot"></div><div id="view">${view}</div></div></main>
@@ -2626,6 +2676,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
   function afterRender() {
     renderNet();
     junkoSync();
+    injectScreenAI();
     const sel = $(".weeks .wk.sel");
     if (sel) sel.scrollIntoView({ block: "nearest", inline: "center" });
   }
@@ -2635,8 +2686,8 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
 
   function viewingBanner(subj, route) {
     if (subj.id === S.me.id) return "";
-    const back = hasTeam() ? ["#/home", "Equipo"] : ["#/" + route, "Yo"];
-    return `<div class="viewing">${avatar(subj)}<div class="grow"><div class="xs">Estás viendo a</div><div class="bold ellipsis">${esc(subj.full_name)} · ${esc(subj.job_title || ROLE[subj.role])}</div></div>
+    const back = hasTeam() ? ["#/team", "Equipo"] : ["#/" + route, "Yo"];
+    return `<div class="viewing">${avatar(subj)}<div class="grow"><div class="xs">Estás viendo a</div><div class="bold ellipsis">${esc(subj.full_name)} · ${esc(subj.job_title || roleL(subj))}</div></div>
       <a class="btn sm ghost" href="${back[0]}">${icon("chevL", "sm")}${back[1]}</a></div>`;
   }
 
@@ -2976,7 +3027,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           ${sm.openRisks.length ? `<span class="chip brick">${icon("alert", "sm")}${sm.openRisks.length} riesgo${sm.openRisks.length > 1 ? "s" : ""} abierto${sm.openRisks.length > 1 ? "s" : ""}</span>` : `<span class="chip green">${icon("check", "sm")}Sin riesgos abiertos</span>`}</div>
       </div>`;
 
-    return `<header class="topbar"><div class="grow"><h1>${hello}</h1><div class="sub">${mine ? "Tu agenda y tus cuentas" : esc(subj.job_title || ROLE[subj.role]) + (subj.territory ? " · " + esc(subj.territory) : "")}</div></div>${helpBtn("agenda")}${monthSwitch()}</header>
+    return `<header class="topbar"><div class="grow"><h1>${hello}</h1><div class="sub">${mine ? "Tu agenda y tus cuentas" : esc(subj.job_title || roleL(subj)) + (subj.territory ? " · " + esc(subj.territory) : "")}</div></div>${helpBtn("agenda")}${monthSwitch()}</header>
       ${viewingBanner(subj, "agenda")}
       ${mine ? guideCard("agenda") : ""}
       ${lockBanner(subj)}
@@ -3102,7 +3153,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       ${avatar(p)}
       <div class="grow" style="min-width:0">
         <div class="row between" style="gap:8px"><div class="p-name ellipsis">${esc(p.full_name)}</div>${noData ? "" : statusPill(s.status)}</div>
-        <div class="p-role ellipsis">${esc(p.job_title || ROLE[p.role])}${p.territory ? " · " + esc(p.territory) : ""}${isLead ? ` · equipo de ${n}` : ""}</div>
+        <div class="p-role ellipsis">${esc(p.job_title || roleL(p))}${p.territory ? " · " + esc(p.territory) : ""}${isLead ? ` · equipo de ${n}` : ""}</div>
         ${noData ? `<div class="xs muted" style="margin-top:8px">${p.role === "vendedor" ? "Sin cuentas con metas" : "Sin cuentas en su equipo"}</div>` : `<div class="mini-metrics">
           <div><div class="row between xs"><span class="muted">Venta</span><b class="num">${pctTxt(s.pct)}</b></div>${bar(s.pct, paceCls(s.salesPace))}</div>
           <div><div class="row between xs"><span class="muted">Visitas</span><b class="num">${s.req ? `${s.done}/${s.req}` : "—"}</b></div>${bar(s.visitPct, paceCls(s.visitPace))}</div>
@@ -3530,7 +3581,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     const wb = XLSX.utils.book_new();
     const instr = (cols) => XLSX.utils.aoa_to_sheet([["Columna", "¿Obligatoria?", "Qué poner", "Ejemplo"], ...cols.map((c) => [c[0], c[2] ? "Sí" : "No", c[3], c[4]])]);
     const team = XLSX.utils.aoa_to_sheet([["Correo", "Nombre", "Puesto", "Rol", "Jefe directo"],
-      ...scope.sort((a, b) => a.full_name.localeCompare(b.full_name)).map((p) => [p.email, p.full_name, p.job_title || "", ROLE[p.role], S.by[p.manager_id]?.full_name || ""])]);
+      ...scope.sort((a, b) => a.full_name.localeCompare(b.full_name)).map((p) => [p.email, p.full_name, p.job_title || "", roleL(p), S.by[p.manager_id]?.full_name || ""])]);
     team["!cols"] = [{ wch: 32 }, { wch: 28 }, { wch: 26 }, { wch: 16 }, { wch: 26 }];
     if (S.upTab === "goals") {
       const y = S.upYear;
@@ -3734,6 +3785,221 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
   }
 
   // ---------------------------------------------------------------
+  //  INICIO: «¿Qué debo hacer esta semana?» + tablero personal (y del equipo)
+  // ---------------------------------------------------------------
+  const curMonth = () => D.monthKey(today);
+  const curWeek = () => D.weekNoOf(today);
+  const stripTags = (h) => String(h || "").replace(/<[^>]+>/g, "");
+  // Lista de lo que la persona debe hacer esta semana (reglas fijas: funciona sin internet y sin IA)
+  function weekTodo() {
+    const me = S.me, y = yearOf(curMonth()), cw = curWeek(), weeks = D.weeksOfMonth(curMonth()), wk = weeks.find((w) => w.no === cw);
+    const items = [];
+    const mine = S.tasks.filter((t) => t.owner_id === me.id);
+    const accName = (t) => findAccount(t.account_id)?.name || t.client || "";
+    mine.filter(isOverdue).sort((a, b) => taskDeadline(a) - taskDeadline(b)).forEach((t) => items.push({ tone: "bad", ico: TYPES[t.task_type]?.i || "clock",
+      t: `Atrasada: ${t.title}`, s: `${accName(t) ? accName(t) + " · " : ""}venció ${D.shortDate(D.iso(taskDeadline(t)))}`, act: "edit-task", id: t.id, btn: "Abrir" }));
+    mine.filter((t) => !isDone(t) && !isOverdue(t) && t.period === "semanal" && t.week_no === cw).sort((a, b) => String(a.due_date || "z").localeCompare(String(b.due_date || "z")))
+      .forEach((t) => items.push({ tone: t.created_by && t.created_by !== me.id ? "boss" : "", ico: TYPES[t.task_type]?.i || "check",
+        t: t.title, s: `${accName(t) ? accName(t) + " · " : ""}${t.due_date ? "el " + D.shortDate(t.due_date) : "esta semana"}${t.created_by && t.created_by !== me.id ? " · te la asignó " + (S.by[t.created_by]?.full_name.split(" ")[0] || "tu jefe") : ""}`,
+        act: "edit-task", id: t.id, btn: TYPES[t.task_type] && t.task_type === "visita" ? "Registrar" : "Abrir" }));
+    const sm = summary(me.id);
+    sm.dueAccs.slice().sort((a, b) => (QUAD[b.quadrant]?.p ? 1 : 0) - (QUAD[a.quadrant]?.p ? 1 : 0)).forEach((a) => items.push({ tone: QUAD[a.quadrant]?.p ? "warn" : "", ico: "pin",
+      t: `Programa la visita a ${a.name}`, s: `${QUAD[a.quadrant]?.l || "Sin cuadrante"}${QUAD[a.quadrant]?.p ? " · prioritaria" : ""} · le faltan ${accMonth(a).due} este mes`,
+      act: "quick-visit", acc: a.id, week: cw, btn: "Esta semana" }));
+    mine.filter((t) => !isDone(t) && !isOverdue(t) && t.period === "mensual").forEach((t) => items.push({ tone: "", ico: TYPES[t.task_type]?.i || "flag",
+      t: t.title, s: `${accName(t) ? accName(t) + " · " : ""}para este mes`, act: "edit-task", id: t.id, btn: "Abrir" }));
+    const plan = planOf(me.id);
+    if (accountsOf(me.id, y).length && !(plan?.plan_weeks || []).find((w) => w.week_no === cw)?.main_location)
+      items.push({ tone: "", ico: "map", t: "Anota dónde vas a estar esta semana", s: `Semana ${cw}${wk ? " · " + D.rangeLabel(wk) : ""} en tu Plan del mes`, href: "#/plan", btn: "Ir al plan" });
+    (plan?.plan_risks || []).filter((r) => !r.resolved && r.impact === "alto").forEach((r) => items.push({ tone: "bad", ico: "alert", t: `Atiende el riesgo: ${r.description}`, s: r.mitigation ? "Plan: " + r.mitigation : "Define cómo mitigarlo", href: "#/plan", btn: "Ver" }));
+    // jefes: lo que pide atención en su equipo
+    if (hasTeam()) {
+      const subs = subordinates().filter((p) => p.role === "vendedor" || accountsOf(p.id, y).length);
+      subs.map((p) => ({ p, s: segStats([p.id]) })).filter((x) => x.s.status === "bad" || x.s.overdue.length >= 2 || x.s.keyDue.length)
+        .sort((a, b) => (WORST[b.s.status] || 0) - (WORST[a.s.status] || 0)).slice(0, 5).forEach(({ p, s }) => {
+          const why = [s.req && s.visitPace === "bad" ? `visitas ${s.done}/${s.req}` : null, s.salesPace === "bad" ? `venta al ${pctTxt(s.pct)}` : null,
+            s.overdue.length ? `${s.overdue.length} vencida${s.overdue.length > 1 ? "s" : ""}` : null, s.keyDue.length ? `${s.keyDue.length} cuenta${s.keyDue.length > 1 ? "s" : ""} prioritaria${s.keyDue.length > 1 ? "s" : ""} sin visita` : null].filter(Boolean);
+          items.push({ tone: "team", ico: "users", t: `Revisa con ${p.full_name}`, s: why.join(" · ") || "va atrasado", href: "#/seg/" + p.id, btn: "Ver" });
+        });
+      if (canUpload()) {
+        const cut = salesCutoff(y), need = monthNo(curMonth()) - 1;
+        if (need >= 1 && cut < need) items.push({ tone: "warn", ico: "upload", t: `Sube la venta de ${D.MES[need - 1].toLowerCase()}`, s: cut ? `La última cargada es de ${D.MES[cut - 1].toLowerCase()}` : "Aún no hay venta cargada este año", href: "#/uploads", btn: "Cargar" });
+        if (monthNo(curMonth()) === 12 && S.accounts[y + 1] && !accList(y + 1).some((a) => subs.some((p) => p.id === a.owner_id)))
+          items.push({ tone: "warn", ico: "target", t: `Carga las metas de ${y + 1} de tu equipo`, s: "Así arrancan enero con su plan listo", href: "#/goals", btn: "Ir a Metas" });
+      }
+    }
+    const doneWeek = mine.filter((t) => isDone(t) && t.period === "semanal" && t.week_no === cw).length;
+    return { items, doneWeek, cw, wk };
+  }
+
+  function viewInicio() {
+    if (S.month !== curMonth()) { S.month = curMonth(); S.week = curWeek(); loadMonth().then(() => { if (S.route === "home") render(); }); return `<div class="spinner"></div>`; }
+    const y = yearOf(S.month);
+    if (!S.accounts[y]) { loadAccounts(y).then(() => { if (S.route === "home") render(); }); return `<div class="spinner"></div>`; }
+    if (monthNo(S.month) === 12 && !S.accounts[y + 1]) loadAccounts(y + 1).then(() => { if (S.route === "home") render(); });
+    const me = S.me, first = me.full_name.split(" ")[0], team = hasTeam(), own = accountsOf(me.id, y).length > 0;
+    const { items, doneWeek, cw, wk } = weekTodo();
+    const pend = items.filter((i) => i.tone !== "team");
+    const TONE = { bad: "brick", warn: "olive", boss: "green", team: "sky", "": "slate" };
+    const row = (i) => `<div class="todo ${i.tone ? "t-" + i.tone : ""}">
+      <span class="todo-ico" style="color:var(--${TONE[i.tone] || "slate"})">${icon(i.ico, "sm")}</span>
+      <div class="grow" style="min-width:0"><div class="todo-t">${esc(i.t)}</div><div class="xs muted">${esc(i.s)}</div></div>
+      ${i.href ? `<a class="btn sm soft" href="${i.href}">${i.btn}</a>` : i.act === "quick-visit" ? `<button class="btn sm soft" data-act="quick-visit" data-acc="${i.acc}" data-week="${i.week}">${i.btn}</button>`
+        : `<button class="btn sm soft" data-act="${i.act}" data-id="${i.id}">${i.btn}</button>`}</div>`;
+    const mineItems = items.filter((i) => i.tone !== "team"), teamItems = items.filter((i) => i.tone === "team");
+    const hour = new Date().getHours(), hi = hour < 12 ? "Buenos días" : hour < 19 ? "Buenas tardes" : "Buenas noches";
+    // tablero personal
+    const kp = (ico, l, v, sub, extra = "", cls = "") => `<div class="kpi ${cls}"><div class="k-l">${icon(ico, "sm")}${l}</div><div class="k-v num">${v}</div><div class="k-s">${sub}</div>${extra}</div>`;
+    const mineSt = own ? segStats([me.id]) : null;
+    const myDash = own ? `<div class="section-title" style="margin-top:22px"><span>${team ? "Mis cuentas" : "Cómo voy"}</span><a class="small" href="#/seg${team ? "/" + me.id : ""}">Ver todo ${icon("chevR", "sm")}</a></div>
+      <div class="seg-kpis">
+        ${kp("trend", `Venta ${y}`, pctTxt(mineSt.pct), `${moneyK(mineSt.ytd)} de ${moneyK(mineSt.goal)}${mineSt.cutoff ? " · esperado " + pctTxt(mineSt.expected) : ""}`, bar(mineSt.pct, paceCls(mineSt.salesPace)))}
+        ${kp("pin", `Visitas de ${D.MES[monthNo(S.month) - 1].toLowerCase()}`, mineSt.req ? `${mineSt.done}<span class="muted" style="font-size:15px">/${mineSt.req}</span>` : "—", `${mineSt.due} por programar`, bar(mineSt.visitPct, paceCls(mineSt.visitPace)))}
+        ${kp("clock", "Vencidas", mineSt.overdue.length, mineSt.overdue.length ? "ponte al día primero" : "¡al día!", "", mineSt.overdue.length ? "k-warn" : "")}
+      </div>
+      <div class="grid g2 seg-charts"><div class="card"><h3>Venta acumulada vs meta</h3>${chartSales(mineSt.accs, y)}</div><div class="card"><h3>Visitas por mes</h3>${chartVisits(mineSt.accs, y)}</div></div>` : "";
+    let teamDash = "";
+    if (team) {
+      const ids = subordinates().map((p) => p.id), ts = segStats(ids);
+      teamDash = `<div class="section-title" style="margin-top:22px"><span>Mi equipo</span><a class="small" href="#/seg">Seguimiento ${icon("chevR", "sm")}</a></div>
+      <div class="seg-kpis">
+        ${kp("trend", `Venta ${y}`, pctTxt(ts.pct), `${moneyK(ts.ytd)} de ${moneyK(ts.goal)}${ts.cutoff ? " · esperado " + pctTxt(ts.expected) : ""}`, bar(ts.pct, paceCls(ts.salesPace)))}
+        ${kp("pin", "Visitas del mes", ts.req ? `${ts.done}<span class="muted" style="font-size:15px">/${ts.req}</span>` : "—", `${ts.due} sin programar · ${ts.keyDue.length} prioritarias`, bar(ts.visitPct, paceCls(ts.visitPace)))}
+        ${kp("alert", "Vencidas y riesgos", `${ts.overdue.length} · ${ts.openRisks.length}`, `${ts.highRisks.length} riesgo${ts.highRisks.length !== 1 ? "s" : ""} alto${ts.highRisks.length !== 1 ? "s" : ""}`, "", ts.overdue.length || ts.highRisks.length ? "k-warn" : "")}
+      </div>${!own ? `<div class="grid g2 seg-charts"><div class="card"><h3>Venta acumulada vs meta</h3>${chartSales(ts.accs, y)}</div><div class="card"><h3>Visitas por mes</h3>${chartVisits(ts.accs, y)}</div></div>` : ""}`;
+    }
+    return `<header class="topbar"><div class="grow"><h1>${hi}, ${esc(first)}</h1><div class="sub">Semana ${cw}${wk ? " · " + D.rangeLabel(wk) : ""} · ${D.monthLabel(S.month)}</div></div></header>
+      <div class="week-hero">
+        <div class="grow" style="min-width:0"><div class="wh-k">¿Qué debo hacer esta semana?</div>
+          <div class="wh-v">${pend.length ? `${pend.length} cosa${pend.length !== 1 ? "s" : ""} por hacer` : "¡Vas al día!"}${teamItems.length ? ` · ${teamItems.length} en tu equipo` : ""}</div>
+          <div class="wh-s">${doneWeek ? `Ya hiciste ${doneWeek} esta semana. ` : ""}${pend.length ? "Empieza por lo atrasado (rojo) y lo prioritario (ámbar)." : teamItems.length ? "No tienes pendientes propios: revisa lo que necesita tu equipo." : "Adelanta visitas de la próxima semana o revisa tus cuentas."}</div></div>
+        <button class="btn ai-btn" data-act="${own ? "plan-ai" : "screen-ai"}" data-id="${me.id}">${icon("spark", "sm")}Explícame mi semana</button>
+      </div>
+      ${mineItems.length ? `<div class="card todo-card">${mineItems.map(row).join("")}</div>` : `<div class="card todo-card"><div class="empty" style="border:0;padding:18px"><div class="e-ico">${icon("check")}</div><div class="bold" style="color:var(--ink-2)">Nada pendiente para esta semana</div><div class="small">Revisa tu <a href="#/${team ? "team" : "agenda"}">${team ? "equipo" : "agenda"}</a> o adelanta visitas de la próxima semana.</div></div></div>`}
+      ${teamItems.length ? `<div class="section-title" style="margin-top:18px"><span>Tu equipo necesita</span><span class="count">${teamItems.length}</span></div><div class="card todo-card">${teamItems.map(row).join("")}</div>` : ""}
+      ${myDash}${teamDash}
+      <div style="height:24px"></div>`;
+  }
+
+  // ---------------------------------------------------------------
+  //  «¿Qué debo hacer aquí?» en cada pantalla: la IA lee lo que hay y dice qué hacer o completar
+  // ---------------------------------------------------------------
+  const SCREEN = {
+    home: ["Inicio", "Lo que la persona debe hacer esta semana y su tablero personal."],
+    agenda: ["Agenda", "Agenda del mes: visitas que tocan según la cadencia de cada cuenta, botón Programar (S1…S5) para ponerlas en una semana, actividades por semana, marcar como hecha y dictar comentarios con el micrófono."],
+    team: ["Equipo", "Avance del equipo: venta contra meta, visitas del mes, quién requiere atención; tocar una persona abre su agenda para asignarle actividades."],
+    accounts: ["Cuentas", "Lista de cuentas con cuadrante, mandato, metas, venta acumulada contra meta y visitas; tocar una cuenta abre su detalle."],
+    account: ["Detalle de cuenta", "Mandato, metas por categoría, venta mes a mes, visitas del año y botón para programar visitas o crear actividades de esa cuenta."],
+    plan: ["Plan del mes", "Hoja de ruta: ubicación principal y acción corporativa por semana, visitas a programar con S1…S5, riesgos con impacto y mitigación."],
+    seg: ["Seguimiento", "Tablero con venta contra meta, visitas, cuentas prioritarias sin visita, rezagadas, vencidas y riesgos; botón Conclusiones IA."],
+    goals: ["Metas", "Tablas para cargar y modificar sin Excel: pestaña Metas por cuenta (montos, cuadrante, visitas por mes, lápiz para mandato) y pestaña Actividades (vendedor, cuenta, tipo, cuándo, estado). Botón Guardar cambios."],
+    uploads: ["Cargas", "Carga por Excel de metas por cuenta, actividades y venta mensual, con plantillas descargables."],
+    admin: ["Administración", "Usuarios y roles, organigrama, correo, consumo de IA, dashboards de Power BI, catálogos y Junko."],
+    profile: ["Perfil", "Datos de la persona: puesto, jefe, país, territorio, teléfono."],
+    bi: ["Dashboards Power BI", "Informes de Power BI por pestaña."],
+  };
+  function screenContext() {
+    const r = S.route;
+    const y = yearOf(S.month), mes = D.monthLabel(S.month);
+    const g = GUIDES[r === "seg" && !hasTeam() ? "segv" : r === "goals" && S.gTab === "act" ? "acts" : r === "home" ? "" : r];
+    const base = { pantalla: (SCREEN[r] || [r])[0], para_que_sirve: (SCREEN[r] || [, ""])[1], como_se_usa: g ? g.steps.map(stripTags) : [],
+      usuario: { nombre: S.me.full_name, rol: roleL(S.me), tiene_equipo: hasTeam() }, mes, hoy: D.iso(today) };
+    const pend = [];
+    const p0 = (v) => (v == null || !isFinite(v) ? null : Math.round(v * 100));
+    const accBrief = (a) => { const st = accStats(a), m = accMonth(a); return { cuenta: a.name, cuadrante: QUAD[a.quadrant]?.l || null, prioritaria: !!QUAD[a.quadrant]?.p, mandato: a.mandate || null,
+      meta: Math.round(Number(a.goal_sales) || 0), avance_pct: p0(st.pct), esperado_pct: st.cutoff ? p0(st.expected) : null, visitas_mes: `${m.done}/${m.req}`, por_programar: m.due,
+      faltan_datos: [!a.quadrant && "cuadrante", !a.mandate && "mandato", !Number(a.visits_per_month) && "cadencia de visitas", !Number(a.goal_sales) && "meta"].filter(Boolean) }; };
+    let datos = {};
+    if (r === "home") { const w = weekTodo(); datos = { semana: w.cw, por_hacer: w.items.map((i) => `${i.t} — ${i.s}`), hechas_esta_semana: w.doneWeek }; w.items.forEach((i) => pend.push(i.t)); }
+    else if (r === "agenda") {
+      const subj = subject(), sm = summary(subj.id), cw = S.month === curMonth() ? curWeek() : null;
+      datos = { persona: subj.full_name, visitas_que_tocan: sm.req, hechas: sm.done, programadas: sm.planned,
+        por_programar: sm.dueAccs.map((a) => ({ cuenta: a.name, cuadrante: QUAD[a.quadrant]?.l, faltan: accMonth(a).due })),
+        actividades: sm.tasks.filter((t) => t.owner_id === subj.id).slice(0, 40).map((t) => ({ actividad: t.title, tipo: TYPES[t.task_type]?.l, cuando: whenTxt(t), estado: STATUS[t.status], vencida: isOverdue(t), comentarios: (t.notas || []).length })),
+        semana_actual: cw };
+      sm.dueAccs.forEach((a) => pend.push(`Programar visita a ${a.name}`));
+      sm.tasks.filter((t) => t.owner_id === subj.id && isOverdue(t)).forEach((t) => pend.push(`Ponerse al día: ${t.title}`));
+      sm.tasks.filter((t) => t.owner_id === subj.id && isDone(t) && t.task_type === "visita" && !(t.notas || []).length).slice(0, 3).forEach((t) => pend.push(`Dejar un comentario de la visita «${t.title}»`));
+    } else if (r === "team") {
+      datos = { personas: subordinates().map((p) => { const s = segStats([p.id]); return { nombre: p.full_name, rol: roleL(p), estado: s.status ? PACE[s.status].l : "sin datos", venta_pct: p0(s.pct), visitas: `${s.done}/${s.req}`, por_programar: s.due, vencidas: s.overdue.length }; }) };
+      datos.personas.filter((x) => x.estado === PACE.bad?.l).forEach((x) => pend.push(`Revisar con ${x.nombre}`));
+    } else if (r === "accounts") {
+      const subj = subject(); const list = (subj.id === S.me.id && hasTeam() ? accList(y).filter((a) => canSee(a.owner_id)) : accountsOf(subj.id, y)).slice(0, 40);
+      datos = { cuentas: list.map(accBrief) };
+      list.forEach((a) => { const b = accBrief(a); if (b.faltan_datos.length) pend.push(`${a.name}: falta ${b.faltan_datos.join(", ")}`); if (b.por_programar) pend.push(`Programar visita a ${a.name}`); });
+    } else if (r === "account") {
+      const a = findAccount(S.param);
+      if (a) { datos = { ...accBrief(a), metas: { producto: a.goal_product, segmento: a.goal_segment, geografica: a.goal_geo, servicio: a.goal_service }, venta_mensual: monthlySales(a).map(Math.round), notas: a.notes || null,
+        actividades_del_mes: S.tasks.filter((t) => t.account_id === a.id).map((t) => ({ actividad: t.title, cuando: whenTxt(t), estado: STATUS[t.status] })) };
+        accBrief(a).faltan_datos.forEach((f) => pend.push(`Falta ${f}`)); if (accMonth(a).due) pend.push("Programar la visita del mes"); }
+    } else if (r === "plan") {
+      const subj = subject();
+      datos = planAIData(subj, "mes");
+      (datos.semanas_del_mes || []).filter((w) => !w.termino && !w.ubicacion).forEach((w) => pend.push(`Anotar la ubicación de la semana ${w.semana}`));
+      (datos.cuentas || []).filter((c) => c.visitas_mes.faltan_por_programar).forEach((c) => pend.push(`Programar visita a ${c.cuenta}`));
+    } else if (r === "seg") { datos = segAIData(); }
+    else if (r === "goals") {
+      const team = uploadScope();
+      if (S.gTab === "act") { const l = (S.aTasks || {})[aMonthKey()] || []; datos = { mes: D.monthLabel(aMonthKey()), actividades_por_persona: team.map((p) => ({ nombre: p.full_name, actividades: l.filter((t) => t.owner_id === p.id).length, sin_cuenta: l.filter((t) => t.owner_id === p.id && !t.account_id).length })) };
+        datos.actividades_por_persona.filter((x) => !x.actividades && S.by[team.find((p) => p.full_name === x.nombre)?.id]?.role === "vendedor").forEach((x) => pend.push(`${x.nombre} no tiene actividades este mes`)); }
+      else { const yy = S.gYear || today.getFullYear(); const l = accList(yy).filter((a) => team.some((p) => p.id === a.owner_id));
+        datos = { anio: yy, cuentas: l.length, por_persona: team.map((p) => ({ nombre: p.full_name, cuentas: l.filter((a) => a.owner_id === p.id).length })), cuentas_con_datos_faltantes: l.map(accBrief).filter((b) => b.faltan_datos.length).slice(0, 30).map((b) => `${b.cuenta}: ${b.faltan_datos.join(", ")}`) };
+        datos.cuentas_con_datos_faltantes.forEach((x) => pend.push(x)); datos.por_persona.filter((x) => !x.cuentas && S.by[team.find((p) => p.full_name === x.nombre)?.id]?.role === "vendedor").forEach((x) => pend.push(`${x.nombre} no tiene cuentas en ${yy}`)); }
+    } else if (r === "uploads") {
+      const cut = salesCutoff(y), team = uploadScope();
+      datos = { venta_cargada_hasta: cut ? D.MES[cut - 1] : "sin venta", cuentas_este_anio: accList(y).length, cuentas_anio_siguiente: (S.accounts[y + 1] || []).length,
+        vendedores_sin_cuentas: team.filter((p) => p.role === "vendedor" && !accountsOf(p.id, y).length).map((p) => p.full_name) };
+      if (monthNo(curMonth()) - 1 > cut) pend.push(`Cargar la venta de ${D.MES[monthNo(curMonth()) - 2]}`);
+      datos.vendedores_sin_cuentas.forEach((n) => pend.push(`Cargar cuentas y metas de ${n}`));
+    } else if (r === "admin") {
+      const u = S.profiles;
+      datos = { usuarios: u.length, activos: u.filter((p) => p.active).length, sin_jefe: u.filter((p) => p.active && !p.manager_id && p.role !== "director_general").map((p) => p.full_name), pestaña: S.adminTab || "users" };
+      datos.sin_jefe.forEach((n) => pend.push(`Asignar jefe a ${n}`));
+    } else if (r === "profile") {
+      const p = S.me; datos = { puesto: p.job_title, territorio: p.territory, telefono: p.phone, pais: p.country };
+      ["job_title:puesto", "territory:territorio", "phone:teléfono"].forEach((x) => { const [k, l] = x.split(":"); if (!p[k]) pend.push(`Completar tu ${l}`); });
+    } else if (r === "bi") { datos = { dashboards: (S.dash || []).map((d) => d.nombre) }; }
+    return { ...base, datos, pendientes_detectados: pend.slice(0, 25), _key: `${r}|${S.param || ""}|${S.month}|${S.gTab || ""}|${S.adminTab || ""}` };
+  }
+  function openScreenAI() {
+    const ctx = screenContext(); const key = ctx._key; delete ctx._key;
+    S.scrAI = S.scrAI || {};
+    let loading = !S.scrAI[key];
+    const run = async () => {
+      if (!navigator.onLine) { loading = false; S.scrAI[key] = { r: { resumen: "Sin internet no puedo preguntarle a la IA. Esto es lo que encontré pendiente en esta pantalla:", pasos: ctx.como_se_usa, pendientes: ctx.pendientes_detectados }, at: "sin conexión" }; SHEET?.refresh(); return; }
+      loading = true; SHEET?.refresh();
+      try { S.scrAI[key] = { r: await API.aiHelp(ctx), at: new Date().toLocaleTimeString("es-CR", { hour: "numeric", minute: "2-digit" }) }; }
+      catch (e) { S.scrAI[key] = { r: { resumen: e.message, pasos: ctx.como_se_usa, pendientes: ctx.pendientes_detectados }, at: "sin IA" }; }
+      loading = false; SHEET?.refresh();
+    };
+    openSheet({
+      title: () => `${icon("spark", "sm")} ¿Qué debo hacer aquí?`,
+      body: () => {
+        const res = S.scrAI[key];
+        if (loading || !res) return `<div class="small muted" style="margin-bottom:8px">${esc(ctx.pantalla)}</div><div class="ai-skel"><i></i><i></i><i style="width:70%"></i><i style="width:55%"></i></div>`;
+        const r = res.r;
+        return `<div class="small muted" style="margin-bottom:6px">${esc(ctx.pantalla)}</div><div class="ai-head" style="margin-top:0">${esc(r.resumen)}</div>
+          ${r.pasos.length ? `<div class="ai-t" style="margin-top:12px">${icon("check", "sm")}Haz esto</div><ol class="ai-ol">${r.pasos.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
+          ${r.pendientes.length ? `<div class="ai-t bad" style="margin-top:12px">${icon("alert", "sm")}Te falta completar</div><ul class="ai-ul">${r.pendientes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+          <div class="xs muted" style="margin-top:12px">${res.at === "sin conexión" || res.at === "sin IA" ? "Ayuda básica (sin IA)." : `Generado con IA a las ${res.at} con lo que hay en esta pantalla.`}</div>`;
+      },
+      foot: () => `<button class="btn ghost" data-act="close">Cerrar</button>${!loading ? `<button class="btn soft" data-act="again">${icon("refresh", "sm")}Volver a preguntar</button>` : ""}`,
+      actions: { close: () => closeSheet(), again: () => run() },
+    });
+    if (loading) run();
+  }
+  // botón «¿Qué hago aquí?» en el encabezado de cada pantalla
+  function injectScreenAI() {
+    if (!S.me || S.route === "home" || S.route === "junko") return;
+    const tb = document.querySelector("#view .topbar"); if (!tb || tb.querySelector(".screen-ai")) return;
+    const b = document.createElement("button");
+    b.className = "btn sm screen-ai"; b.dataset.act = "screen-ai"; b.setAttribute("aria-label", "¿Qué debo hacer aquí?");
+    b.innerHTML = `${icon("spark", "sm")}<span>¿Qué hago aquí?</span>`;
+    const anchor = tb.querySelector(".help-btn") || tb.querySelector(".month-sw");
+    if (anchor) tb.insertBefore(b, anchor); else tb.appendChild(b);
+  }
+
+  // ---------------------------------------------------------------
   //  «Ayúdame a entender mi plan» (IA): explica el mes o la semana de una persona
   // ---------------------------------------------------------------
   const planAIStrip = (p) => (!p ? "" : `<button class="ai-strip" data-act="plan-ai" data-id="${p.id}">
@@ -3756,7 +4022,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     const plan = planOf(p.id);
     const tasks = S.tasks.filter((t) => t.owner_id === p.id && (alcance !== "semana" || !curW || t.period === "mensual" || t.week_no === curW || isOverdue(t)));
     return {
-      persona: p.full_name, rol: ROLE[p.role], cargo: p.job_title || null, territorio: plan?.territory || p.territory || null,
+      persona: p.full_name, rol: roleL(p), cargo: p.job_title || null, territorio: plan?.territory || p.territory || null,
       mes: D.monthLabel(mk), hoy: D.iso(today), alcance: alcance === "semana" ? "esta semana" : "este mes",
       semana_actual: curW ? `Semana ${curW} (${D.rangeLabel(weeks[curW - 1])})` : null,
       semanas_del_mes: weeks.map((w) => ({ semana: w.no, fechas: D.rangeLabel(w), termino: w.end < todayStart(),
@@ -3946,7 +4212,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     const table = leafSeller ? "" : `<div class="section-title"><span>Por ${sc.root ? "equipo de " + esc(sc.root.full_name.split(" ")[0]) : "persona"}</span><span class="count">${rows.length}</span></div>
       <div class="g-wrap seg-tbl-wrap"><table class="g-tbl seg-tbl"><thead><tr><th class="g-sticky">Persona</th><th>Estado</th><th>Venta vs meta</th><th>Visitas del mes</th><th>Sin programar</th><th>Vencidas</th><th>Riesgos</th><th>Rezagadas</th><th></th></tr></thead><tbody>
       ${rows.map(({ p, s, n }) => `<tr class="seg-row" data-act="seg-root" data-id="${p.id}" tabindex="0">
-        <td class="g-sticky"><div class="row" style="gap:10px">${avatar(p, "sm")}<div style="min-width:0"><div class="bold small ellipsis">${esc(p.full_name)}</div><div class="xs muted ellipsis">${esc(p.job_title || ROLE[p.role])}${n ? ` · equipo de ${n}` : ""}</div></div></div></td>
+        <td class="g-sticky"><div class="row" style="gap:10px">${avatar(p, "sm")}<div style="min-width:0"><div class="bold small ellipsis">${esc(p.full_name)}</div><div class="xs muted ellipsis">${esc(p.job_title || roleL(p))}${n ? ` · equipo de ${n}` : ""}</div></div></div></td>
         <td>${s.accs.length ? statusPill(s.status) : `<span class="xs muted">Sin cuentas</span>`}</td>
         <td style="min-width:150px">${s.goal ? `<div class="row between xs"><b class="num">${pctTxt(s.pct)}</b><span class="muted num">${moneyK(s.ytd)}/${moneyK(s.goal)}</span></div>${barExp(s.pct, s.cutoff ? s.expected : null, paceCls(s.salesPace))}` : "—"}</td>
         <td style="min-width:120px">${s.req ? `<div class="row between xs"><b class="num">${s.done}/${s.req}</b><span class="muted">${pctTxt(s.visitPct)}</span></div>${bar(s.visitPct, paceCls(s.visitPace))}` : "—"}</td>
@@ -3996,7 +4262,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     return `<header class="topbar"><div class="grow"><h1>${sc.self ? "Mi seguimiento" : "Seguimiento"}</h1><div class="sub">${sc.self ? `Cómo vas en ${mes} y en el año · ${accs.length} cuentas` : `${esc(sc.name)} · ${sc.ids.length} persona${sc.ids.length !== 1 ? "s" : ""} · ${accs.length} cuentas`}</div></div>${helpBtn(gk)}${monthSwitch()}</header>
       ${guideCard(gk)}
       <div class="row between wrap" style="gap:10px;margin-bottom:12px"><div class="row wrap" style="gap:8px;min-width:0">${sc.self ? "" : segCrumbs(sc.root)}
-        ${sc.self ? "" : `<select class="select" id="seg-person" style="width:auto;min-width:200px" aria-label="Ver a una persona"><option value="">Filtrar por persona…</option>${subordinates().slice().sort((a, b) => a.full_name.localeCompare(b.full_name)).map((p) => `<option value="${p.id}" ${sc.root?.id === p.id ? "selected" : ""}>${esc(p.full_name)} · ${esc(p.job_title || ROLE[p.role])}</option>`).join("")}</select>`}</div>
+        ${sc.self ? "" : `<select class="select" id="seg-person" style="width:auto;min-width:200px" aria-label="Ver a una persona"><option value="">Filtrar por persona…</option>${subordinates().slice().sort((a, b) => a.full_name.localeCompare(b.full_name)).map((p) => `<option value="${p.id}" ${sc.root?.id === p.id ? "selected" : ""}>${esc(p.full_name)} · ${esc(p.job_title || roleL(p))}</option>`).join("")}</select>`}</div>
         <button class="btn sm ai-btn" data-act="seg-ai" ${!hasData || S.segAILoading ? "disabled" : ""}>${icon("spark", "sm")}${ai ? "Actualizar conclusiones" : "Conclusiones IA"}</button></div>
       ${aiCard}
       ${kpis}
@@ -4013,7 +4279,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         <div class="card"><h3>Riesgos abiertos</h3>${riskList}</div>
         <div class="card"><h3>Actividades vencidas</h3>${odList}</div>
       </div>
-      ${leafSeller ? `<div class="row" style="justify-content:center;margin-bottom:24px"><a class="btn ghost" href="${sc.self ? "#/home" : "#/agenda/" + sc.root.id}">${icon("calendar", "sm")}${sc.self ? "Ir a mi agenda" : "Ver la agenda de " + esc(sc.root.full_name.split(" ")[0])}</a></div>` : ""}`;
+      ${leafSeller ? `<div class="row" style="justify-content:center;margin-bottom:24px"><a class="btn ghost" href="${sc.self ? "#/agenda" : "#/agenda/" + sc.root.id}">${icon("calendar", "sm")}${sc.self ? "Ir a mi agenda" : "Ver la agenda de " + esc(sc.root.full_name.split(" ")[0])}</a></div>` : ""}`;
   }
   // barra con marca de "esperado"
   const barExp = (pct, exp, cls = "") => `<div class="bar ${cls}" style="position:relative"><i style="width:${Math.round(clamp01(pct) * 100)}%"></i>${exp != null ? `<b class="bar-exp" style="left:${Math.round(clamp01(exp) * 100)}%" title="Esperado ${pctTxt(exp)}"></b>` : ""}</div>`;
@@ -4022,7 +4288,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
   function segAIData() {
     const sc = segScope(); const sm = segStats(sc.ids); const y = yearOf(S.month);
     const r0 = (v) => (v == null ? null : Math.round(v)), p0 = (v) => (v == null || !isFinite(v) ? null : Math.round(v * 100));
-    const persona = (p) => { const s = segStats(teamIdsOf(p)); return { nombre: p.full_name, rol: ROLE[p.role], cargo: p.job_title || null, personas_a_cargo: descendants(p.id).length,
+    const persona = (p) => { const s = segStats(teamIdsOf(p)); return { nombre: p.full_name, rol: roleL(p), cargo: p.job_title || null, personas_a_cargo: descendants(p.id).length,
       estado: s.status ? PACE[s.status].l : "sin datos", venta: r0(s.ytd), meta: r0(s.goal), venta_pct: p0(s.pct), esperado_pct: s.cutoff ? p0(s.expected) : null,
       visitas_hechas: s.done, visitas_que_tocan: s.req, visitas_sin_programar: s.due, clave_sin_visita: s.keyDue.length, actividades_vencidas: s.overdue.length,
       riesgos_abiertos: s.openRisks.length, riesgos_altos: s.highRisks.length, cuentas_rezagadas: s.behind.length }; };
@@ -4414,8 +4680,29 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           ${t.id === "visita" ? `<span class="xs muted" style="align-self:center">Fijo: mide la cadencia de visitas</span>` : `<label class="cat-chk"><input type="checkbox" data-cat="tipos.${i}.activo" ${t.activo !== false ? "checked" : ""}> Activo</label>`}
         </div>
         <div class="cat-btns">${move("tipos", i, C.tipos.length)}${t.id === "visita" ? "" : `<button class="icon-btn sm" data-act="cat-del" data-l="tipos" data-i="${i}" aria-label="Quitar">${icon("trash", "sm")}</button>`}</div></div>`).join("");
+    C.perfiles = C.perfiles || []; C.registro = C.registro || { abierto: true, aviso_jefe: true };
+    const NIV = { vendedor: "Vendedor: ve y planifica sus cuentas", gerente: "Gerente: ve a su equipo y carga metas", director: "Director: ve a sus gerentes y sus equipos", director_general: "Director general: ve a toda la organización" };
+    const usados = (id) => S.profiles.filter((u) => u.perfil === id).length;
+    const perfs = C.perfiles.map((x, i) => `<div class="cat-row ${x.activo === false ? "off" : ""}">
+        <span class="t-ico">${icon(x.nivel === "vendedor" ? "user" : "users", "sm")}</span>
+        <div class="cat-fields">
+          <input class="input" data-cat="perfiles.${i}.nombre" value="${esc(x.nombre)}" placeholder="Nombre (ej. Key Account Manager)" aria-label="Nombre del perfil">
+          <select class="select" data-cat="perfiles.${i}.nivel" aria-label="Nivel de permisos" ${!x._new && usados(x.id) ? "disabled title=\"Ya hay personas con este perfil\"" : ""}>${Object.keys(NIV).map((k) => `<option value="${k}" ${x.nivel === k ? "selected" : ""}>${NIV[k]}</option>`).join("")}</select>
+          <input class="input" data-cat="perfiles.${i}.descripcion" value="${esc(x.descripcion || "")}" placeholder="Qué hace (se muestra al registrarse)" aria-label="Descripción">
+          ${x.nivel === "director_general" ? `<span class="xs muted" style="align-self:center">No se puede elegir al registrarse</span>` : `<label class="cat-chk"><input type="checkbox" data-cat="perfiles.${i}.registro" ${x.registro ? "checked" : ""}> Se puede elegir al registrarse</label>`}
+          <label class="cat-chk"><input type="checkbox" data-cat="perfiles.${i}.activo" ${x.activo !== false ? "checked" : ""}> Activo</label>
+          ${!x._new ? `<span class="xs muted" style="align-self:center">${usados(x.id)} persona${usados(x.id) !== 1 ? "s" : ""}</span>` : ""}
+        </div>
+        <div class="cat-btns">${move("perfiles", i, C.perfiles.length)}<button class="icon-btn sm" data-act="cat-del" data-l="perfiles" data-i="${i}" aria-label="Quitar">${icon("trash", "sm")}</button></div></div>`).join("");
     const aten = C.atencion.map((x, i) => `<span class="chip">${esc(x)}<button class="chip-x" data-act="cat-at-del" data-i="${i}" aria-label="Quitar ${esc(x)}">${icon("x", "sm")}</button></span>`).join("");
     return `<div class="stack-col" style="margin-top:14px;gap:14px">
+      <div class="card"><div class="row between wrap" style="gap:8px"><h3 style="margin:0">${icon("users", "sm")} Perfiles y registro</h3><button class="btn sm soft" data-act="cat-add" data-l="perfiles">${icon("plus", "sm")}Perfil</button></div>
+        <div class="xs muted" style="margin:4px 0 10px">Cada perfil tiene un <b>nivel</b> que define qué ve y qué puede hacer. El nombre es libre: por ejemplo «Key Account Manager» con nivel Vendedor o «Jefe de ventas» con nivel Gerente. Los que marques como «Se puede elegir al registrarse» aparecen en la pantalla de registro.</div>
+        ${perfs}
+        <div style="border-top:1px solid var(--line);margin-top:6px;padding-top:12px;display:grid;gap:8px">
+          <label class="cat-chk"><input type="checkbox" data-cat="registro.abierto" ${C.registro.abierto !== false ? "checked" : ""}> Las personas se pueden registrar solas (eligen perfil y jefe directo, que ya debe estar en la app)</label>
+          <label class="cat-chk"><input type="checkbox" data-cat="registro.aviso_jefe" ${C.registro.aviso_jefe !== false ? "checked" : ""}> Avisar por correo al jefe cuando alguien se registra y lo elige como jefe directo</label>
+        </div></div>
       <div class="card"><div class="row between wrap" style="gap:8px"><h3 style="margin:0">${icon("target", "sm")} Cuadrantes de las cuentas</h3><button class="btn sm soft" data-act="cat-add" data-l="cuadrantes">${icon("plus", "sm")}Cuadrante</button></div>
         <div class="xs muted" style="margin:4px 0 10px">Se usan en las cuentas, las metas, las plantillas de Excel y el Seguimiento. <b>Prioritaria</b> = sus cuentas sin visita salen como alerta en Seguimiento. Un cuadrante con cuentas no se puede quitar: desactívalo y deja de aparecer para cuentas nuevas.</div>
         ${quads}</div>
@@ -4429,7 +4716,8 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     </div>`;
   }
   function catSet(el) {
-    const [l, i, f] = el.dataset.cat.split("."); const it = S.catEdit?.[l]?.[Number(i)]; if (!it) return;
+    const [l, i, f] = el.dataset.cat.split(".");
+    if (f === undefined) { S.catEdit[l] = S.catEdit[l] || {}; S.catEdit[l][i] = el.type === "checkbox" ? el.checked : el.value; return; } const it = S.catEdit?.[l]?.[Number(i)]; if (!it) return;
     it[f] = el.type === "checkbox" ? el.checked : el.value;
   }
 
@@ -4544,12 +4832,12 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       <div class="list-card">${list.map((p) => `<div class="user-row" data-act="edit-user" data-id="${p.id}">
         ${avatar(p)}<div class="grow" style="min-width:0"><div class="row" style="gap:6px"><span class="bold ellipsis">${esc(p.full_name)}</span>${p.is_admin ? `<span class="chip green">${icon("shield", "sm")}Admin</span>` : ""}${!p.active ? `<span class="chip brick">Inactivo</span>` : ""}</div>
         <div class="xs muted ellipsis">${esc(p.email)}</div>
-        <div class="xs muted ellipsis">${ROLE[p.role]}${p.job_title ? " · " + esc(p.job_title) : ""}${p.manager_id ? " · reporta a " + esc(S.by[p.manager_id]?.full_name || "—") : ""}</div></div>${icon("chevR", "sm")}</div>`).join("") || `<div class="empty" style="border:0">Sin resultados</div>`}</div>`;
+        <div class="xs muted ellipsis">${roleL(p)}${p.job_title ? " · " + esc(p.job_title) : ""}${p.manager_id ? " · reporta a " + esc(S.by[p.manager_id]?.full_name || "—") : ""}</div></div>${icon("chevR", "sm")}</div>`).join("") || `<div class="empty" style="border:0">Sin resultados</div>`}</div>`;
 
     const roots = all.filter((p) => !p.manager_id || !S.by[p.manager_id]);
     const tree = (p) => {
       const kids = all.filter((x) => x.manager_id === p.id);
-      return `<li><span class="node" data-act="edit-user" data-id="${p.id}">${avatar(p)}<span><span class="bold small">${esc(p.full_name)}</span>${!p.active ? ' <span class="chip brick">Inactivo</span>' : ""}<br><span class="xs muted">${ROLE[p.role]}${p.territory ? " · " + esc(p.territory) : ""}</span></span></span>
+      return `<li><span class="node" data-act="edit-user" data-id="${p.id}">${avatar(p)}<span><span class="bold small">${esc(p.full_name)}</span>${!p.active ? ' <span class="chip brick">Inactivo</span>' : ""}<br><span class="xs muted">${roleL(p)}${p.territory ? " · " + esc(p.territory) : ""}</span></span></span>
         ${kids.length ? `<ul>${kids.map(tree).join("")}</ul>` : ""}</li>`;
     };
     const org = `<div class="card tree" style="margin-top:14px;overflow-x:auto"><ul>${roots.map(tree).join("")}</ul></div>`;
@@ -4578,7 +4866,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     const kTok = (x) => (x >= 1e6 ? (x / 1e6).toFixed(1) + " M" : x >= 1e3 ? Math.round(x / 1e3) + " K" : String(x || 0));
     const tok = (T.tokens_entrada || 0) + (T.tokens_salida || 0);
     const kpis = `<div class="grid g2m g4" style="margin-top:14px">
-      <div class="kpi"><div class="k-l">${icon("mic", "sm")}Comentarios dictados</div><div class="k-v num">${n(T.notas)}</div><div class="k-s">${n(T.personas)} persona${T.personas !== 1 ? "s" : ""} · últimos ${R.dias} días${T.resumenes ? ` · ${n(T.resumenes)} conclusiones de Seguimiento` : ""}${T.planes ? ` · ${n(T.planes)} planes explicados` : ""}</div></div>
+      <div class="kpi"><div class="k-l">${icon("mic", "sm")}Comentarios dictados</div><div class="k-v num">${n(T.notas)}</div><div class="k-s">${n(T.personas)} persona${T.personas !== 1 ? "s" : ""} · últimos ${R.dias} días${T.resumenes ? ` · ${n(T.resumenes)} conclusiones de Seguimiento` : ""}${T.planes ? ` · ${n(T.planes)} planes explicados` : ""}${T.ayudas ? ` · ${n(T.ayudas)} ayudas` : ""}</div></div>
       <div class="kpi"><div class="k-l">${icon("spark", "sm")}Tokens</div><div class="k-v num">${kTok(tok)}</div><div class="k-s">${kTok(T.tokens_entrada)} de entrada · ${kTok(T.tokens_salida)} de salida</div></div>
       <div class="kpi"><div class="k-l">${icon("clock", "sm")}Audio procesado</div><div class="k-v num">${n(Math.round((T.audio_seg || 0) / 60))} min</div><div class="k-s">${T.ms_prom ? `respuesta promedio ${(T.ms_prom / 1000).toFixed(1)} s` : "sin datos"}</div></div>
       <div class="kpi"><div class="k-l">${icon("alert", "sm")}Errores</div><div class="k-v num">${n(T.errores)}</div><div class="k-s">${n(T.agotados)} vez${T.agotados !== 1 ? "es" : ""} un modelo se agotó y pasó al siguiente</div></div>
@@ -4612,7 +4900,8 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       <textarea class="textarea" id="ia-models" style="min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:13px;margin-top:8px">${esc((R.modelos || []).map((m) => `${m.modelo}, ${m.rpm}, ${m.rpd}`).join("\n"))}</textarea>
       <div class="grid g2"><label class="field"><span>Comentarios dictados por persona al día</span><input class="input num" id="ia-max" type="number" min="1" max="1000" value="${R.max_dia || 40}"></label>
       <label class="field"><span>Conclusiones de Seguimiento por persona al día</span><input class="input num" id="ia-max-res" type="number" min="1" max="1000" value="${R.max_resumen || 15}"></label>
-      <label class="field"><span>«Entender mi plan» por persona al día</span><input class="input num" id="ia-max-plan" type="number" min="1" max="1000" value="${R.max_plan || 10}"></label></div>
+      <label class="field"><span>«Entender mi plan» por persona al día</span><input class="input num" id="ia-max-plan" type="number" min="1" max="1000" value="${R.max_plan || 10}"></label>
+      <label class="field"><span>«¿Qué hago aquí?» por persona al día</span><input class="input num" id="ia-max-ayuda" type="number" min="1" max="1000" value="${R.max_ayuda || 30}"></label></div>
       <div class="grid g2m" style="margin-top:14px"><button class="btn ghost" data-act="ia-unblock">${icon("refresh", "sm")}Reintentar bloqueados</button><button class="btn" data-act="ia-save">Guardar</button></div></div>`;
     return `${R.demo ? `<div class="demo-note" style="margin-top:14px">Demo: datos de consumo de ejemplo.</div>` : ""}${kpis}
       <div class="grid g2" style="margin-top:14px;align-items:start"><div class="stack-col">${cap}${chart}${cfg}</div><div class="stack-col">${people}${models}${last}</div></div>`;
@@ -4659,6 +4948,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     const isNew = !p;
     const m = isNew ? { full_name: "", email: "", role: "vendedor", manager_id: "", territory: "", job_title: "", country: "Costa Rica", phone: "", password: tempPassword(), is_admin: false, active: true }
       : { ...p, manager_id: p.manager_id || "" };
+    m.perfil = m.perfil || (PERFILES[m.role] ? m.role : (Object.values(PERFILES).find((x) => x.nivel === m.role && x.activo !== false) || {}).id || "");
     let err = "";
     const activeCard = () => {
       const reports = S.profiles.filter((x) => x.manager_id === p.id && x.active).length;
@@ -4673,6 +4963,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     openSheet({
       title: () => (isNew ? "Nuevo usuario" : "Editar usuario"),
       body: () => {
+        if (m.perfil && PERFILES[m.perfil]) m.role = PERFILES[m.perfil].nivel;
         const mgrs = managerOptions(m.role, p?.id);
         if (m.manager_id && !mgrs.some((x) => x.id === m.manager_id)) m.manager_id = "";
         return `
@@ -4681,10 +4972,14 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         <div class="grid g2"><label class="field"><span>Puesto</span><input class="input" data-bind="job_title" value="${esc(m.job_title || "")}" placeholder="Ej. Ejecutivo de cuentas"></label>
           <label class="field"><span>País</span><select class="select" data-bind="country">${COUNTRIES.map((c) => `<option ${(m.country || "") === c ? "selected" : ""}>${c}</option>`).join("")}${m.country && !COUNTRIES.includes(m.country) ? `<option selected>${esc(m.country)}</option>` : ""}</select></label></div>
         ${isNew ? `<label class="field"><span>Correo</span><input class="input" type="email" data-bind="email" value="${esc(m.email)}" placeholder="nombre@legrand.com" autocomplete="off"></label>` : ""}
-        <div class="field"><span>Rol</span><div class="chips">${Object.keys(ROLE).map((r) => `<button class="chip-btn ${m.role === r ? "on" : ""}" data-act="set" data-k="role" data-v="${r}">${ROLE[r]}</button>`).join("")}</div></div>
+        ${Object.keys(PERFILES).length ? `<label class="field"><span>Perfil</span><select class="select" data-bind="perfil" data-rerender="1">
+          ${["director_general", "director", "gerente", "vendedor"].map((nv) => { const ps = Object.values(PERFILES).filter((x) => x.nivel === nv && (x.activo !== false || x.id === m.perfil));
+            return ps.length ? `<optgroup label="Nivel ${ROLE[nv]}">${ps.map((x) => `<option value="${x.id}" ${m.perfil === x.id ? "selected" : ""}>${esc(x.nombre)}</option>`).join("")}</optgroup>` : ""; }).join("")}</select>
+          <span class="xs muted" style="display:block;margin-top:6px;font-weight:500">Permisos de nivel <b>${ROLE[m.role]}</b>. Los perfiles se configuran en Admin → Catálogos.</span></label>`
+        : `<div class="field"><span>Rol</span><div class="chips">${Object.keys(ROLE).map((r) => `<button class="chip-btn ${m.role === r ? "on" : ""}" data-act="set" data-k="role" data-v="${r}">${ROLE[r]}</button>`).join("")}</div></div>`}
         <label class="field"><span>Reporta a</span><select class="select" data-bind="manager_id">
           <option value="">— Sin jefe asignado —</option>
-          ${mgrs.map((x) => `<option value="${x.id}" ${m.manager_id === x.id ? "selected" : ""}>${esc(x.full_name)} · ${ROLE[x.role]}</option>`).join("")}</select></label>
+          ${mgrs.map((x) => `<option value="${x.id}" ${m.manager_id === x.id ? "selected" : ""}>${esc(x.full_name)} · ${roleL(x)}</option>`).join("")}</select></label>
         <label class="field"><span>Territorio</span><input class="input" data-bind="territory" value="${esc(m.territory || "")}" placeholder="Ej. Guanacaste"></label>
         ${isNew ? `<div class="lock-note info" style="margin-top:14px">${icon("mail", "sm")}<span>Le enviaremos un correo de bienvenida. Ingresa con su correo y un código que le llega cada vez. Lo normal es que cada persona se registre sola desde la pantalla de ingreso.</span></div>`
         : `<div class="card" style="margin-top:16px;padding:6px 14px;box-shadow:none">
@@ -4723,11 +5018,11 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           el.disabled = true;
           try {
             if (isNew) {
-              const r = await API.admin("create", { email: m.email, full_name: m.full_name.trim(), role: m.role, manager_id: m.manager_id || null, territory: m.territory || null, job_title: m.job_title || null, country: m.country || null });
+              const r = await API.admin("create", { email: m.email, full_name: m.full_name.trim(), role: m.role, perfil: m.perfil || null, manager_id: m.manager_id || null, territory: m.territory || null, job_title: m.job_title || null, country: m.country || null });
               await reloadAll(); closeSheet(); render();
               toast(r && r.bienvenida ? "Usuario creado. Le enviamos un correo de bienvenida." : "Usuario creado. No se pudo enviar el correo de bienvenida; avísale que ingrese con su correo.", !(r && r.bienvenida));
             } else {
-              await API.updateProfile(p.id, { full_name: m.full_name.trim(), role: m.role, manager_id: m.manager_id || null, territory: m.territory || null, job_title: m.job_title || null, country: m.country || null, is_admin: !!m.is_admin });
+              await API.updateProfile(p.id, { full_name: m.full_name.trim(), role: m.role, ...(m.perfil ? { perfil: m.perfil } : {}), manager_id: m.manager_id || null, territory: m.territory || null, job_title: m.job_title || null, country: m.country || null, is_admin: !!m.is_admin });
               await reloadAll(); closeSheet(); render(); toast("Usuario actualizado");
             }
           } catch (e) { err = e.message; el.disabled = false; SHEET.refresh(); }
@@ -4781,7 +5076,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     return `<header class="topbar"><div class="grow"><h1>Perfil</h1></div></header>
       <div class="grid g2" style="align-items:start">
       <div class="card"><div class="row">${avatar(p, "lg")}<div class="grow" style="min-width:0"><div class="bold" style="font-size:18px">${esc(p.full_name)}</div><div class="small muted ellipsis">${esc(p.email)}</div>
-        <div class="row wrap" style="gap:6px;margin-top:8px"><span class="chip green">${ROLE[p.role]}</span>${p.is_admin ? `<span class="chip slate">${icon("shield", "sm")}Admin</span>` : ""}</div></div></div>
+        <div class="row wrap" style="gap:6px;margin-top:8px"><span class="chip green">${roleL(p)}</span>${p.is_admin ? `<span class="chip slate">${icon("shield", "sm")}Admin</span>` : ""}</div></div></div>
         <div style="margin-top:16px" class="small">
           ${row("Puesto", esc(p.job_title || "—"))}
           ${row("Reporta a", esc(boss ? boss.full_name + (boss.job_title ? " · " + boss.job_title : "") : "—"))}
@@ -4867,7 +5162,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         ${by ? `<div class="viewing" style="margin-bottom:14px">${icon("user", "sm")}<span>Asignada por <b>${esc(by.full_name)}</b></span></div>` : ""}
         ${!isNew ? `<div class="t-head"><div class="t-client">${icon(TYPES[m.task_type]?.i || "dot", "sm")}${esc(m.client || TYPES[m.task_type]?.l || "")}</div><div class="bold" style="font-size:16px">${esc(m.title || "")}</div></div>${notesBlock(m, editable)}<div class="section-title" style="margin-top:22px"><span>Datos de la actividad</span></div>` : ""}
         ${owners.length > 1 && isNew ? `<label class="field"><span>Responsable</span><select class="select" data-bind="owner_id">
-          ${owners.map((p) => `<option value="${p.id}" ${m.owner_id === p.id ? "selected" : ""}>${p.id === S.me.id ? "Yo" : esc(p.full_name)} · ${ROLE[p.role]}</option>`).join("")}</select></label>` : ""}
+          ${owners.map((p) => `<option value="${p.id}" ${m.owner_id === p.id ? "selected" : ""}>${p.id === S.me.id ? "Yo" : esc(p.full_name)} · ${roleL(p)}</option>`).join("")}</select></label>` : ""}
         <div class="field"><span>Periodo</span><div class="seg">
           <button class="${m.period === "semanal" ? "on" : ""}" data-act="set" data-k="period" data-v="semanal" ${ro}>Semanal</button>
           <button class="${m.period === "mensual" ? "on" : ""}" data-act="set" data-k="period" data-v="mensual" ${ro}>Mensual</button></div></div>
@@ -5089,7 +5384,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     }
     app().innerHTML = `<div class="login-wrap"><div class="login-card">${brandBlock()}${body}
       ${demo && L.step === "email" ? `<div class="demo-note">Modo demo: datos de ejemplo guardados solo en este navegador. Elige un usuario para probar cada rol.</div>
-        <div class="demo-users">${users.map((u) => `<button class="demo-user" data-act="demo-login" data-email="${esc(u.email)}">${avatar(u)}<div class="grow"><div class="bold small">${esc(u.full_name)}</div><div class="xs muted">${esc(u.job_title || ROLE[u.role])}${u.is_admin ? " · Admin" : ""}${u.territory ? " · " + esc(u.territory) : ""}</div></div>${icon("chevR", "sm")}</button>`).join("")}</div>` : ""}
+        <div class="demo-users">${users.map((u) => `<button class="demo-user" data-act="demo-login" data-email="${esc(u.email)}">${avatar(u)}<div class="grow"><div class="bold small">${esc(u.full_name)}</div><div class="xs muted">${esc(u.job_title || roleL(u))}${u.is_admin ? " · Admin" : ""}${u.territory ? " · " + esc(u.territory) : ""}</div></div>${icon("chevR", "sm")}</button>`).join("")}</div>` : ""}
     </div></div>`;
     const focus = $(L.step === "code" ? "#code" : L.step === "pin" ? "#pin" : "#login-email"); if (focus && !matchMedia("(hover:none)").matches) focus.focus();
   }
@@ -5108,19 +5403,36 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       return;
     }
     const firstTxt = () => (r.first ? `<div class="lock-note info" style="margin-top:14px">${icon("key", "sm")}<span>Todavía no hay nadie registrado. La primera cuenta debe ser la del administrador (<b>${esc(r.first)}</b>), que no necesita jefe.</span></div>` : "");
-    if (!r.domains) API.registrationInfo().then((i) => { r.domains = i.allowed_domains || []; r.first = i.primer_admin || null; const d = $("#reg-domains"); if (d) d.textContent = domainsTxt(); const fs = $("#reg-first"); if (fs) fs.innerHTML = firstTxt(); });
+    if (!r.domains) API.registrationInfo().then((i) => {
+      r.domains = i.allowed_domains || []; r.first = i.primer_admin || null; r.abierto = i.abierto !== false;
+      if (Array.isArray(i.perfiles) && i.perfiles.length) { r.perfiles = i.perfiles; if (!r.perfiles.some((x) => x.id === r.perfil)) { r.perfil = (r.perfiles.find((x) => x.nivel === "vendedor") || r.perfiles[0]).id; r.role = r.perfiles.find((x) => x.id === r.perfil).nivel; } }
+      if (S.authTab === "register" && r.step !== "code") { saveRegFields(); renderRegister(); }
+    });
+    const perfs = r.perfiles || [{ id: "vendedor", nombre: "Vendedor", nivel: "vendedor", descripcion: "Ves y planificas tus cuentas y actividades." },
+      { id: "gerente", nombre: "Gerente", nivel: "gerente", descripcion: "Además ves a tus vendedores, les asignas actividades y cargas sus metas." },
+      { id: "director", nombre: "Director", nivel: "director", descripcion: "Ves a tus gerentes y a los vendedores de ellos." }];
+    if (!r.perfil || !perfs.some((x) => x.id === r.perfil)) { r.perfil = (perfs.find((x) => x.nivel === "vendedor") || perfs[0]).id; }
+    r.role = (perfs.find((x) => x.id === r.perfil) || {}).nivel || "vendedor";
+    const curP = perfs.find((x) => x.id === r.perfil) || {};
+    if (r.abierto === false && !r.first) {
+      app().innerHTML = `<div class="login-wrap"><div class="login-card">${brandBlock()}<h1>Registro cerrado</h1>
+        <div class="muted small">Por ahora el administrador crea los usuarios. Pídele que te dé acceso${r.email ? ` con <b>${esc(r.email)}</b>` : ""}.</div>
+        <div class="auth-switch"><a href="#" data-act="auth-tab" data-t="login">Volver al ingreso</a></div></div></div>`;
+      return;
+    }
     const domainsTxt = () => (r.domains && r.domains.length ? "Usa tu correo de " + r.domains.map((d) => "@" + d).join(" o ") : "Usa tu correo de la empresa");
     app().innerHTML = `<div class="login-wrap"><div class="login-card wide">
       ${brandBlock()}
       <h1>Crea tu cuenta</h1><div class="muted small">Te toma un minuto. Al final te enviamos un código a tu correo para confirmar.</div><div id="reg-first">${firstTxt()}</div>
+      ${r.fromLogin ? `<div class="lock-note info" style="margin-top:14px">${icon("user", "sm")}<span><b>${esc(r.email)}</b> todavía no tiene cuenta. Llena estos datos y quedas registrado; tu jefe directo ya debe estar en la app.</span></div>` : ""}
       <form id="reg-form" style="margin-top:18px" autocomplete="on">
         <label class="field"><span>Correo de la empresa</span><input class="input" type="email" name="email" autocomplete="username" required placeholder="nombre@legrand.com" value="${esc(r.email || "")}">
           <span class="xs muted" id="reg-domains" style="display:block;margin-top:6px;font-weight:500">${domainsTxt()}</span></label>
         <div class="grid g2"><label class="field"><span>Nombre completo</span><input class="input" name="full_name" autocomplete="name" required value="${esc(r.full_name || "")}"></label>
           <label class="field"><span>Puesto</span><input class="input" name="job_title" required placeholder="Ej. Ejecutivo de cuentas" value="${esc(r.job_title || "")}"></label></div>
-        <div class="field"><span>¿Qué haces en el equipo comercial?</span><div class="seg">
-          ${[["vendedor", "Vendedor"], ["gerente", "Gerente"], ["director", "Director"]].map(([k, l]) => `<button type="button" class="${r.role === k ? "on" : ""}" data-act="reg-role" data-v="${k}">${l}</button>`).join("")}</div>
-          <span class="xs muted" style="display:block;margin-top:6px;font-weight:500">${{ vendedor: "Ves y planificas tus cuentas y tareas.", gerente: "Además ves a tus vendedores, les asignas tareas y cargas sus metas.", director: "Ves a tus gerentes y a los vendedores de ellos." }[r.role]}</span></div>
+        <div class="field"><span>Tu perfil</span><div class="chips">
+          ${perfs.map((x) => `<button type="button" class="chip-btn ${r.perfil === x.id ? "on" : ""}" data-act="reg-role" data-v="${esc(x.id)}">${esc(x.nombre)}</button>`).join("")}</div>
+          <span class="xs muted" style="display:block;margin-top:6px;font-weight:500">${esc(curP.descripcion || "")}</span></div>
         <div class="field"><span>Tu jefe directo</span><div id="boss-slot">${bossSlot()}</div></div>
         <div class="grid g2"><label class="field"><span>País</span><select class="select" name="country">${COUNTRIES.map((c) => `<option ${((r.country || "Costa Rica") === c) ? "selected" : ""}>${c}</option>`).join("")}</select></label>
           <label class="field"><span>Zona o territorio <span class="muted">(opcional)</span></span><input class="input" name="territory" placeholder="Ej. GAM Oeste" value="${esc(r.territory || "")}"></label></div>
@@ -5134,13 +5446,13 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
 
   function bossSlot() {
     const r = S.reg;
-    if (r.manager) return `<div class="boss-picked">${avatar(r.manager)}<div class="grow" style="min-width:0"><div class="bold small ellipsis">${esc(r.manager.full_name)}</div><div class="xs muted ellipsis">${esc(r.manager.job_title || ROLE[r.manager.role])}${r.manager.country ? " · " + esc(r.manager.country) : ""}</div></div>
+    if (r.manager) return `<div class="boss-picked">${avatar(r.manager)}<div class="grow" style="min-width:0"><div class="bold small ellipsis">${esc(r.manager.full_name)}</div><div class="xs muted ellipsis">${esc(r.manager.job_title || roleL(r.manager))}${r.manager.country ? " · " + esc(r.manager.country) : ""}</div></div>
       <button type="button" class="btn sm ghost" data-act="reg-boss-clear">Cambiar</button></div>`;
     const allowed = r.results.filter((m) => RANK[m.role] > RANK[r.role]);
     return `<div class="search">${icon("search")}<input class="input" id="boss-q" placeholder="Escribe el nombre de tu jefe" value="${esc(r.q)}" autocomplete="off"></div>
       <div id="boss-results">${r.q.trim().length < 2 ? `<div class="xs muted" style="margin-top:6px">Escribe al menos 2 letras. Tu jefe debe estar registrado antes que tú.</div>`
         : r.loading ? `<div class="xs muted" style="margin-top:6px">Buscando…</div>`
-        : allowed.length ? `<div class="boss-list">${allowed.map((m) => `<button type="button" class="boss-opt" data-act="reg-boss" data-id="${m.id}">${avatar(m)}<div class="grow" style="min-width:0;text-align:left"><div class="bold small ellipsis">${esc(m.full_name)}</div><div class="xs muted ellipsis">${esc(m.job_title || "")}${m.job_title ? " · " : ""}${ROLE[m.role]}</div></div></button>`).join("")}</div>`
+        : allowed.length ? `<div class="boss-list">${allowed.map((m) => `<button type="button" class="boss-opt" data-act="reg-boss" data-id="${m.id}">${avatar(m)}<div class="grow" style="min-width:0;text-align:left"><div class="bold small ellipsis">${esc(m.full_name)}</div><div class="xs muted ellipsis">${esc(m.job_title || "")}${m.job_title ? " · " : ""}${esc(roleL(m))}</div></div></button>`).join("")}</div>`
         : `<div class="xs" style="margin-top:6px;color:var(--brick)">No encontramos a nadie con ese nombre${r.results.length ? " con un rol superior al tuyo" : ""}. Si tu jefe aún no se ha registrado, pídele que lo haga primero.</div>`}</div>`;
   }
   let bossTimer = null;
@@ -5200,6 +5512,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     "open-person": (el) => go("#/agenda/" + el.dataset.id),
     "seg-root": (el) => go("#/seg" + (el.dataset.id ? "/" + el.dataset.id : "")),
     "seg-ai": () => segAI(),
+    "screen-ai": () => openScreenAI(),
     "plan-ai": (el) => openPlanAI(S.by[el.dataset.id] || (el.dataset.id === S.me.id ? S.me : null)),
     "seg-ai-close": () => { const sc = segScope(); delete (S.segAI || {})[`${sc.root?.id || "yo"}|${S.month}`]; render(); },
     // Metas del equipo
@@ -5233,8 +5546,9 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     // Catálogos
     "cat-add": (el) => {
       const l = el.dataset.l, C = S.catEdit, taken = C[l].map((x) => x.id);
-      const id = slugId(l === "cuadrantes" ? "cuadrante" : "tipo", taken);
-      C[l].push(l === "cuadrantes" ? { id, _new: true, nombre: "", descripcion: "", color: "celeste", prioritaria: false, activo: true } : { id, _new: true, nombre: "", icono: "flag", activo: true });
+      const id = slugId(l === "cuadrantes" ? "cuadrante" : l === "perfiles" ? "perfil" : "tipo", taken);
+      C[l].push(l === "cuadrantes" ? { id, _new: true, nombre: "", descripcion: "", color: "celeste", prioritaria: false, activo: true }
+        : l === "perfiles" ? { id, _new: true, nombre: "", nivel: "vendedor", descripcion: "", registro: true, activo: true } : { id, _new: true, nombre: "", icono: "flag", activo: true });
       render(); setTimeout(() => { const ins = document.querySelectorAll(`[data-cat^="${l}."][data-cat$=".nombre"]`); ins[ins.length - 1]?.focus(); }, 30);
     },
     "cat-del": (el) => { S.catEdit[el.dataset.l].splice(Number(el.dataset.i), 1); render(); },
@@ -5244,12 +5558,12 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     "cat-reset": () => { S.catEdit = null; render(); },
     "cat-save": async (el) => {
       const C = JSON.parse(JSON.stringify(S.catEdit));
-      for (const l of ["cuadrantes", "tipos"]) {
+      for (const l of ["cuadrantes", "tipos", "perfiles"]) {
         const taken = C[l].filter((x) => !x._new).map((x) => x.id);
         C[l].forEach((x) => { if (x._new) { x.id = slugId(x.nombre || l, taken); taken.push(x.id); } delete x._new; x.nombre = String(x.nombre || "").trim(); });
       }
       el.disabled = true;
-      try { const r = await API.admin("cat_save", C); applyCatalog(r); S.catEdit = null; render(); toast("Catálogos guardados"); }
+      try { const r = await API.admin("cat_save", C); applyCatalog(r); S.catEdit = null; await loadProfiles(); render(); toast("Catálogos guardados"); }
       catch (e) { el.disabled = false; toast(e.message, true); }
     },
     "g-discard": () => { S.gEdits = {}; S.gErrors = {}; render(); },
@@ -5361,7 +5675,11 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       try { const r = await API.registerStart(S.reg.payload); S.reg.minutos = r.minutos; toast("Te enviamos un código nuevo"); } catch (e) { toast(e.message, true); }
       el.style.pointerEvents = "";
     },
-    "reg-role": (el) => { saveRegFields(); S.reg.role = el.dataset.v; if (S.reg.manager && RANK[S.reg.manager.role] <= RANK[S.reg.role]) S.reg.manager = null; renderRegister(); },
+    "reg-role": (el) => {
+      saveRegFields(); const r = S.reg; r.perfil = el.dataset.v;
+      const pf = (r.perfiles || []).find((x) => x.id === r.perfil); r.role = pf ? pf.nivel : ["vendedor", "gerente", "director"].includes(r.perfil) ? r.perfil : "vendedor";
+      if (r.manager && RANK[r.manager.role] <= RANK[r.role]) r.manager = null; renderRegister();
+    },
     "reg-boss": (el) => { S.reg.manager = S.reg.results.find((m) => m.id === el.dataset.id) || null; $("#boss-slot").innerHTML = bossSlot(); },
     "reg-boss-clear": () => { S.reg.manager = null; $("#boss-slot").innerHTML = bossSlot(); const q = $("#boss-q"); if (q) q.focus(); },
     "edit-me": () => openEditMe(),
@@ -5386,7 +5704,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       const lines = $("#ia-models").value.split("\n").map((l) => l.trim()).filter(Boolean);
       const modelos = []; for (const l of lines) { const [modelo, rpm, rpd] = l.split(/[,;\t]+/).map((x) => x.trim()); if (!modelo || !(Number(rpm) > 0) || !(Number(rpd) > 0)) return toast(`Revisa la línea: «${l}». Debe ser: modelo, por minuto, por día`, true); modelos.push({ modelo: modelo.toLowerCase(), rpm: Number(rpm), rpd: Number(rpd) }); }
       el.disabled = true;
-      try { S.ia = await API.admin("ia_save", { modelos, max_dia: Number($("#ia-max").value) || 40, max_resumen: Number($("#ia-max-res").value) || 15, max_plan: Number($("#ia-max-plan").value) || 10 }); render(); toast("Configuración de IA guardada"); }
+      try { S.ia = await API.admin("ia_save", { modelos, max_dia: Number($("#ia-max").value) || 40, max_resumen: Number($("#ia-max-res").value) || 15, max_plan: Number($("#ia-max-plan").value) || 10, max_ayuda: Number($("#ia-max-ayuda").value) || 30 }); render(); toast("Configuración de IA guardada"); }
       catch (e) { el.disabled = false; toast(e.message, true); }
     },
     "ia-unblock": async (el) => {
@@ -5501,7 +5819,13 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       const L = S.login, email = f.email.value.trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail("Escribe un correo válido");
       busy(true);
-      try { const r = await API.loginStart(email); L.email = email; L.minutos = r.minutos; L.step = "code"; renderLogin(); }
+      try {
+        const r = await API.loginStart(email);
+        if (r && r.registrar) {   // no tiene cuenta: pasa directo al registro con su correo
+          S.reg = { ...(S.reg || {}), email, fromLogin: true, step: null, manager: null, q: "", results: [] }; S.authTab = "register"; renderLogin(); return;
+        }
+        L.email = email; L.minutos = r.minutos; L.step = "code"; renderLogin();
+      }
       catch (err) { L.email = email; renderLogin(err.message); }
     }
     if (f.id === "code-form") {
@@ -5527,7 +5851,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
       if (!boot && RANK[r.manager.role] <= RANK[r.role]) return show("Tu jefe directo debe tener un rol superior al tuyo");
       busy(true);
       try {
-        r.payload = { email, full_name: f.full_name.value.trim(), job_title: f.job_title.value.trim(), role: r.role, manager_id: boot ? null : r.manager.id,
+        r.payload = { email, full_name: f.full_name.value.trim(), job_title: f.job_title.value.trim(), role: r.role, perfil: r.perfil || null, manager_id: boot ? null : r.manager.id,
           country: f.country.value, territory: f.territory.value.trim(), phone: f.phone.value.trim() };
         const res = await API.registerStart(r.payload);
         r.sentTo = email; r.minutos = res.minutos; r.step = "code"; renderLogin();
