@@ -876,11 +876,26 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
 .screen-ai { background: linear-gradient(135deg, var(--green), var(--sky)); border: 0; color: #fff; white-space: nowrap; }
 @media (max-width: 640px) { .screen-ai span { display: none; } .screen-ai { padding: 0 10px; } .wh-v { font-size: 22px; } .week-hero .ai-btn { width: 100%; justify-content: center; } }
 
+/* ---- Aviso de versión nueva ---- */
+.upd-bar { position: fixed; z-index: 90; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top, 0px)); width: min(620px, calc(100% - 20px));
+  display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 14px; background: var(--ink); color: #fff; box-shadow: var(--shadow-lg); font-size: 14px; }
+.upd-bar .btn { background: #fff; color: var(--green); border: 0; } .upd-bar .icon-btn { color: #fff; background: transparent; }
+.upd-ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: rgba(255,255,255,.14); flex: none; }
+.upd-sub { opacity: .8; } @media (max-width: 560px) { .upd-sub { display: none; } }
+.upd-block { position: fixed; inset: 0; z-index: 95; background: rgba(15, 30, 55, .55); display: grid; place-items: center; padding: 20px; backdrop-filter: blur(3px); }
+.upd-card { background: var(--surface); border-radius: 20px; padding: 26px 22px; max-width: 380px; width: 100%; text-align: center; box-shadow: var(--shadow-lg); }
+.upd-card > svg { width: 40px; height: 40px; color: var(--green); } .upd-card h2 { margin: 10px 0 6px; font-size: 20px; }
+.kv { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+
   </style>
 </head>
 <body>
   <div id="app"></div>
 
+  <script>
+    // Versión de esta copia de la app (se genera sola al armarla; no la edites). Sirve para avisar de actualizaciones.
+    const APP_VERSION = "2026.12.18-1152";
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
 /* ---- dates.js ---- */
@@ -1525,6 +1540,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         needOnline("guardar las metas");
         return call("rc_cuenta_actualizar", { p_id: id, p_cambios: patch });
       },
+      async appInfo() { return call("rc_app_info"); },
       async getJunko() {
         return cachedRead(() => cache.junko, (d) => (cache.junko = d), () => call("rc_junko"), "del chat");
       },
@@ -1563,6 +1579,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           case "ia_report": return call("rc_admin_ia", { p_dias: p.dias || 30 });
           case "dash_save": return call("rc_admin_dashboard_guardar", { p_d: { id: p.id || null, nombre: p.nombre, url: p.url, roles: p.roles, orden: p.orden ?? null, activo: p.activo !== false } });
           case "dash_delete": return call("rc_admin_dashboard_eliminar", { p_id: p.id });
+          case "min_version": return call("rc_admin_version_minima", { p_v: p.v || null });
           case "junko_save": { const r = await call("rc_admin_junko_guardar", { p_j: p }); cache.junko = r; saveCache(); return r; }
           case "cat_save": { const r = await call("rc_admin_catalogos_guardar", { p_cat: p }); cache.cat = r; saveCache(); return r; }
           case "ia_save": return call("rc_admin_ia_guardar", { p_modelos: p.modelos || null, p_max_dia: p.max_dia || null, p_desbloquear: !!p.desbloquear, p_max_resumen: p.max_resumen || null, p_max_plan: p.max_plan || null, p_max_ayuda: p.max_ayuda || null });
@@ -1823,6 +1840,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         return clone({ ...a, account_sales: (db.sales || []).filter((x) => x.account_id === a.id).map((x) => ({ month: x.month, amount: x.amount })) });
       },
       async getCatalogs() { return clone(db.cat || DEMO_CAT); },
+      async appInfo() { return { version_minima: db.minVersion || null }; },
       async getJunko() { return clone(db.junko || { url: "https://www.chatbase.com/chatbot-iframe/BT12_R8nT4sqzSiqEA2eo", nombre: "Junko", activo: true, burbuja: true }); },
       async listDashboards() {
         db.dash = db.dash || [
@@ -1986,6 +2004,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           else db.dash.push({ id: id(), nombre: b.nombre, url: b.url, roles: b.roles, orden: db.dash.length + 1, activo: b.activo !== false });
           save(); return { ok: true };
         }
+        if (action === "min_version") { db.minVersion = b.v || null; save(); return { version_minima: db.minVersion }; }
         if (action === "junko_save") {
           if (b.url && !/^https:\/\//i.test(b.url)) throw new Error("El enlace del chat debe empezar con https://");
           db.junko = { url: b.url || "", nombre: (b.nombre || "Junko").slice(0, 30), activo: !!b.activo && !!b.url, burbuja: b.burbuja !== false }; save(); return clone(db.junko);
@@ -4788,6 +4807,131 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
         <li>Para quitarlo, desmarca las dos casillas o borra el enlace.</li></ul></div></div>`;
   }
 
+  // ---------------------------------------------------------------
+  //  ACTUALIZACIONES: detecta cuando se sube un index.html nuevo a GitHub y actualiza la app
+  //  · Al abrir con internet ya se carga la versión nueva (sw.js va primero a la red).
+  //  · Si la app queda abierta (pestaña o app instalada en segundo plano), revisa cada 15 min,
+  //    al volver a la app y al recuperar señal. Si hay versión nueva, muestra un aviso para actualizar.
+  //  · Si estuvo más de 30 min en segundo plano y no hay nada a medio llenar, se actualiza sola al volver.
+  //  · El admin puede obligar a una versión mínima (Admin → Versión): quien tenga una anterior debe actualizar.
+  //  · Antes de recargar se intenta enviar lo pendiente; lo que no se envíe queda guardado en el dispositivo.
+  // ---------------------------------------------------------------
+  const UPD = { etag: null, newVersion: null, html: null, checking: false, hiddenAt: 0, forced: false };
+  const isWeb = () => /^https?:/.test(location.protocol);
+  const indexUrl = () => new URL("index.html", location.href).href;
+  const verOf = (html) => (String(html).match(/const APP_VERSION = "([^"]+)"/) || [])[1] || null;
+
+  async function checkUpdate(manual) {
+    if (!isWeb() || !navigator.onLine || UPD.checking) { if (manual) toast(isWeb() ? "Sin conexión: no se puede revisar ahora" : "En este modo no hay actualizaciones", true); return false; }
+    UPD.checking = true;
+    try {
+      // 1) solo encabezados (rápido y casi sin datos): si GitHub no cambió el archivo, no hay nada que bajar
+      let tag = null;
+      try {
+        const h = await fetch(indexUrl(), { method: "HEAD", cache: "no-store" });
+        if (h.ok) tag = h.headers.get("etag") || h.headers.get("last-modified");
+      } catch (_) { /* sigue con la descarga */ }
+      if (tag && UPD.etag && tag === UPD.etag && !manual) return !!UPD.newVersion;
+      // 2) el archivo cambió (o no se pudo saber): se baja y se compara la versión
+      const r = await fetch(indexUrl(), { cache: "no-store" });
+      if (!r.ok) return false;
+      const html = await r.text(), v = verOf(html);
+      if (tag) UPD.etag = tag;
+      if (v && v > APP_VERSION) {
+        UPD.newVersion = v; UPD.html = html;
+        renderUpdate();
+        return true;
+      }
+      if (manual) toast(`Ya tienes la última versión (${APP_VERSION})`);
+      return false;
+    } catch (_) { if (manual) toast("No se pudo revisar la versión. Intenta en un momento.", true); return false; }
+    finally { UPD.checking = false; }
+  }
+
+  async function applyUpdate() {
+    const b = $("#upd-btn"); if (b) { b.disabled = true; b.textContent = "Actualizando…"; }
+    // 1) enviar lo pendiente (máx. 8 s); si no se puede, queda guardado en el dispositivo y se envía después
+    try { await Promise.race([API.syncNow && API.syncNow(), new Promise((r) => setTimeout(r, 8000))]); } catch (_) { /* queda en el dispositivo */ }
+    // 2) dejar la versión nueva en la copia sin conexión, para que abra la nueva aunque la señal sea mala
+    try {
+      let html = UPD.html;
+      if (!html) { const r = await fetch(indexUrl(), { cache: "no-store" }); if (r.ok) html = await r.text(); }
+      if (html && "caches" in window) {
+        const keys = (await caches.keys()).filter((k) => k.startsWith("ruta-comercial-"));
+        const res = () => new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+        for (const k of keys) { const c = await caches.open(k); await c.put(new URL("./index.html", location.href).href, res()); await c.put(new URL("./", location.href).href, res()); }
+      }
+      const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
+      if (reg) { try { await reg.update(); } catch (_) { /* noop */ } if (reg.waiting) reg.waiting.postMessage("skipWaiting"); }
+    } catch (_) { /* se recarga igual */ }
+    location.reload();
+  }
+
+  function renderUpdate() {
+    let el = document.getElementById("upd-bar");
+    const forced = UPD.forced;
+    if (!UPD.newVersion && !forced) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("div"); el.id = "upd-bar"; document.body.appendChild(el); }
+    el.className = forced ? "upd-block" : "upd-bar";
+    el.innerHTML = forced
+      ? `<div class="upd-card">${icon("refresh")}<h2>Actualiza la app para continuar</h2>
+          <p class="small muted">Hay una versión nueva obligatoria${S.minVersion ? ` (${esc(S.minVersion)})` : ""}. Tus cambios guardados en el dispositivo no se pierden: se envían antes de actualizar.</p>
+          <button class="btn block" id="upd-btn">${icon("refresh", "sm")}Actualizar ahora</button><div class="xs muted" style="margin-top:8px">Tu versión: ${APP_VERSION}</div></div>`
+      : `<span class="upd-ico">${icon("refresh", "sm")}</span><span class="grow"><b>Hay una versión nueva de la app.</b> <span class="upd-sub">Actualiza para ver las mejoras; no pierdes nada.</span></span>
+          <button class="btn sm" id="upd-btn">Actualizar</button><button class="icon-btn sm" id="upd-later" aria-label="Más tarde">${icon("x", "sm")}</button>`;
+    el.querySelector("#upd-btn").addEventListener("click", applyUpdate);
+    el.querySelector("#upd-later")?.addEventListener("click", () => { el.remove(); });
+  }
+  // versión mínima que fija el admin (se lee al entrar y al volver a la app)
+  async function checkMinVersion() {
+    if (!S.me || !navigator.onLine) return;
+    try {
+      const info = await API.appInfo();
+      S.minVersion = info && info.version_minima || null;
+      UPD.forced = !!(S.minVersion && isWeb() && APP_VERSION < S.minVersion);
+      if (UPD.forced) renderUpdate();
+    } catch (_) { /* sin dato: no se obliga */ }
+  }
+  function startUpdateWatch() {
+    if (!isWeb()) return;
+    // ETag inicial (lo que tenemos cargado) para que la primera revisión sea solo de encabezados
+    fetch(indexUrl(), { method: "HEAD", cache: "no-store" }).then((h) => { UPD.etag = h.headers.get("etag") || h.headers.get("last-modified"); }).catch(() => {});
+    setInterval(() => { if (document.visibilityState === "visible") checkUpdate(false); }, 15 * 60 * 1000);
+    window.addEventListener("online", () => setTimeout(() => checkUpdate(false), 3000));
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState === "hidden") { UPD.hiddenAt = Date.now(); return; }
+      const away = UPD.hiddenAt ? Date.now() - UPD.hiddenAt : 0;
+      const nueva = await checkUpdate(false);
+      checkMinVersion();
+      // estuvo fuera más de 30 min y no hay nada abierto a medio llenar: se actualiza sola
+      if (nueva && away > 30 * 60 * 1000 && !SHEET && !(S.gEdits && Object.keys(S.gEdits).length) && !(S.aNew && S.aNew.length)) applyUpdate();
+    });
+    if ("serviceWorker" in navigator) {
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => { if (UPD.newVersion && !reloaded) { reloaded = true; location.reload(); } });
+    }
+  }
+
+  // Admin → Versión
+  function versionAdmin() {
+    return `<div class="grid g2" style="margin-top:14px;align-items:start">
+      <div class="card"><h3>${icon("refresh", "sm")} Versión de la app</h3>
+        <div class="kv"><span>Versión que tienes abierta</span><b class="num">${APP_VERSION}</b></div>
+        <div class="kv"><span>Versión mínima obligatoria</span><b class="num">${esc(S.minVersion || "ninguna")}</b></div>
+        <div class="form-actions" style="justify-content:flex-start;flex-wrap:wrap">
+          <button class="btn soft" data-act="upd-check">${icon("refresh", "sm")}Buscar versión nueva</button>
+          <button class="btn" data-act="upd-force">${icon("alert", "sm")}Obligar a todos a usar esta versión</button>
+          ${S.minVersion ? `<button class="btn ghost" data-act="upd-unforce">Quitar la obligación</button>` : ""}
+        </div>
+        <div class="xs muted" style="margin-top:10px">«Obligar» guarda la versión que tienes abierta (${APP_VERSION}) como mínima: quien tenga una anterior verá una pantalla para actualizar antes de seguir. Úsalo solo cuando el cambio lo necesite (por ejemplo, después de correr un SQL nuevo); para cambios normales basta el aviso automático.</div></div>
+      <div class="card"><h3>Cómo publicar una versión nueva</h3><ol class="ai-ol">
+        <li>Sube a GitHub el <b>index.html</b> y el <b>sw.js</b> nuevos (si cambió el SQL, córrelo antes).</li>
+        <li>Abre la app en tu navegador: con internet carga la versión nueva sola. Revisa aquí que «Versión que tienes abierta» sea la nueva.</li>
+        <li>Los demás: al abrir la app ya entra la nueva. A quien la tenga abierta le aparece «Hay una versión nueva · Actualizar» en menos de 15 minutos o al volver a la app.</li>
+        <li>Si el cambio es obligatorio (por ejemplo, la base cambió y la versión vieja daría errores), toca <b>Obligar a todos a usar esta versión</b>.</li></ol>
+        <div class="xs muted">Lo que alguien tenga guardado sin conexión no se pierde al actualizar: la app lo envía antes de recargar o lo conserva en el dispositivo.</div></div></div>`;
+  }
+
   // Admin → Dashboards
   function dashAdmin() {
     const list = (S.dash || []).slice().sort((a, b) => a.orden - b.orden);
@@ -4844,14 +4988,15 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
 
     return `<header class="topbar"><div class="grow"><h1>Administración</h1><div class="sub">Usuarios, correo, IA, dashboards y catálogos</div></div>
       <button class="btn" data-act="new-user">${icon("plus", "sm")}<span>Usuario</span></button></header>
-      <div class="seg admin-tabs" style="max-width:1000px"><button class="${S.adminTab === "users" ? "on" : ""}" data-act="admin-tab" data-t="users">${icon("users", "sm")} Usuarios</button>
+      <div class="seg admin-tabs" style="max-width:1100px"><button class="${S.adminTab === "users" ? "on" : ""}" data-act="admin-tab" data-t="users">${icon("users", "sm")} Usuarios</button>
         <button class="${S.adminTab === "org" ? "on" : ""}" data-act="admin-tab" data-t="org">${icon("tree", "sm")} Organigrama</button>
         <button class="${S.adminTab === "mail" ? "on" : ""}" data-act="admin-tab" data-t="mail">${icon("mail", "sm")} Correo</button>
         <button class="${S.adminTab === "ia" ? "on" : ""}" data-act="admin-tab" data-t="ia">${icon("spark", "sm")} IA</button>
         <button class="${S.adminTab === "dash" ? "on" : ""}" data-act="admin-tab" data-t="dash">${icon("chart", "sm")} Dashboards</button>
         <button class="${S.adminTab === "cat" ? "on" : ""}" data-act="admin-tab" data-t="cat">${icon("clip", "sm")} Catálogos</button>
-        <button class="${S.adminTab === "junko" ? "on" : ""}" data-act="admin-tab" data-t="junko">${icon("chat", "sm")} ${esc(junkoName())}</button></div>
-      ${S.adminTab === "users" ? users : S.adminTab === "org" ? org : S.adminTab === "ia" ? iaAdmin() : S.adminTab === "dash" ? dashAdmin() : S.adminTab === "cat" ? catAdmin() : S.adminTab === "junko" ? junkoAdmin() : mailAdmin()}`;
+        <button class="${S.adminTab === "junko" ? "on" : ""}" data-act="admin-tab" data-t="junko">${icon("chat", "sm")} ${esc(junkoName())}</button>
+        <button class="${S.adminTab === "version" ? "on" : ""}" data-act="admin-tab" data-t="version">${icon("refresh", "sm")} Versión</button></div>
+      ${S.adminTab === "users" ? users : S.adminTab === "org" ? org : S.adminTab === "ia" ? iaAdmin() : S.adminTab === "dash" ? dashAdmin() : S.adminTab === "cat" ? catAdmin() : S.adminTab === "junko" ? junkoAdmin() : S.adminTab === "version" ? versionAdmin() : mailAdmin()}`;
   }
 
   // Consumo de IA: capacidad de hoy por modelo y uso por día, persona y modelo
@@ -5097,7 +5242,8 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
           <button class="btn block" style="margin-top:14px">Guardar PIN de respaldo</button>
         </form></div>` : ""}</div>
       </div>
-      <button class="btn ghost block" style="margin-top:16px" data-act="logout">${icon("logout", "sm")}Cerrar sesión</button>
+      <div class="row between" style="margin-top:16px;gap:8px"><span class="xs muted">Versión de la app: <b class="num">${APP_VERSION}</b></span><button class="btn sm ghost" data-act="upd-check">${icon("refresh", "sm")}Buscar actualización</button></div>
+      <button class="btn ghost block" style="margin-top:12px" data-act="logout">${icon("logout", "sm")}Cerrar sesión</button>
       ${API.mode === "demo" ? `<button class="btn danger block" style="margin-top:10px" data-act="reset-demo">${icon("refresh", "sm")}Reiniciar datos de demostración</button>` : ""}`;
   }
 
@@ -5494,7 +5640,7 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     if (!S.me.active) { await API.signOut(); throw new Error("Tu usuario está desactivado."); }
     if (!location.hash) location.hash = "#/home";
     parseHash();
-    await reloadAll();
+    await reloadAll(); checkMinVersion();
     render();
     // Deja guardados en el dispositivo el mes anterior y el siguiente, por si se pierde la señal
     if (API.mode === "supabase") setTimeout(() => {
@@ -5690,6 +5836,12 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     "edit-risk": (el) => { const r = (planOf(subject().id)?.plan_risks || []).find((x) => x.id === el.dataset.id); r && openRiskSheet(r); },
     "team-mode": (el) => { S.teamMode = el.dataset.m; render(); },
     "admin-tab": (el) => { S.adminTab = el.dataset.t; if (el.dataset.t === "mail") S.mail = null; if (el.dataset.t === "ia") S.ia = null; if (el.dataset.t === "junko") S.junkoEdit = null; render(); },
+    "upd-check": () => checkUpdate(true),
+    "upd-force": async () => {
+      if (!(await confirmBox(`¿Obligar a todos a usar la versión ${APP_VERSION} o una más nueva? Quien tenga una anterior tendrá que actualizar antes de seguir.`, "Obligar"))) return;
+      try { await API.admin("min_version", { v: APP_VERSION }); S.minVersion = APP_VERSION; render(); toast("Listo: la versión mínima es " + APP_VERSION); } catch (e) { toast(e.message, true); }
+    },
+    "upd-unforce": async () => { try { await API.admin("min_version", { v: null }); S.minVersion = null; render(); toast("Ya no hay versión obligatoria"); } catch (e) { toast(e.message, true); } },
     "jk-test": () => { const u = junkoUrlFrom($("#jk-url").value); if (!/^https:\/\//i.test(u)) return toast("El enlace debe empezar con https://", true); window.open(u, "_blank", "noopener"); },
     "jk-save": async (el) => {
       const j = { url: junkoUrlFrom($("#jk-url").value), nombre: $("#jk-nombre").value.trim() || "Junko", activo: $("#jk-activo").checked, burbuja: $("#jk-burbuja").checked };
@@ -5951,8 +6103,9 @@ body:has(.g-bar.show) .toast { bottom: calc(var(--nav-h) + 96px + var(--safe-b))
     });
     // Permite abrir la app sin señal (necesita el archivo sw.js junto a index.html)
     if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
-      navigator.serviceWorker.register("sw.js").catch(() => { /* sin sw.js: la app funciona, pero no abre sin internet */ });
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => { /* sin sw.js: la app funciona, pero no abre sin internet */ });
     }
+    startUpdateWatch();
     try {
       const uid = await API.init();
       if (!uid) return renderLogin();

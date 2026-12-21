@@ -2,8 +2,10 @@
 //  Ruta Comercial · service worker
 //  Guarda la app en el teléfono para que abra aunque no haya internet.
 //  Súbelo a GitHub junto a index.html (misma carpeta). No hay que editarlo.
+//  Con internet siempre trae la última versión de index.html (revalidando con GitHub);
+//  sin internet abre la copia guardada. La app avisa cuando hay versión nueva.
 // =====================================================================
-const CACHE = "ruta-comercial-v17";
+const CACHE = "ruta-comercial-v18";
 const CORE = ["./", "./index.html"];
 
 self.addEventListener("install", (e) => {
@@ -19,12 +21,15 @@ self.addEventListener("activate", (e) => {
 });
 
 // Red con tiempo límite: con señal débil no se queda esperando para siempre
-function fetchWithTimeout(req, ms) {
+function fetchWithTimeout(req, ms, opts) {
   return new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new Error("timeout")), ms);
-    fetch(req).then((r) => { clearTimeout(t); resolve(r); }, (err) => { clearTimeout(t); reject(err); });
+    fetch(req, opts).then((r) => { clearTimeout(t); resolve(r); }, (err) => { clearTimeout(t); reject(err); });
   });
 }
+
+// La app pide activar de inmediato la versión nueva del service worker al actualizar
+self.addEventListener("message", (e) => { if (e.data === "skipWaiting") self.skipWaiting(); });
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
@@ -37,7 +42,8 @@ self.addEventListener("fetch", (e) => {
   // La app (index.html): primero internet para tener la última versión; si falla, la copia guardada
   if (req.mode === "navigate" || url.origin === self.location.origin) {
     e.respondWith(
-      fetchWithTimeout(req, 5000)
+      // «no-cache»: pregunta a GitHub si cambió (si no, responde 304 sin bajar nada) en vez de usar la copia del navegador
+      fetchWithTimeout(req, 6000, req.mode === "navigate" ? { cache: "no-cache" } : undefined)
         .then((res) => {
           if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req.mode === "navigate" ? "./index.html" : req, copy)); }
           return res;
